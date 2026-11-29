@@ -493,15 +493,15 @@ html[data-theme="dark"] .pmq .atl-nav.atl-pn .atl-btn.p{background:#e6c88f;color
 .pm.atl-tin-f .con>*:nth-child(n+5),.pm.atl-tin-b .con>*:nth-child(n+5){animation-delay:.16s}
 @keyframes pmOutF{to{opacity:0;transform:translate3d(14px,0,0)}}
 @keyframes pmOutB{to{opacity:0;transform:translate3d(-14px,0,0)}}
-@keyframes pmInF{from{opacity:0;transform:translate3d(-26px,0,0) scale(.985);filter:blur(5px)}60%{filter:blur(0)}}
-@keyframes pmInB{from{opacity:0;transform:translate3d(26px,0,0) scale(.985);filter:blur(5px)}60%{filter:blur(0)}}
-@keyframes pmRise{from{opacity:0;transform:translate3d(0,12px,0) scale(.99)}}
+@keyframes pmInF{from{opacity:0;transform:translate3d(-36px,0,0) scale(.98)}}
+@keyframes pmInB{from{opacity:0;transform:translate3d(36px,0,0) scale(.98)}}
+@keyframes pmRise{from{opacity:0;transform:translate3d(0,16px,0) scale(.985)}}
 @media (prefers-reduced-motion:reduce){.pm .con,.pm .con>*,.pm .top .hd,.pm .tab button svg{animation:none!important}}
 
 /* same for in-page navigation (subjects, quizzes, etc.): animate content, never the root */
 .pm.atl-in-f,.pm.atl-in-b{animation:none!important}
-.pm.atl-in-f .con{animation:pmInF .4s cubic-bezier(.22,.61,.36,1) both}
-.pm.atl-in-b .con{animation:pmInB .4s cubic-bezier(.22,.61,.36,1) both}
+.pm.atl-in-f .con{animation:pmInF .46s cubic-bezier(.16,1,.3,1) both}
+.pm.atl-in-b .con{animation:pmInB .46s cubic-bezier(.16,1,.3,1) both}
 .pm.atl-in-f .con>*,.pm.atl-in-b .con>*{animation:pmRise .44s cubic-bezier(.22,.61,.36,1) both}
 .pm.atl-in-f .con>*:nth-child(2),.pm.atl-in-b .con>*:nth-child(2){animation-delay:.04s}
 .pm.atl-in-f .con>*:nth-child(3),.pm.atl-in-b .con>*:nth-child(3){animation-delay:.08s}
