@@ -721,3 +721,4 @@ html[data-theme="dark"] .dkx-nl{background:#223052!important;color:#e8edf6!impor
 .atl-wrap:has(>.atl-grid){grid-template-columns:262px minmax(0,1fr);gap:0 16px}
 .atl-wrap:has(>.atl-grid)>.atl-grid{grid-template-columns:repeat(5,1fr);gap:6px}
 }
+.dk-chip{transition:transform .18s cubic-bezier(.2,.7,.3,1)!important}
