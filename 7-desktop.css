@@ -459,3 +459,32 @@ html[data-theme="dark"] .dk-art img:not(.cu){opacity:.55}
 .dk-tl:active{transform:translateY(-3px)}
 }
 @media (min-width:768px) and (max-width:1023px){.dk-tl{padding-bottom:0!important;min-height:200px}}
+/* smoother page transitions: opacity + transform only, short travel, GPU layers */
+@media (min-width:768px){
+::view-transition-old(atlview),::view-transition-new(atlview){will-change:opacity,transform;backface-visibility:hidden;animation-fill-mode:both}
+html[data-vt=f]::view-transition-old(atlview){animation:atlVtOutF .18s cubic-bezier(.4,0,.6,1) both}
+html[data-vt=f]::view-transition-new(atlview){animation:atlVtInF .34s cubic-bezier(.22,1,.36,1) .05s both}
+html[data-vt=b]::view-transition-old(atlview){animation:atlVtOutB .18s cubic-bezier(.4,0,.6,1) both}
+html[data-vt=b]::view-transition-new(atlview){animation:atlVtInB .34s cubic-bezier(.22,1,.36,1) .05s both}
+::view-transition-group(atlview){animation-duration:.4s}
+.atl-top{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.atl-top{background:rgba(246,244,238,.97)!important}
+html[data-theme="dark"] .atl-top{background:rgba(12,20,38,.97)!important}
+}
+@keyframes atlVtOutF{to{opacity:0;transform:translate3d(14px,0,0)}}
+@keyframes atlVtInF{from{opacity:0;transform:translate3d(-22px,0,0)}to{opacity:1;transform:none}}
+@keyframes atlVtOutB{to{opacity:0;transform:translate3d(-14px,0,0)}}
+@keyframes atlVtInB{from{opacity:0;transform:translate3d(22px,0,0)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+/* banner: text + continue button are a fixed overlay, independent of the picture */
+@media (min-width:768px){
+.dk-ban{position:relative;display:block!important}
+.dk-ban .dk-bant{position:absolute;left:0;top:0;bottom:0;width:56%;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 10px;box-sizing:border-box}
+.dk-ban .dk-art{position:absolute;right:0;top:0;bottom:0;width:44%!important;height:100%;z-index:1}
+.dk-ban .dk-art img{image-rendering:auto}
+}
+/* bluer page tone (light theme, desktop/iPad): background only, cards stay white */
+@media (min-width:768px){
+html:not([data-theme="dark"]) body{background:#e4ecf8}
+html:not([data-theme="dark"]) .atl{background-image:linear-gradient(#f2f6fd,#e8eff9 60%,#fafcff)}
+}
