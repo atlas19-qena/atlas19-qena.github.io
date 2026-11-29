@@ -415,8 +415,8 @@ function dkRcfg(){var w=h('div',{class:'atl-wrap dkx-pg'});
  var d=h('div',{class:'dkx-pgw'});d.appendChild(w);return d}
 function rcfgView(){return DKM.matches?dkRcfg():rcfgViewM()}
 
-var DKHELP_ON=false;try{DKHELP_ON=location.hash==='#help-test'&&location.hostname==='localhost'}catch(e){}
-if(DKHELP_ON)window.__t={go:function(v){go(v)},pull:function(){hpPull()}};
+var DKHELP_ON=true;
+if(location.hostname==='localhost')window.__t={go:function(v){go(v)},pull:function(){hpPull()}};
 
 function hpPull(cb){var pr=profs()[CUR];if(!pr||!pr.dh||CUR==='~guest')return;var me=CUR;rpc('atlas_help_mine',{p_name:pr.name,p_pin:pr.dh}).then(function(r){if(me!==CUR||!r||r.status!=='ok'||!Array.isArray(r.msgs))return;
  var a=r.msgs.filter(function(x){return x&&typeof x.reply==='string'&&x.reply}).map(function(x){return {id:'h'+(x.id|0),hp:1,set:'help',qn:0,reply:x.reply.slice(0,500),at:String(x.replied_at||'')}});
