@@ -722,3 +722,5 @@ html[data-theme="dark"] .dkx-nl{background:#223052!important;color:#e8edf6!impor
 .atl-wrap:has(>.atl-grid)>.atl-grid{grid-template-columns:repeat(5,1fr);gap:6px}
 }
 .dk-chip{transition:transform .18s cubic-bezier(.2,.7,.3,1)!important}
+
+@media (min-width:768px) and (hover:none),(min-width:768px) and (pointer:coarse){.dk-cd,.atl-card,.atl-q,.dkx-mc,.rsl-r,.dk-chip,.dk-sc,.dk-row,.atl-btn,.dkx-st{box-shadow:none!important}*{text-shadow:none!important}.dkx-mc *,.atl-card *,.dk-cd *{filter:none!important}}
