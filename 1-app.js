@@ -360,7 +360,7 @@ function examsView(){var L2=rsubList(),w=h('div',{class:'atl-wrap ex-pg'});if(!X
  w.appendChild(h('div',{class:'dk-card ex-m'},[h('div',{class:'ex-sh'},[h('b',{},['المواد']),h('small',{},[ks.length?('اخترت '+XSEL.length+' مواد'):'من غير اختيار = كل المواد'])]),chips]));
  var go2=h('button',{type:'button',class:'atl-btn p ex-go',onclick:function(){if(use.length)rsubStart(use)}},['ابدأ الاختبار \u25C0']);
  w.appendChild(h('div',{class:'dk-card ex-f'},[h('div',{class:'ex-fs'},[sum,sub]),go2]));w.appendChild(warn);upd();d.appendChild(w);return d}
-function dkSearchBox(){var inp=h('input',{type:'search',class:'dk-si',placeholder:'ابحث عن أي سؤال أو كلمة...','aria-label':'بحث في الأسئلة',autocomplete:'off'});
+function dkSearchBox(){var inp=h('input',{type:'search',class:'dk-si',placeholder:(window.innerWidth>=768&&window.innerWidth<1024?'ابحث عن سؤال...':'ابحث عن أي سؤال أو كلمة...'),'aria-label':'بحث في الأسئلة',autocomplete:'off'});
  function open(){var v=inp.value.trim();if(state.view==='srch'&&window.__srchRun){window.__sq=v;window.__srchRun();return}if(v.length<2)return;window.__sq=v;if(state.view==='srch'){render()}else go('srch')}var stm=null;inp.addEventListener('input',function(){clearTimeout(stm);stm=setTimeout(open,220)});
  inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();open()}});
  var ic=h('button',{type:'button',class:'dk-sic','aria-label':'بحث',onclick:open});var sb=h('div',{class:'dk-search'},[ic,inp]);ic.innerHTML=dkSvg('search',20);return sb}
