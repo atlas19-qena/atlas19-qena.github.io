@@ -1,3 +1,4 @@
+window.PMI=window.PMI||{};window.PMI['chart-arcs']=window.PMI['chart-arcs']||"<path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" />\n  <path d=\"M16.924 11.132a5 5 0 1 0 -4.056 5.792\" />\n  <path d=\"M3 12a9 9 0 1 0 9 -9\" />";window.PMI['arrows-shuffle']=window.PMI['arrows-shuffle']||"<path d=\"M18 4l3 3l-3 3\" />\n  <path d=\"M18 20l3 -3l-3 -3\" />\n  <path d=\"M3 7h3a5 5 0 0 1 5 5a5 5 0 0 0 5 5h5\" />\n  <path d=\"M21 7h-5a4.978 4.978 0 0 0 -3 1m-4 8a4.984 4.984 0 0 1 -3 1h-3\" />";
 /* Phone layer (max-width 767px). Built by hand from a design reference. Icons: Tabler (MIT) and Health Icons (CC0), see 12-phone-icons.js. */
 window.__PMX=function(A){
  var I=window.PMI||{},MM=window.PMM||{};
@@ -66,10 +67,10 @@ window.__PMX=function(A){
   +'<div class="card goal">'+tile('target-arrow',44,26)+'<div class="t"><b>هدفك اليومي</b><small>'+esc(gtxt)+'</small></div><div class="ring" style="margin-right:auto;background:conic-gradient(var(--gd) 0 '+gp+'%,var(--chip) 0)"><span>'+Math.min(gn,GOAL)+'/'+GOAL+'</span></div></div>'
   +'<div class="mini"><div class="card">'+tile('circle-check',38,22)+'<div><b>'+esc(acc)+'</b><small>نسبة الصح · '+a+' سؤال</small></div></div><button type="button" class="card" data-a="fav" style="text-align:inherit;font:inherit;color:inherit;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 12px">'+tile('star',38,22)+'<div><b>'+A.favItems().length+'</b><small>المفضلة</small></div></button></div>'
   +'<div class="g2">'
-  +'<button type="button" class="card hc on" data-a="study"><span class="ct c1">'+ti('book-2',28)+'</span><h3>المذاكرة</h3><p>ابدأ المذاكرة الآن</p></button>'
-  +'<button type="button" class="card hc" data-a="prog"><span class="ct c1">'+ti('chart-bar',28)+'</span><h3>تقدمي</h3><p>نسبة التقدم في كل مادة</p></button>'
-  +'<button type="button" class="card hc" data-a="mist"><span class="ct c1">'+ti('file-x',28)+'</span><h3>أخطائي</h3><p>مراجعة الأسئلة الخاطئة</p></button>'
-  +'<button type="button" class="card hc" data-a="rcfg"><span class="ct c1">'+ti('dice-5',28)+'</span><h3>الاختبار العشوائي</h3><p>اختبار سريع ومتنوع</p></button>'
+  +'<button type="button" class="card hc on" data-a="study"><span class="ct c7">'+ti('books',28)+'</span><h3>المذاكرة</h3><p>ابدأ المذاكرة الآن</p></button>'
+  +'<button type="button" class="card hc" data-a="prog"><span class="ct c7">'+ti('chart-arcs',28)+'</span><h3>تقدمي</h3><p>نسبة التقدم في كل مادة</p></button>'
+  +'<button type="button" class="card hc" data-a="mist"><span class="ct c7">'+ti('file-x',28)+'</span><h3>أخطائي</h3><p>مراجعة الأسئلة الخاطئة</p></button>'
+  +'<button type="button" class="card hc" data-a="rcfg"><span class="ct c7">'+ti('arrows-shuffle',28)+'</span><h3>الاختبار العشوائي</h3><p>اختبار سريع ومتنوع</p></button>'
   +'</div>'
   +'<button type="button" class="card tip" data-a="sug" style="border:1.5px solid var(--gd);text-align:inherit;font:inherit;color:inherit;width:100%;cursor:pointer">'+tile('sparkles',42,24)+'<div style="flex:1"><b style="font-size:16px">اقترح عليّ</b><small>'+esc(A.sugInfo().t)+'</small></div><span class="chev">'+ti('chevron-left',22)+'</span></button>';
   var news=[];
