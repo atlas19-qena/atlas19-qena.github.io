@@ -148,6 +148,7 @@ function go(v){var dir=navDir(v);if(!ARM&&(dir!=='back'||NAV.length>=2)){try{his
    var vdone=function(){window.__vtBusy=0;document.documentElement.removeAttribute('data-vt')};
    tr.finished.then(vdone,vdone);try{tr.ready.catch(function(){})}catch(e){}
    return}catch(e){window.__vtBusy=0;document.documentElement.removeAttribute('data-vt')}}
+ if(DKM.matches&&!DKFINE.matches&&!RM.matches&&app.firstChild&&!window.__dkBusy){if(TABIX[state.view]!==undefined)TABY[state.view]=window.scrollY||0;var vtb=TABIX[v]!==undefined&&TABIX[state.view]!==undefined;state=nx;if(vtb)window.__tab=v;renderCore();window.scrollTo(0,vtb?(TABY[v]||0):0);spawnFx();var nf=app.firstChild;if(nf){nf.classList.remove('dk-fade');void nf.offsetWidth;nf.classList.add('dk-fade')}return}
  if(TABIX[v]!==undefined&&TABIX[state.view]!==undefined&&TABIX[v]!==TABIX[state.view]&&!RM.matches&&app.firstChild&&!app.classList.contains('atl-vt')){tabGo(v,TABIX[v]>TABIX[state.view]?'f':'b',state.view);return}
  if(RM.matches||!app.firstChild||app.classList.contains('atl-vt')){state=nx;render();window.scrollTo(0,0);return}
  app.classList.add('atl-vt');
