@@ -569,6 +569,14 @@ html[data-theme="dark"] .pm-pop .pn .nic{color:#e6c88f}
 html[data-theme="dark"] .pm .con.h .hc:nth-child(1){--c:#8fb4f2}html[data-theme="dark"] .pm .con.h .hc:nth-child(2){--c:#7fe0a3}html[data-theme="dark"] .pm .con.h .hc:nth-child(3){--c:#f0a373}html[data-theme="dark"] .pm .con.h .hc:nth-child(4){--c:#b4a6f0}
 html[data-theme="dark"] .pm .con.h .goal .tile,html[data-theme="dark"] .pm .con.h .tip .tile{--c:#e6c88f}
 html[data-theme="dark"] .pm .con.h .mini .card:nth-child(1) .tile{--c:#7fe0a3}html[data-theme="dark"] .pm .con.h .mini .card:nth-child(2) .tile{--c:#e6c88f}
+/* result ring: readable on the phone card (bug fix) */
+.pmq .atl3-ring{background:conic-gradient(var(--rc) calc(var(--p)*1%),var(--chip) 0)}
+.pmq .atl3-ring::before{background:var(--card)}
+.pmq .atl3-ring b{color:var(--ink)}
+.pmq .atl3-sr{box-shadow:var(--sh)}
+.pmq .atl3-srt b{color:var(--ink)}
+.pmq .atl3-srt small{color:var(--mut);opacity:1}
+.pmq .atl3-sr.g{--rc:#2e9d5b}.pmq .atl3-sr.m{--rc:#c9962f}.pmq .atl3-sr.l{--rc:#d9534f}
 
 /* login (same markup, restyled to the reference) */
 body:not(.pm-on) .atl-hl{padding-top:34px;padding-bottom:6px;background:none!important;box-shadow:none!important}
