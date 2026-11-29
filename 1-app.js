@@ -355,7 +355,7 @@ function dkSearchBox(){var inp=h('input',{type:'search',class:'dk-si',placeholde
  function open(){var v=inp.value.trim();if(state.view==='srch'&&window.__srchRun){window.__sq=v;window.__srchRun();return}if(v.length<2)return;window.__sq=v;if(state.view==='srch'){render()}else go('srch')}var stm=null;inp.addEventListener('input',function(){clearTimeout(stm);stm=setTimeout(open,220)});
  inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();open()}});
  var ic=h('button',{type:'button',class:'dk-sic','aria-label':'بحث',onclick:open});var sb=h('div',{class:'dk-search'},[ic,inp]);ic.innerHTML=dkSvg('search',20);return sb}
-function dkSoon(){var t=document.getElementById('dk-toast');if(!t){t=document.createElement('div');t.id='dk-toast';t.className='dk-toast';t.textContent='قريباً';document.body.appendChild(t)}t.classList.add('on');clearTimeout(dkSoon.t);dkSoon.t=setTimeout(function(){t.classList.remove('on')},1500)}
+function dkSoon(m){var t=document.getElementById('dk-toast');if(!t){t=document.createElement('div');t.id='dk-toast';t.className='dk-toast';document.body.appendChild(t)}t.textContent=typeof m==='string'?m:'قريباً';t.classList.add('on');clearTimeout(dkSoon.t);dkSoon.t=setTimeout(function(){t.classList.remove('on')},1500)}
 function tabsEl(cur){
  var T=[['home','الرئيسية','',0],['study','المذاكرة','',0],['mist','أخطائي','go',1],['rcfg','الاختبار العشوائي','go',1],['results','النتائج والتقارير','go2',1],['settings','الإعدادات','',1],['help','المساعدة',(DKHELP_ON?'':'soon'),1],['acct','حسابك','',0]];
  var kids=T.map(function(t){var k=t[0],dko=t[3],soon=t[2]==='soon',dkh=k==='acct';
@@ -436,7 +436,7 @@ function hinboxView(){var w=h('div',{class:'atl-wrap',style:'padding-top:14px'},
    function bz(b){[].forEach.call(w.querySelectorAll('button'),function(z){z.disabled=b})}
    w.appendChild(h('div',{class:'atl-q'+(x.is_read?'':' dkx-unread')},[h('div',{class:'atl-qm'},[h('span',{},[(HKL[x.kind]||x.kind)+' · من '+x.by_name+' · '+ago(x.created_at)]),h('span',{class:'atl-bd '+(x.reply?'fx':'op')},[x.reply?'تم الرد':(x.is_read?'اتقرت':'جديد')])]),
     h('p',{class:'atl-qt',style:'font-size:14px'},[x.body]),rp,
-    h('div',{class:'atl-nav'},[h('button',{type:'button',class:'atl-btn p',onclick:function(){var t=rp.value.trim();if(!t){rp.focus();rp.placeholder='اكتب الرد الأول';return}bz(true);rpc('atlas_help_reply',{p_name:pr.name,p_pin:pr.dh,p_id:x.id,p_reply:t.slice(0,500)}).then(function(r2){if(r2&&r2.status==='ok')load();else{bz(false);dkSoon.t&&0}}).catch(function(){bz(false)})}},[x.reply?'تعديل الرد':'رد']),
+    h('div',{class:'atl-nav'},[h('button',{type:'button',class:'atl-btn p',onclick:function(){var t=rp.value.trim();if(!t){rp.focus();rp.placeholder='اكتب الرد الأول';return}bz(true);rpc('atlas_help_reply',{p_name:pr.name,p_pin:pr.dh,p_id:x.id,p_reply:t.slice(0,500)}).then(function(r2){if(r2&&r2.status==='ok'){dkSoon('تم إرسال الرد');load();hpPull()}else{bz(false);dkSoon('الرد ماتحفظش ('+((r2&&r2.status)||'?')+')')}}).catch(function(){bz(false);dkSoon('مفيش اتصال، جرب تاني')})}},[x.reply?'تعديل الرد':'رد']),
      x.is_read?null:h('button',{type:'button',class:'atl-btn',onclick:function(){bz(true);rpc('atlas_help_mark_read',{p_name:pr.name,p_pin:pr.dh,p_id:x.id,p_read:true}).then(load).catch(function(){bz(false)})}},['علّم كمقروء'])])]))})}
  load();return d}
 function helpView(){var w=h('div',{class:'atl-wrap dkx-pg dkx-help'});
