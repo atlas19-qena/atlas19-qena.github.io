@@ -140,7 +140,7 @@ function tabGo(nx,d,from){TABY[from]=window.scrollY||0;window.__tab=nx;syncTabs(
  setTimeout(function(){state={view:nx,pos:0,sec:'',wrong:false};renderCore();window.scrollTo(0,TABY[nx]||0);spawnFx();var nu=app.firstChild;if(nu)nu.classList.add('atl-tin-'+d);setTimeout(function(){app.classList.remove('atl-vt')},300)},90)}
 var ARM=0;try{window.addEventListener('popstate',function(){ARM=0;if(CUR&&NAV.length>=2)goBack('home')})}catch(e){}
 function go(v){var dir=navDir(v);if(!ARM&&(dir!=='back'||NAV.length>=2)){try{history.pushState({a:1},'');ARM=1}catch(e){}}var gp=GOPOS;GOPOS=0;var nx={view:v,pos:gp,sec:'',wrong:false};
- if(DKM.matches&&DKFINE.matches&&!RM.matches&&document.startViewTransition&&app.firstChild&&!window.__vtBusy&&!app.classList.contains('atl-vt')){
+ if(false&&DKM.matches&&DKFINE.matches&&!RM.matches&&document.startViewTransition&&app.firstChild&&!window.__vtBusy&&!app.classList.contains('atl-vt')){
   var vf=state.view,vt=(TABIX[v]!==undefined&&TABIX[vf]!==undefined&&TABIX[v]!==TABIX[vf])?(TABIX[v]>TABIX[vf]?'f':'b'):(dir==='back'?'b':'f'),vtab=TABIX[v]!==undefined&&TABIX[vf]!==undefined;
   if(TABIX[vf]!==undefined)TABY[vf]=window.scrollY||0;
   try{document.documentElement.setAttribute('data-vt',vt);window.__vtBusy=1;
@@ -148,7 +148,7 @@ function go(v){var dir=navDir(v);if(!ARM&&(dir!=='back'||NAV.length>=2)){try{his
    var vdone=function(){window.__vtBusy=0;document.documentElement.removeAttribute('data-vt')};
    tr.finished.then(vdone,vdone);try{tr.ready.catch(function(){})}catch(e){}
    return}catch(e){window.__vtBusy=0;document.documentElement.removeAttribute('data-vt')}}
- if(DKM.matches&&!DKFINE.matches&&!RM.matches&&app.firstChild&&!window.__dkBusy){if(TABIX[state.view]!==undefined)TABY[state.view]=window.scrollY||0;var vtb=TABIX[v]!==undefined&&TABIX[state.view]!==undefined;state=nx;if(vtb)window.__tab=v;renderCore();window.scrollTo(0,vtb?(TABY[v]||0):0);spawnFx();var nf=app.firstChild;if(nf){nf.classList.remove('dk-fade');void nf.offsetWidth;nf.classList.add('dk-fade')}return}
+ if(DKM.matches&&!RM.matches&&app.firstChild&&!window.__dkBusy){var from0=state.view;if(TABIX[state.view]!==undefined)TABY[state.view]=window.scrollY||0;var vtb=TABIX[v]!==undefined&&TABIX[state.view]!==undefined;state=nx;if(vtb)window.__tab=v;renderCore();window.scrollTo(0,vtb?(TABY[v]||0):0);spawnFx();var nf=app.firstChild;if(nf){nf.classList.remove('dk-fade','dk-fb');void nf.offsetWidth;nf.classList.add('dk-fade');if(dir==='back'||(vtb&&TABIX[v]<TABIX[from0]))nf.classList.add('dk-fb')}return}
  if(TABIX[v]!==undefined&&TABIX[state.view]!==undefined&&TABIX[v]!==TABIX[state.view]&&!RM.matches&&app.firstChild&&!app.classList.contains('atl-vt')){tabGo(v,TABIX[v]>TABIX[state.view]?'f':'b',state.view);return}
  if(RM.matches||!app.firstChild||app.classList.contains('atl-vt')){state=nx;render();window.scrollTo(0,0);return}
  app.classList.add('atl-vt');
