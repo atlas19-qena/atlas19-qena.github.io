@@ -7,12 +7,22 @@ window.__PMX=function(A){
  function tile(n,sz,isz){return '<span class="tile" style="width:'+sz+'px;height:'+sz+'px"><b></b>'+ti(n,isz)+'</span>'}
  function el(html){var d=document.createElement('div');d.innerHTML=html;return d.firstElementChild}
  function dark(){return A.themeNow()==='dark'}
+ function themeGo(src,after){
+  var spin=dark()?'ccw':'cw';window.__pmSpin=spin;
+  var run=function(){A.lsset('atlas.theme',dark()?'light':'dark');A.applyTheme();A.render()};
+  var rm=false;try{rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+  if(rm||!document.startViewTransition){run();return}
+  var r=src&&src.getBoundingClientRect?src.getBoundingClientRect():{left:innerWidth/2,top:0,width:0,height:0};
+  var x=r.left+r.width/2,y=r.top+r.height/2,rad=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+  try{var tr=document.startViewTransition(run);
+   tr.ready.then(function(){document.documentElement.animate({clipPath:['circle(0px at '+x+'px '+y+'px)','circle('+rad+'px at '+x+'px '+y+'px)']},{duration:650,easing:'cubic-bezier(.4,0,.2,1)',pseudoElement:'::view-transition-new(root)'})}).catch(function(){})
+  }catch(e){run()}}
  function initials(){var n=(A.dispName()||'').trim().split(/\s+/);var a=(n[0]||'؟').charAt(0),b=n[1]?n[1].charAt(0):'';return (a+b).toUpperCase()}
  function top(){
   var av=A.avGet();
   var t=el('<div class="top"><div class="av" role="button" tabindex="0" aria-label="حسابي">'+(av?'<img src="'+esc(av)+'" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">':esc(initials()))+'</div><div class="who"><b>ATLAS 19</b><span>'+esc(A.drName())+'</span></div><button type="button" class="thm" aria-label="تبديل الوضع الليلي">'+ti(dark()?'sun':'moon',22)+'</button><button type="button" class="bell" aria-label="الإشعارات">'+ti('bell',22)+'</button></div>');
   t.querySelector('.av').addEventListener('click',function(){A.go('acct')});
-  t.querySelector('.thm').addEventListener('click',function(){window.__pmSpin=dark()?'ccw':'cw';A.lsset('atlas.theme',dark()?'light':'dark');A.applyTheme();A.render()});
+  t.querySelector('.thm').addEventListener('click',function(e){themeGo(e.currentTarget)});
   if(window.__pmSpin){var sp=window.__pmSpin;window.__pmSpin=0;var tb=t.querySelector('.thm');if(tb)tb.classList.add('spin-'+sp)}
   t.querySelector('.bell').addEventListener('click',function(e){e.stopPropagation();var ex=document.querySelector('.pm-pop');if(ex){ex.remove();return}
    var L=[];try{L=A.news()}catch(er){}
@@ -196,7 +206,7 @@ window.__PMX=function(A){
   try{var bs=X.bdSummary();if(bs)pg.con.querySelector('.pm-bd').appendChild(bs)}catch(e){}
   wire(pg.con,{soon:function(){A.soon()},xfer:function(){A.go('xfer')},av:function(){X.avDlg()},fav:function(){A.go('fav')},help:function(){A.go('help')},admin:function(){A.go('admin')},
    'g-':function(){X.goalSet(A.goalTarget()-5)},'g+':function(){X.goalSet(A.goalTarget()+5)},
-   thm:function(){window.__pmSpin=dark()?'ccw':'cw';A.lsset('atlas.theme',dark()?'light':'dark');A.applyTheme();A.render()},
+   thm:function(b){if(b&&b.classList){b.classList.toggle('on');b.setAttribute('aria-checked',String(b.classList.contains('on')))}setTimeout(function(){themeGo(b)},260)},
    forget:function(){X.forget()},logout:function(){X.logout()}});
   return pg.root};
  P.mist=function(v){
