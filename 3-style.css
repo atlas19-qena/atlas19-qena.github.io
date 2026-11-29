@@ -98,16 +98,16 @@ html,body{margin:0}
 .atl{animation:atlBoot .3s ease both}
 @keyframes atlBoot{from{opacity:0}}
 .atl-vt{overflow-x:hidden}
-.atl-out-f{animation:atlOutF .14s ease-in both}
-.atl-out-b{animation:atlOutB .14s ease-in both}
-.atl-in-f{animation:atlInF .34s cubic-bezier(.22,.61,.36,1) both}
-.atl-in-b{animation:atlInB .34s cubic-bezier(.22,.61,.36,1) both}
-@keyframes atlOutF{to{opacity:0;transform:translateX(26px)}}
-@keyframes atlOutB{to{opacity:0;transform:translateX(-26px)}}
-@keyframes atlInF{from{opacity:0;transform:translateX(-30px)}}
-@keyframes atlInB{from{opacity:0;transform:translateX(30px)}}
-.atl-cin{animation:atlCardIn .4s cubic-bezier(.22,.61,.36,1) both}
-@keyframes atlCardIn{from{opacity:0;transform:translateY(14px) scale(.98)}}
+.atl-out-f{animation:atlOutF .18s ease-in both}
+.atl-out-b{animation:atlOutB .18s ease-in both}
+.atl-in-f{animation:atlInF .46s cubic-bezier(.22,.61,.36,1) both}
+.atl-in-b{animation:atlInB .46s cubic-bezier(.22,.61,.36,1) both}
+@keyframes atlOutF{to{opacity:0;transform:translateX(34px);filter:blur(3px)}}
+@keyframes atlOutB{to{opacity:0;transform:translateX(-34px);filter:blur(3px)}}
+@keyframes atlInF{from{opacity:0;transform:translateX(-44px) scale(.99);filter:blur(5px)}60%{filter:blur(0)}}
+@keyframes atlInB{from{opacity:0;transform:translateX(44px) scale(.99);filter:blur(5px)}60%{filter:blur(0)}}
+.atl-cin{animation:atlCardIn .5s cubic-bezier(.22,.61,.36,1) both}
+@keyframes atlCardIn{from{opacity:0;transform:translateY(20px) scale(.97)}}
 .atl-qin{animation:atlQIn .28s ease both}
 @keyframes atlQIn{from{opacity:0;transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){.atl *{animation:none!important;transition:none!important}}
