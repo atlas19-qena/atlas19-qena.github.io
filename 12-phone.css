@@ -463,7 +463,7 @@ html[data-theme="dark"] .pmq .atl-o .l{background:#e6c88f;color:#14284b}
 html[data-theme="dark"] .pmq .atl-o.ok{background:#143428;border-color:#46b873}html[data-theme="dark"] .pmq .atl-o.bad{background:#3a2417;border-color:#f0924d}
 .pmq .atl-o.ok .l{background:#2e9e55;color:#fff}.pmq .atl-o.bad .l{background:#e07b39;color:#fff}
 .pmq .atl-note{border-radius:14px;font-size:13px;padding:10px 12px}
-.pmq .atl-nav.atl-pn{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 14px 14px;background:var(--card);border-top:1px solid var(--ln);display:flex;flex-direction:row-reverse;gap:10px;margin:0}
+.pmq .atl-nav.atl-pn{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 14px 14px;background:var(--card);border-top:1px solid var(--ln);display:flex;flex-direction:row;gap:10px;margin:0}
 .pmq .atl-nav.atl-pn .atl-btn{height:50px;border-radius:15px;font:inherit;font-weight:800;font-size:15px;border:1.5px solid var(--ln);background:var(--card);color:var(--ink);width:auto}
 .pmq .atl-nav.atl-pn .atl-btn.p{flex:1;background:var(--navy);color:#fff;border-color:var(--navy);font-size:16px}
 html[data-theme="dark"] .pmq .atl-nav.atl-pn .atl-btn.p{background:#e6c88f;color:#14284b;border-color:#e6c88f}
@@ -479,6 +479,42 @@ html[data-theme="dark"] .pmq .atl-nav.atl-pn .atl-btn.p{background:#e6c88f;color
 .pm .pm-pop .ph{padding:10px 14px 6px;font-size:14px}
 .pm .pm-pop .pn{padding:10px 14px;border-top:1px solid var(--ln);display:flex;flex-direction:column;gap:3px}
 .pm .pm-pop .pn b{font-size:13.5px;line-height:1.6}.pm .pm-pop .pn small{font-size:11px;color:var(--mut)}
+
+/* tab switch: never transform the .pm root (it would carry the fixed bottom bar); animate only the content */
+.pm.atl-tout-f,.pm.atl-tout-b,.pm.atl-tin-f,.pm.atl-tin-b{animation:none!important;will-change:auto;backface-visibility:visible}
+.pm.atl-tout-f .con,.pm.atl-tout-f .top .hd{animation:pmOutF .12s ease-in both}
+.pm.atl-tout-b .con,.pm.atl-tout-b .top .hd{animation:pmOutB .12s ease-in both}
+.pm.atl-tin-f .con{animation:pmInF .42s cubic-bezier(.22,.61,.36,1) both}
+.pm.atl-tin-b .con{animation:pmInB .42s cubic-bezier(.22,.61,.36,1) both}
+.pm.atl-tin-f .con>*,.pm.atl-tin-b .con>*{animation:pmRise .46s cubic-bezier(.22,.61,.36,1) both}
+.pm.atl-tin-f .con>*:nth-child(2),.pm.atl-tin-b .con>*:nth-child(2){animation-delay:.04s}
+.pm.atl-tin-f .con>*:nth-child(3),.pm.atl-tin-b .con>*:nth-child(3){animation-delay:.08s}
+.pm.atl-tin-f .con>*:nth-child(4),.pm.atl-tin-b .con>*:nth-child(4){animation-delay:.12s}
+.pm.atl-tin-f .con>*:nth-child(n+5),.pm.atl-tin-b .con>*:nth-child(n+5){animation-delay:.16s}
+@keyframes pmOutF{to{opacity:0;transform:translate3d(14px,0,0)}}
+@keyframes pmOutB{to{opacity:0;transform:translate3d(-14px,0,0)}}
+@keyframes pmInF{from{opacity:0;transform:translate3d(-26px,0,0) scale(.985);filter:blur(5px)}60%{filter:blur(0)}}
+@keyframes pmInB{from{opacity:0;transform:translate3d(26px,0,0) scale(.985);filter:blur(5px)}60%{filter:blur(0)}}
+@keyframes pmRise{from{opacity:0;transform:translate3d(0,12px,0) scale(.99)}}
+@media (prefers-reduced-motion:reduce){.pm .con,.pm .con>*,.pm .top .hd,.pm .tab button svg{animation:none!important}}
+
+/* same for in-page navigation (subjects, quizzes, etc.): animate content, never the root */
+.pm.atl-in-f,.pm.atl-in-b{animation:none!important}
+.pm.atl-in-f .con{animation:pmInF .4s cubic-bezier(.22,.61,.36,1) both}
+.pm.atl-in-b .con{animation:pmInB .4s cubic-bezier(.22,.61,.36,1) both}
+.pm.atl-in-f .con>*,.pm.atl-in-b .con>*{animation:pmRise .44s cubic-bezier(.22,.61,.36,1) both}
+.pm.atl-in-f .con>*:nth-child(2),.pm.atl-in-b .con>*:nth-child(2){animation-delay:.04s}
+.pm.atl-in-f .con>*:nth-child(3),.pm.atl-in-b .con>*:nth-child(3){animation-delay:.08s}
+.pm.atl-in-f .con>*:nth-child(n+4),.pm.atl-in-b .con>*:nth-child(n+4){animation-delay:.12s}
+/* press feedback */
+.pm [data-a],.pm .tab button,.pm .top button,.pm .av{transition:transform .16s cubic-bezier(.22,.61,.36,1),opacity .16s;-webkit-tap-highlight-color:transparent}
+.pm [data-a]:active,.pm .tab button:active,.pm .top button:active,.pm .av:active{transform:scale(.97);opacity:.88}
+@media (prefers-reduced-motion:reduce){.pm.atl-in-f .con,.pm.atl-in-b .con,.pm.atl-in-f .con>*,.pm.atl-in-b .con>*,.pm [data-a],.pm .tab button{animation:none!important;transition:none!important}}
+
+/* Account: tighten the gap under the title */
+.pm.pm-acct .con{padding-top:6px;gap:9px}
+.pm.pm-acct .con>div:first-child h2{line-height:1.25;margin:0}
+.pm.pm-acct .con>div:first-child .sub{line-height:1.4;margin-top:3px;margin-bottom:0}
 
 /* login (same markup, restyled to the reference) */
 body:not(.pm-on) .atl-hl{padding-top:34px;padding-bottom:6px;background:none!important;box-shadow:none!important}
