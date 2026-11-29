@@ -1144,7 +1144,7 @@ function aiExplain(sid,it){if(!AIX.on||!it)return null;
   if(AIC[ck]){show('ok',AIC[ck]);return}
   busy=true;show('load','بيفكر في السؤال…');
   var ac=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ac)ac.abort()},45000);
-  fetch(SBU.replace('/rest/v1/rpc/','/functions/v1/ai-explain'),{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},signal:ac?ac.signal:undefined,body:JSON.stringify({name:pr.name,pin:pr.dh,s:sid,n:it.n,q:it.q,o:it.o,a:it.a})})
+  fetch(SBU.replace('/rest/v1/rpc/','/functions/v1/ai-explain'),{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},signal:ac?ac.signal:undefined,body:JSON.stringify((function(){var o={name:pr.name,pin:pr.dh,s:sid,n:it.n,q:it.q,o:it.o,a:it.a},st=SETS[sid],im=st&&st.images&&st.images[it.n-1];if(typeof im==='string'&&/^[A-Za-z0-9_-][A-Za-z0-9._-]{0,80}\.(jpg|jpeg|png|webp)$/.test(im))o.img=im;return o})())})
   .then(function(r){return r.json().catch(function(){return {status:'error'}})}).then(function(r){
    if(r.status==='ok'&&r.text){AIC[ck]=r.text;show('ok',r.text)}
    else if(r.status==='review')show('rev','الإجابة دي محتاجة مراجعة. الذكاء الاصطناعي مش متأكد منها، فمعرضتش شرح غلط. اتسجلت عشان تتراجع.');
