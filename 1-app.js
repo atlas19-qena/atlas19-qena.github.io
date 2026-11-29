@@ -455,6 +455,26 @@ function dkMod(){var tt=dkTot(),w=dkPage('dkx-modp','Blood Module','الخطوة
  w.appendChild(g);var d=h('div');d.appendChild(w);d.appendChild(tabs('study'));return d}
 function dkPrac(){var w=dkPage('dkx-pracp','Blood Module · Practical','الخطوة 3 من 3: اختيار المادة ('+SUBJECTS.length+' مواد)',dkBc([['المذاكرة',function(){go('study')}],['Blood Module',function(){go('mod')}],['Practical']]));
  var sg=h('div',{class:'atl-sg'});fillSubj(sg);w.appendChild(sg);var d=h('div');d.appendChild(w);d.appendChild(tabs('study'));return d}
+
+var DKMF={s:'',n:30};
+function dkMist(sid){if(['mod','prac'].indexOf(sid)>=0)sid='';if(sid&&!subj(sid))sid='';if(sid!==undefined&&sid!==DKMF.last){DKMF.s=sid;DKMF.last=sid;DKMF.n=30}
+ var all=srMistSort(mistakesList()),sf=DKMF.s,ml=sf?all.filter(function(m){var x=subjOfSet(m.set.id);return x&&x.id===sf}):all;
+ var w=dkPage('dkx-mist','أخطائي','الأسئلة اللي غلطت فيها');
+ var cnt={};all.forEach(function(m){var x=subjOfSet(m.set.id);if(x)cnt[x.id]=(cnt[x.id]||0)+1});var top1=null,tn=0;SUBJECTS.forEach(function(x){if((cnt[x.id]||0)>tn){tn=cnt[x.id];top1=x}});
+ var bt=h('button',{type:'button',class:'dk-go dkx-rv'+(all.length?'':' off'),onclick:function(){if(all.length)mqStart(sf)}},[h('i',{}),'ابدأ مراجعة الأخطاء']);bt.firstChild.innerHTML=dkSvg('play',16);
+ var hd=w.querySelector('.dk-pt'),ps2=w.querySelector('.dk-ps');var row=h('div',{class:'dkx-hr'},[h('div',{class:'dkx-ht'},[hd,ps2]),bt]);w.appendChild(row);
+ var sc=function(l,v){return h('div',{class:'dk-sc'},[h('small',{},[l]),h('b',{},[String(v)])])};
+ w.appendChild(h('div',{class:'dk-sts'},[sc('أخطاء محتاجة مراجعة',all.length),sc('اتصححت',(bdGet().fx||0)),sc('أكتر مادة فيها أخطاء',top1?top1.name:'—')]));
+ var chs=h('div',{class:'dkx-fl'});var chip=function(t,on,fn,ic){var b=h('button',{type:'button',class:'dk-chip'+(on?' on':''),onclick:fn},[]);if(ic){var i=h('i',{});i.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ic+'</svg>';b.appendChild(i)}b.appendChild(document.createTextNode(t));return b};
+ chs.appendChild(chip('كل المواد',!sf,function(){DKMF.s='';DKMF.n=30;render()}));
+ SUBJECTS.forEach(function(x){if(cnt[x.id])chs.appendChild(chip(x.name,sf===x.id,function(){DKMF.s=x.id;DKMF.n=30;render()},DKTB[x.id]))});
+ w.appendChild(chs);
+ if(!ml.length)w.appendChild(h('div',{class:'dk-cd dkx-empty'},[h('b',{},['مفيش أخطاء هنا']),h('small',{},['الأسئلة اللي ليها إجابات بس هي اللي بتتحسب. ابدأ كويز وهتظهر غلطاتك هنا.'])]));
+ ml.slice(0,DKMF.n).forEach(function(m){var it=m.it,x=subjOfSet(m.set.id);var ic=h('span',{class:'dkx-mi'});ic.innerHTML='<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+((x&&DKTB[x.id])||'')+'</svg>';
+  var rb=h('button',{type:'button',class:'dk-edit dkx-rb',onclick:function(){var p=load(m.set.id);delete p[it.n];save(m.set.id,p);tombAdd(m.set.id,it.n);window.__rt=m.set.id+'|'+it.n;state={view:'quiz:'+m.set.id,pos:m.idx,sec:'',wrong:false};render();window.scrollTo(0,0)}},['راجع']);
+  w.appendChild(h('div',{class:'dk-cd dkx-mc'},[rb,h('div',{class:'dkx-mb'},[h('div',{class:'dkx-mh'},[h('b',{},[x?x.name:'']),' · '+m.set.title+' · Question '+it.n]),h('p',{},[it.q]),h('div',{class:'dkx-pl'},[h('span',{class:'dkx-p bad'},['إجابتك: '+m.pick]),h('span',{class:'dkx-p ok'},['الصح: '+it.a])])]),ic]))});
+ if(ml.length>DKMF.n)w.appendChild(h('button',{type:'button',class:'srch-more',onclick:function(){DKMF.n+=30;render()}},['عرض المزيد ('+(ml.length-DKMF.n)+' متبقي)']));
+ var d=h('div');d.appendChild(w);d.appendChild(tabs('mist'));return d}
 function rcfgViewM(){var w=h('div',{class:'atl-wrap atl-tw',style:'padding-top:14px'});
  w.appendChild(h('h2',{},['عدد الأسئلة والزمن']));
  var stp=function(lab,unit,val,k,lo,hi,step){var b=function(t,d,al){return h('button',{type:'button',class:'atl-gb','aria-label':al,onclick:function(){rqSet(k,val+d,lo,hi)}},[t])};return h('div',{class:'atl-rqrow'},[h('div',{class:'atl-gst'},[h('b',{},[lab]),h('small',{},[lo+' إلى '+hi+' '+unit])]),h('div',{class:'atl-gstep'},[b('−',-step,'قلل'),h('span',{class:'atl-gn'},[String(val)]),b('+',step,'زوّد')])])};
@@ -840,6 +860,7 @@ function mistParts(){var all=mistakesList(),w=h('div',{class:'atl-wrap',style:'p
  w.appendChild(h('div',{class:'atl-card soon'},[ico('📝'),h('span',{style:'flex:1'},[h('div',{class:'t'},['Final · النهائي']),h('div',{class:'s'},['قريباً'])])]));
  var d=h('div');d.appendChild(top('Blood Module','اختار الجزء',function(){exitMist()}));d.appendChild(w);return d}
 function mistView(sid){
+ if(DKM.matches)return dkMist(sid);
  if(!sid)return mistMods();if(sid==='mod')return mistParts();
  var qsid=sid==='prac'?'':sid;sid=qsid;
  var all=srMistSort(mistakesList()),ml=sid?all.filter(function(m){var x=subjOfSet(m.set.id);return x&&x.id===sid}):all,w=h('div',{class:'atl-wrap',style:'padding-top:14px'});
