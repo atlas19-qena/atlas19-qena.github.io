@@ -551,3 +551,4 @@ html[data-theme="dark"] .dk-sgb{background:#e6c88f;color:#14284b}
 }
 .srch-more{display:block;width:100%;margin:10px 0 4px;padding:12px;border:1px solid #dbe3f1;border-radius:12px;background:#fff;color:#14284b;font:inherit;font-weight:700;cursor:pointer}
 .srch-more:hover{background:#eef2f9}
+@media (min-width:768px){.atl-top>div:not(.atl-av){max-width:none!important}.atl-top .tt{white-space:nowrap;overflow:visible;text-overflow:clip}}
