@@ -485,8 +485,9 @@ html[data-theme="dark"] .atl-top{background:rgba(12,20,38,.97)!important}
 }
 /* bluer page tone (light theme, desktop/iPad): background only, cards stay white */
 @media (min-width:768px){
-html:not([data-theme="dark"]) body{background:#e4ecf8}
-html:not([data-theme="dark"]) .atl{background-image:linear-gradient(#f2f6fd,#e8eff9 60%,#fafcff)}
+html:not([data-theme="dark"]) body{background:#eef2f9}
+html:not([data-theme="dark"]) .atl,html:not([data-theme="dark"]) #app{background:#eef2f9!important}
+html:not([data-theme="dark"]) .atl-pn{background:linear-gradient(rgba(238,242,249,0),#eef2f9 40%)}
 }
 /* sun/moon toggle lives in the top bar on desktop/iPad */
 @media (min-width:768px){
