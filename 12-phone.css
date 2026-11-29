@@ -530,6 +530,14 @@ html[data-theme="dark"] .pmq .atl-nav.atl-pn .atl-btn.p{background:#e6c88f;color
 .pm .step u:not(.p){order:0}.pm .step>span{order:1}.pm .step u.p{order:2}
 .pm .step>span{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
 
+/* account toggle slides; theme reveal */
+.pm .tog{transition:background .26s ease}
+.pm .tog i{transition:transform .26s cubic-bezier(.34,1.3,.64,1),box-shadow .26s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.pm .tog.on i{transform:translateX(-18px)}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(root){z-index:1}::view-transition-new(root){z-index:2}
+.pm .tog.on{background:var(--gd,#c9a46a)}
+
 /* login (same markup, restyled to the reference) */
 body:not(.pm-on) .atl-hl{padding-top:34px;padding-bottom:6px;background:none!important;box-shadow:none!important}
 body:not(.pm-on) .atl-hl .atl-brand{flex-direction:column;gap:8px;color:#14284b;font-weight:800;font-size:22px}
