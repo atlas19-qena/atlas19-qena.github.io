@@ -290,5 +290,15 @@ window.__PMX=function(A){
   window.addEventListener('touchstart',function(e){ok=false;if(innerWidth>767||e.touches.length!==1)return;if(!document.querySelector('.pm .tab .on'))return;if(document.querySelector('.pm-pop,.atl-dlg,[role=dialog]'))return;if(hscroll(e.target))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now();ok=true},{passive:true,capture:true});
   window.addEventListener('touchend',function(e){if(!ok)return;ok=false;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Date.now()-st>700||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*2)return;var cur=document.querySelector('.pm .tab .on');if(!cur)return;var i=NAMES.indexOf(cur.getAttribute('data-v'))+(dx>0?1:-1);if(i<0||i>2)return;e.stopImmediatePropagation();A.go(NAMES[i])},{capture:true});
  }
+ /* Back button (phone): one screen back, bottom-left above the tab bar */
+ (function(){
+  if(window.__pmBack)return;window.__pmBack=1;
+  var mq=window.matchMedia('(max-width:767px)'),btn=null,ROOT=['home','study','acct'];
+  function mk(){btn=document.createElement('button');btn.type='button';btn.className='pm-back';btn.setAttribute('aria-label','رجوع');btn.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg>';btn.addEventListener('click',function(){A.X.navBack()});document.body.appendChild(btn)}
+  function upd(){try{if(!btn)mk();var st=A.X.state(),show=mq.matches&&document.querySelector('.pm')&&ROOT.indexOf(st.view)<0&&A.X.navDepth()>=2&&!document.querySelector('.pm-pop,.atl-dlg,[role=dialog]');var hd=document.querySelector('.pm .top,.top,.atl-top,header');var bt=hd?Math.round(hd.getBoundingClientRect().bottom):64;btn.style.top=(bt+10)+'px';btn.classList.toggle('on',!!show);document.body.classList.toggle('pm-hasback',!!show)}catch(e){}}
+  var t=0;new MutationObserver(function(){clearTimeout(t);t=setTimeout(upd,60)}).observe(document.body,{childList:true,subtree:true});
+  upd();
+ })();
  return P;
 };
+
