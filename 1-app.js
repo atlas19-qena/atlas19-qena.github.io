@@ -435,7 +435,7 @@ function dkAcct(){var w=h('div',{class:'atl-wrap dk-ac'});
  var d=h('div',{class:'dk-acw'});d.appendChild(w);d.appendChild(tabs('acct'));return d}
 
 try{['bell','moon','help','logout','user'].forEach(function(k){if(window.DKP&&DKP[k])DKI[k]=DKP[k]})}catch(e){}
-try{if(window.DKP&&DKP['circle-x'])DKI.mist=DKP['circle-x']}catch(e){}
+try{if(window.DKP&&DKP['circle-x'])DKI.mist='<circle cx="15.5" cy="15.5" r="7" fill="#c9a46a" fill-opacity=".55" stroke="none"/>'+DKP['circle-x']}catch(e){}
 DKI.play='<polygon points="6 3 20 12 6 21 6 3"/>';
 function dkTot(){var q=0,d=0;SUBJECTS.forEach(function(x){x.quizzes.forEach(function(k){var p=load(k);q+=SETS[k].items.length;SETS[k].items.forEach(function(it){if(p[it.n])d++})})});return [q,d]}
 function dkBc(items){var b=h('div',{class:'dk-bc'});items.forEach(function(x,i){if(i)b.appendChild(h('span',{class:'dk-bs'},['›']));b.appendChild(x[1]?h('button',{type:'button',onclick:x[1]},[x[0]]):h('b',{},[x[0]]))});return b}
@@ -476,7 +476,7 @@ function dkMist(sid){if(['mod','prac'].indexOf(sid)>=0)sid='';if(sid&&!subj(sid)
  if(!ml.length)w.appendChild(h('div',{class:'dk-cd dkx-empty'},[h('b',{},['مفيش أخطاء هنا']),h('small',{},['الأسئلة اللي ليها إجابات بس هي اللي بتتحسب. ابدأ كويز وهتظهر غلطاتك هنا.'])]));
  ml.slice(0,DKMF.n).forEach(function(m){var it=m.it,x=subjOfSet(m.set.id);var ic=h('span',{class:'dkx-mi'});ic.innerHTML=x?dkPi(x.id,32):'';
   var rb=h('button',{type:'button',class:'dk-edit dkx-rb',onclick:function(){var p=load(m.set.id);delete p[it.n];save(m.set.id,p);tombAdd(m.set.id,it.n);window.__rt=m.set.id+'|'+it.n;state={view:'quiz:'+m.set.id,pos:m.idx,sec:'',wrong:false};render();window.scrollTo(0,0)}},['راجع']);
-  w.appendChild(h('div',{class:'dk-cd dkx-mc'},[rb,h('div',{class:'dkx-mb'},[h('div',{class:'dkx-mh'},[h('b',{},[x?x.name:'']),' · '+m.set.title+' · Question '+it.n]),h('p',{},[it.q]),h('div',{class:'dkx-pl'},[h('span',{class:'dkx-p bad'},['إجابتك: '+m.pick]),h('span',{class:'dkx-p ok'},['الصح: '+it.a])])]),ic]))});
+  w.appendChild(h('div',{class:'dk-cd dkx-mc'},[ic,h('div',{class:'dkx-mb'},[h('div',{class:'dkx-mh'},[h('b',{},[x?x.name:'']),' · '+m.set.title+' · Question '+it.n]),h('p',{},[it.q]),h('div',{class:'dkx-pl'},[h('span',{class:'dkx-p bad'},['إجابتك: '+m.pick]),h('span',{class:'dkx-p ok'},['الصح: '+it.a])])]),rb]))});
  if(ml.length>DKMF.n)w.appendChild(h('button',{type:'button',class:'srch-more',onclick:function(){DKMF.n+=30;render()}},['عرض المزيد ('+(ml.length-DKMF.n)+' متبقي)']));
  var d=h('div');d.appendChild(w);d.appendChild(tabs('mist'));return d}
 function rcfgViewM(){var w=h('div',{class:'atl-wrap atl-tw',style:'padding-top:14px'});
