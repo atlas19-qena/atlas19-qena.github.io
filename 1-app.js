@@ -385,6 +385,8 @@ DKI.swap='<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d=
 DKI.trash='<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>';
 DKI.shield='<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>';
 DKI.clock='<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>';
+
+function dkPi(n,w){var P=window.DKP||{};var b=P[n]||DKTB[n]||'';return '<svg viewBox="0 0 24 24" width="'+(w||24)+'" height="'+(w||24)+'" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="15.5" cy="15.5" r="7" fill="#c9a46a" fill-opacity=".35" stroke="none"/>'+b+'</svg>'}
 var DKX={s:'all'};
 function dkStep(lab,sub,val,unit,cls,dec,inc,numCls){var b=function(t,fn,al){return h('button',{type:'button',class:'dk-sb','aria-label':al,onclick:fn},[t])};return h('div',{class:'dk-row '+(cls||'')},[h('span',{class:'dk-ri'}),h('div',{class:'dk-rt'},[h('b',{},[lab]),h('small',{},[sub])]),h('div',{class:'dk-stp'},[b('−',dec,'قلل'),h('span',{class:'dk-sv'},[h('i',{class:numCls||''},[String(val)]),' '+unit]),b('+',inc,'زوّد')])])}
 function dkRcfg(){var w=h('div',{class:'atl-wrap dkx-pg'});
@@ -393,7 +395,7 @@ function dkRcfg(){var w=h('div',{class:'atl-wrap dkx-pg'});
  var card=h('div',{class:'dk-cd'});
  var q=dkStep('عدد الأسئلة','من 10 إلى 100',rqN(),'سؤال','',function(){rqSet('atlas.rq.n',rqN()-5,10,100)},function(){rqSet('atlas.rq.n',rqN()+5,10,100)});
  var t=dkStep('الوقت','من 10 دقائق إلى 100 دقيقة',rqT(),'دقيقة','',function(){rqSet('atlas.rq.t',rqT()-5,10,100)},function(){rqSet('atlas.rq.t',rqT()+5,10,100)});
- q.querySelector('.dk-ri').innerHTML=dkSvg('target',22);t.querySelector('.dk-ri').innerHTML=dkSvg('clock',22);
+ q.querySelector('.dk-ri').innerHTML=dkPi('target',24);t.querySelector('.dk-ri').innerHTML=dkPi('clock',24);
  w.appendChild(q);w.appendChild(t);
  var L2=rsubList(),all=[];L2.forEach(function(x){rsubKeys(x).forEach(function(k){all.push(k)})});
  var cur=null;if(DKX.s!=='all')L2.forEach(function(x){if(x.id===DKX.s)cur=x});if(DKX.s!=='all'&&!cur)DKX.s='all';
@@ -402,7 +404,7 @@ function dkRcfg(){var w=h('div',{class:'atl-wrap dkx-pg'});
  var mods=['Blood Module'].map(function(m){return chip(m,true,function(){})});['Endocrine','Renal','Gastrointestinal','Respiratory','Cardiovascular'].forEach(function(m){mods.push(chip(m,false,null))});
  var types=[chip('Practical',true,function(){}),chip('Mid',false,null),chip('Final',false,null)];
  var subs=[chip('كل المواد',DKX.s==='all',function(){DKX.s='all';render()})];
- L2.forEach(function(x){var ic=null;try{ic='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(DKTB[x.id]||'')+'</svg>'}catch(e){}subs.push(chip(x.name,DKX.s===x.id,function(){DKX.s=x.id;render()},ic))});
+ L2.forEach(function(x){var ic=null;try{ic=dkPi(x.id,20)}catch(e){}subs.push(chip(x.name,DKX.s===x.id,function(){DKX.s=x.id;render()},ic))});
  var bx=h('div',{class:'dk-cd dk-wiz'},[h('div',{class:'dk-wh'},['اختار الامتحان']),h('small',{class:'dk-wsub'},['موديول ثم النوع ثم مادة واحدة أو كل المواد']),step(1,'الموديول',mods),step(2,'النوع',types),step(3,'المادة',subs)]);
  w.appendChild(bx);
  var ks=cur?rsubKeys(cur):all,avail=0;ks.forEach(function(k){avail+=SETS[k].items.length});var nq=Math.min(rqN(),avail);
@@ -420,18 +422,19 @@ function dkAcct(){var w=h('div',{class:'atl-wrap dk-ac'});
  w.appendChild(h('div',{class:'dk-sts'},[sc('نسبة الصح',acc),sc('الهدف اليومي',String(GOAL),null,'g'),sc('المفضلة',String(favItems().length),function(){go('fav')})]));
  var bsum=bdSummary();if(bsum)w.appendChild(bsum);
  var list=h('div',{class:'dk-cd dk-list'});
- var row=function(ic,t,s,fn,cls,end){var r=h(fn?'button':'div',fn?{type:'button',class:'dk-row '+(cls||''),onclick:fn}:{class:'dk-row '+(cls||'')},[h('span',{class:'dk-ri'}),h('div',{class:'dk-rt'},[h('b',{},[t]),h('small',{},[s])]),end||h('span',{class:'dk-chv'},['‹'])]);r.querySelector('.dk-ri').innerHTML=dkSvg(ic,22);return r};
- list.appendChild(row('key','كود النقل','انقل حسابك لجهاز تاني',function(){go('xfer')}));
+ var row=function(ic,t,s,fn,cls,end){var r=h(fn?'button':'div',fn?{type:'button',class:'dk-row '+(cls||''),onclick:fn}:{class:'dk-row '+(cls||'')},[h('span',{class:'dk-ri'}),h('div',{class:'dk-rt'},[h('b',{},[t]),h('small',{},[s])]),end||h('span',{class:'dk-chv'},['‹'])]);r.querySelector('.dk-ri').innerHTML=(window.DKP&&window.DKP[ic])?dkPi(ic,24):dkSvg(ic,22);return r};
+ list.appendChild(row('user','كود النقل','انقل حسابك لجهاز تاني',function(){go('xfer')}));
  var gr=dkStep('الهدف اليومي','كام سؤال عايز تحل كل يوم',GOAL,'سؤال','',function(){goalSet(goalTarget()-5)},function(){goalSet(goalTarget()+5)},'');
- gr.querySelector('.dk-ri').innerHTML=dkSvg('target',22);var gi=gr.querySelector('.dk-sv i');gi.className='atl-gn';list.appendChild(gr);
+ gr.querySelector('.dk-ri').innerHTML=dkPi('target',24);var gi=gr.querySelector('.dk-sv i');gi.className='atl-gn';list.appendChild(gr);
  var sw=h('button',{type:'button',class:'dk-sw'+(themeNow()==='dark'?' on':''),role:'switch','aria-checked':String(themeNow()==='dark'),'aria-label':'الوضع الليلي'},[h('i',{})]);
  var tr=row('moon','الوضع الليلي','تبديل فاتح / ليلي',null,'',sw);sw.onclick=function(){lsset('atlas.theme',themeNow()==='dark'?'light':'dark');applyTheme();var on=themeNow()==='dark';sw.classList.toggle('on',on);sw.setAttribute('aria-checked',String(on))};list.appendChild(tr);
- list.appendChild(row('swap','تبديل الحساب','سجّل دخول بحساب تاني',function(){ISADM=false;setCur('');go('login')}));
+ list.appendChild(row('refresh','تبديل الحساب','سجّل دخول بحساب تاني',function(){ISADM=false;setCur('');go('login')}));
  if(ISADM)list.appendChild(row('shield','لوحة الأدمن','دخول، بلاغات، محرر الأسئلة',function(){go('admin')}));
  list.appendChild(row('trash','نسيان الجهاز','يمسح الحسابات والتقدم من الجهاز ده بس',function(){askYes('هيمسح كل الحسابات والتقدم من الجهاز ده بس (الصور بتفضل)، حسابك على السيرفر مش بيتمسح. متأكد؟',function(){try{var ks=[];for(var i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));ks.forEach(function(k){if(k&&k.indexOf('atlas.')===0&&k.indexOf('atlas.av.')!==0)localStorage.removeItem(k)})}catch(e){}for(var k2 in store)delete store[k2];ISADM=false;setCur('');go('login')})},'dg'));
  w.appendChild(list);
  var d=h('div',{class:'dk-acw'});d.appendChild(w);d.appendChild(tabs('acct'));return d}
 
+try{['bell','moon','help','logout','user'].forEach(function(k){if(window.DKP&&DKP[k])DKI[k]=DKP[k]})}catch(e){}
 DKI.play='<polygon points="6 3 20 12 6 21 6 3"/>';
 function dkTot(){var q=0,d=0;SUBJECTS.forEach(function(x){x.quizzes.forEach(function(k){var p=load(k);q+=SETS[k].items.length;SETS[k].items.forEach(function(it){if(p[it.n])d++})})});return [q,d]}
 function dkBc(items){var b=h('div',{class:'dk-bc'});items.forEach(function(x,i){if(i)b.appendChild(h('span',{class:'dk-bs'},['›']));b.appendChild(x[1]?h('button',{type:'button',onclick:x[1]},[x[0]]):h('b',{},[x[0]]))});return b}
@@ -448,10 +451,10 @@ function dkStudy(){var tt=dkTot(),w=dkPage('dkx-study','المذاكرة','ال�
  w.appendChild(g);var d=h('div');d.appendChild(w);d.appendChild(tabs('study'));return d}
 function dkMod(){var tt=dkTot(),w=dkPage('dkx-modp','Blood Module','الخطوة 2 من 3: Practical أو Mid أو Final',dkBc([['المذاكرة',function(){go('study')}],['Blood Module']]));
  var g=h('div',{class:'dkx-tg'});
- var card=function(ic,name,sub,on,btn){var i=h('span',{class:'dkx-ti'});i.innerHTML=dkSvg(ic,40);var c=h('div',{class:'dk-cd dkx-ty'+(on?' on':' dis')},[i,h('b',{},[name]),h('small',{},[sub]),h('button',{type:'button',class:on?'dk-go dkx-sel':'dkx-soon',onclick:on?function(){go('prac')}:function(){dkSoon()}},[btn])]);return c};
- g.appendChild(card('study','Practical','عملي · صور وشرائح',true,'اختر · '+tt[0]+' سؤال'));
- g.appendChild(card('quiz','Final','اختبار نهاية الموديول',false,'قريباً'));
- g.appendChild(card('clock','Mid','اختبار منتصف الموديول',false,'قريباً'));
+ var card=function(ic,name,sub,on,btn){var i=h('span',{class:'dkx-ti'});i.innerHTML=dkPi(ic,46);var c=h('div',{class:'dk-cd dkx-ty'+(on?' on':' dis')},[i,h('b',{},[name]),h('small',{},[sub]),h('button',{type:'button',class:on?'dk-go dkx-sel':'dkx-soon',onclick:on?function(){go('prac')}:function(){dkSoon()}},[btn])]);return c};
+ g.appendChild(card('prac','Practical','عملي · صور وشرائح',true,'اختر · '+tt[0]+' سؤال'));
+ g.appendChild(card('final','Final','اختبار نهاية الموديول',false,'قريباً'));
+ g.appendChild(card('mid','Mid','اختبار منتصف الموديول',false,'قريباً'));
  w.appendChild(g);var d=h('div');d.appendChild(w);d.appendChild(tabs('study'));return d}
 function dkPrac(){var w=dkPage('dkx-pracp','Blood Module · Practical','الخطوة 3 من 3: اختيار المادة ('+SUBJECTS.length+' مواد)',dkBc([['المذاكرة',function(){go('study')}],['Blood Module',function(){go('mod')}],['Practical']]));
  var sg=h('div',{class:'atl-sg'});fillSubj(sg);w.appendChild(sg);var d=h('div');d.appendChild(w);d.appendChild(tabs('study'));return d}
@@ -465,12 +468,12 @@ function dkMist(sid){if(['mod','prac'].indexOf(sid)>=0)sid='';if(sid&&!subj(sid)
  var hd=w.querySelector('.dk-pt'),ps2=w.querySelector('.dk-ps');var row=h('div',{class:'dkx-hr'},[h('div',{class:'dkx-ht'},[hd,ps2]),bt]);w.appendChild(row);
  var sc=function(l,v){return h('div',{class:'dk-sc'},[h('small',{},[l]),h('b',{},[String(v)])])};
  w.appendChild(h('div',{class:'dk-sts'},[sc('أخطاء محتاجة مراجعة',all.length),sc('اتصححت',(bdGet().fx||0)),sc('أكتر مادة فيها أخطاء',top1?top1.name:'—')]));
- var chs=h('div',{class:'dkx-fl'});var chip=function(t,on,fn,ic){var b=h('button',{type:'button',class:'dk-chip'+(on?' on':''),onclick:fn},[]);if(ic){var i=h('i',{});i.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ic+'</svg>';b.appendChild(i)}b.appendChild(document.createTextNode(t));return b};
+ var chs=h('div',{class:'dkx-fl'});var chip=function(t,on,fn,ic){var b=h('button',{type:'button',class:'dk-chip'+(on?' on':''),onclick:fn},[]);if(ic){var i=h('i',{});i.innerHTML=ic;b.appendChild(i)}b.appendChild(document.createTextNode(t));return b};
  chs.appendChild(chip('كل المواد',!sf,function(){DKMF.s='';DKMF.n=30;render()}));
- SUBJECTS.forEach(function(x){if(cnt[x.id])chs.appendChild(chip(x.name,sf===x.id,function(){DKMF.s=x.id;DKMF.n=30;render()},DKTB[x.id]))});
+ SUBJECTS.forEach(function(x){if(cnt[x.id])chs.appendChild(chip(x.name,sf===x.id,function(){DKMF.s=x.id;DKMF.n=30;render()},dkPi(x.id,20)))});
  w.appendChild(chs);
  if(!ml.length)w.appendChild(h('div',{class:'dk-cd dkx-empty'},[h('b',{},['مفيش أخطاء هنا']),h('small',{},['الأسئلة اللي ليها إجابات بس هي اللي بتتحسب. ابدأ كويز وهتظهر غلطاتك هنا.'])]));
- ml.slice(0,DKMF.n).forEach(function(m){var it=m.it,x=subjOfSet(m.set.id);var ic=h('span',{class:'dkx-mi'});ic.innerHTML='<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+((x&&DKTB[x.id])||'')+'</svg>';
+ ml.slice(0,DKMF.n).forEach(function(m){var it=m.it,x=subjOfSet(m.set.id);var ic=h('span',{class:'dkx-mi'});ic.innerHTML=x?dkPi(x.id,32):'';
   var rb=h('button',{type:'button',class:'dk-edit dkx-rb',onclick:function(){var p=load(m.set.id);delete p[it.n];save(m.set.id,p);tombAdd(m.set.id,it.n);window.__rt=m.set.id+'|'+it.n;state={view:'quiz:'+m.set.id,pos:m.idx,sec:'',wrong:false};render();window.scrollTo(0,0)}},['راجع']);
   w.appendChild(h('div',{class:'dk-cd dkx-mc'},[rb,h('div',{class:'dkx-mb'},[h('div',{class:'dkx-mh'},[h('b',{},[x?x.name:'']),' · '+m.set.title+' · Question '+it.n]),h('p',{},[it.q]),h('div',{class:'dkx-pl'},[h('span',{class:'dkx-p bad'},['إجابتك: '+m.pick]),h('span',{class:'dkx-p ok'},['الصح: '+it.a])])]),ic]))});
  if(ml.length>DKMF.n)w.appendChild(h('button',{type:'button',class:'srch-more',onclick:function(){DKMF.n+=30;render()}},['عرض المزيد ('+(ml.length-DKMF.n)+' متبقي)']));
