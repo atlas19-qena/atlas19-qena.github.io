@@ -725,8 +725,8 @@ html[data-theme="dark"] .dkx-nl{background:#223052!important;color:#e8edf6!impor
 
 @media (min-width:768px) and (hover:none),(min-width:768px) and (pointer:coarse){.dk-cd,.atl-card,.atl-q,.dkx-mc,.rsl-r,.dk-chip,.dk-sc,.dk-row,.atl-btn,.dkx-st{box-shadow:none!important}*{text-shadow:none!important}.dkx-mc *,.atl-card *,.dk-cd *{filter:none!important}}
 
-/* login redesign (desktop/iPad only; look only) */
-@media (min-width:768px){
+/* login redesign (all sizes; look only) */
+@media all{
 .atl-hl{background:none!important;box-shadow:none!important;padding:34px 0 0!important;min-height:0!important;height:auto!important;overflow:visible}
 .atl-hl::before,.atl-hl::after,.atl-hl svg,.atl-hl .atl-ecg{display:none!important}
 .atl-hl .atl-brand{display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -769,3 +769,6 @@ html[data-theme="dark"] .atl-lcard .atl-eye::before{background:#9aa7c2}
 .atl-lcard .atl-xf summary::after{display:none}
 .atl-lcard .atl-xf[open] summary{margin-bottom:8px}
 }
+
+@media (max-width:767px){.atl-hl{padding:26px 0 0!important}.atl-hl .atl-logo{width:60px!important;height:60px!important}.atl-hl .atl-brand b{font-size:19px!important}.atl-lshell{margin:16px auto 28px!important;padding:0 14px!important}.atl-lcard{padding:22px 18px 18px!important;border-radius:20px}.atl-lt{font-size:24px!important}.atl-lcard .atl-sm{font-size:12px}}
+html:not([data-theme="dark"]) body:has(.atl-lshell),html:not([data-theme="dark"]) .atl:has(.atl-lshell){background:#eef2f9!important}
