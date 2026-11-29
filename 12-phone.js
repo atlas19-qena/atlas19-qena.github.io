@@ -62,7 +62,7 @@ window.__PMX=function(A){
   [].forEach.call(con.querySelectorAll('.pm-nr'),function(r){var x=news[+r.getAttribute('data-i')];if(x&&(x.v||x.rp)){r.style.cursor='pointer';r.addEventListener('click',function(){A.newsOpen(x)})}});
   return pg.root};
 
- var AR={patho:'باثولوجي',micro:'ميكروبيولوجي',para:'باراسيتولوجي',physio:'فسيولوجي',pharma:'فارماكولوجي',histo:'هستولوجي',anat:'أناتومي',bio:'بايوكيمستري'};
+ var AR={patho:'Pathology',micro:'Microbiology',para:'Parasitology',physio:'Physiology',pharma:'Pharmacology',histo:'Histology',anat:'Anatomy',bio:'Biochemistry'};
  var GR='#2e9d5b',OR='#d9722c',GD='#c9a46a';
  function subjStats(s){
   var q=0,dn=0,co=0,wr=0,mine=A.mistakesList();
@@ -182,15 +182,16 @@ window.__PMX=function(A){
   var kp='<div class="kp"><div class="card"><span class="ki">'+tile('circle-check',32,19)+'</span><small>نسبة الصح</small><b>'+acc+'</b></div><div class="card"><span class="ki">'+tile('target-arrow',32,19)+'</span><small>الهدف اليومي</small><b>'+GOAL+' سؤال</b></div><button type="button" class="card" data-a="fav" style="font:inherit;color:inherit;cursor:pointer"><span class="ki">'+tile('star',32,19)+'</span><small>المفضلة</small><b>'+A.favItems().length+'</b></button></div>';
   var ch='<span class="chev">'+ti('chevron-left',20)+'</span>';
   function r(n,t,s,x,a2,cls){return '<div class="row'+(cls?' '+cls:'')+'"'+(a2?' data-a="'+a2+'" role="button" tabindex="0" style="cursor:pointer"':'')+'>'+tile(n,38,22)+'<div class="t"><b>'+t+'</b>'+(s?'<small>'+s+'</small>':'')+'</div>'+x+'</div>'}
-  var rows=r('user','بيانات الحساب','الاسم والإيميل',ch,'soon')+r('user','كود النقل','انقل حسابك لجهاز تاني',ch,'xfer')
+  var rows=''
    +r('target','الهدف اليومي','كام سؤال كل يوم',stp(GOAL,'g-','g+'))
    +r('moon','الوضع الليلي','فاتح / ليلي','<span class="tog'+(dk?' on':'')+'" data-a="thm" role="switch" aria-checked="'+dk+'" tabindex="0" aria-label="الوضع الليلي"><i></i></span>')
-   +r('photo-edit','تعديل صورة الخلفية','اضغط هنا لوضع صورة في الشاشة الرئيسية',ch,'av')+r('lock','كلمة المرور','تغيير كلمة المرور',ch,'soon')
+   +r('photo-edit','تعديل صورة الخلفية','اضغط هنا لوضع صورة في الشاشة الرئيسية',ch,'av')
    +(X.isAdm()?r('user','لوحة الأدمن','دخول، بلاغات، محرر الأسئلة',ch,'admin'):'')
    +r('alert-triangle','نسيان الجهاز','يمسح الحسابات والتقدم من الجهاز ده بس',ch,'forget')
    +r('logout','تسجيل الخروج','تبديل الحساب',ch,'logout');
   var hb='<div class="card hbtn" data-a="help" role="button" tabindex="0" style="cursor:pointer">'+tile('help-circle',40,24)+'<div class="t"><b>المساعدة</b><small>أسئلة شائعة · اقتراح أو شكوى</small></div><span class="chev">'+ti('chevron-left',20)+'</span></div>';
   var pg=page(2,hd2('حسابي','بياناتك وإعدادات التطبيق في صفحة واحدة')+prof+kp+'<div class="card list">'+rows+'</div><div class="pm-bd"></div>'+hb);
+  pg.root.classList.add('pm-acct');
   try{var bs=X.bdSummary();if(bs)pg.con.querySelector('.pm-bd').appendChild(bs)}catch(e){}
   wire(pg.con,{soon:function(){A.soon()},xfer:function(){A.go('xfer')},av:function(){X.avDlg()},fav:function(){A.go('fav')},help:function(){A.go('help')},admin:function(){A.go('admin')},
    'g-':function(){X.goalSet(A.goalTarget()-5)},'g+':function(){X.goalSet(A.goalTarget()+5)},
