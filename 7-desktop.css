@@ -450,3 +450,12 @@ body:has(.atl-ex),.atl:has(.atl-ex){padding-top:0!important}
 .dk-art img:not(.cu){width:100%;height:100%;object-fit:cover;object-position:right center;-webkit-mask-image:linear-gradient(270deg,#000 60%,transparent);mask-image:linear-gradient(270deg,#000 60%,transparent)}
 }
 html[data-theme="dark"] .dk-art img:not(.cu){opacity:.55}
+/* tile arrows removed (Ahmed 34380526), hover lift kept */
+@media (min-width:768px){
+.dk-tl .dk-arr{display:none!important}
+.dk-tl,.dk-tl:not(.on),.dk-tl.on{padding-bottom:0!important}
+.dk-tl{transition:transform .22s ease,box-shadow .22s ease}
+.dk-tl:hover,.dk-tl:focus-visible{transform:translateY(-7px);box-shadow:0 16px 34px rgba(20,40,75,.18)}
+.dk-tl:active{transform:translateY(-3px)}
+}
+@media (min-width:768px) and (max-width:1023px){.dk-tl{padding-bottom:0!important;min-height:200px}}
