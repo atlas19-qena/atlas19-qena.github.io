@@ -674,3 +674,15 @@ html[data-theme="dark"] .rsl-r{border-top-color:rgba(255,255,255,.08)}
 .rsl{padding-top:16px!important}
 }
 html[data-theme="dark"] .rsl-p i{background:#223052!important}
+
+@media (min-width:768px){
+.dkx-help{max-width:760px}
+.dkx-hcd{padding:22px 24px;direction:rtl;text-align:right}.dkx-hcd>b{display:block;margin-bottom:12px;color:#14284b;font-size:16px}
+html[data-theme="dark"] .dkx-hcd>b{color:#f1f4fb}
+.dkx-hta{display:block;width:100%;box-sizing:border-box;margin:16px 0 12px;padding:14px 16px;border:1px solid #d5dcea;border-radius:14px;background:#f7f9fd;color:#14284b;font:inherit;font-size:15px;line-height:1.6;resize:vertical;direction:rtl}
+.dkx-hta:focus{outline:2px solid #c9a46a;outline-offset:1px}
+html[data-theme="dark"] .dkx-hta{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#e8edf8}
+.dkx-hr2{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-direction:row-reverse}.dkx-hc{color:#5d6b86}
+.dkx-hs{min-width:140px;flex:none!important;width:auto!important;padding-left:36px;padding-right:36px}.dkx-hm{min-height:22px;margin-top:10px;font-size:14px;color:#5d6b86}
+}
+@media (min-width:768px) and (max-width:1023px){.atl-tab .dk-l{font-size:13.5px;white-space:nowrap}}
