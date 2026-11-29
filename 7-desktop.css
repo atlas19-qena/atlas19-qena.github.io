@@ -488,3 +488,8 @@ html[data-theme="dark"] .atl-top{background:rgba(12,20,38,.97)!important}
 html:not([data-theme="dark"]) body{background:#e4ecf8}
 html:not([data-theme="dark"]) .atl{background-image:linear-gradient(#f2f6fd,#e8eff9 60%,#fafcff)}
 }
+/* sun/moon toggle lives in the top bar on desktop/iPad */
+@media (min-width:768px){
+body:has(.dk-top):not(:has(.atl-ex)) .atl-th{display:none!important}
+.dk-tgl{margin-left:-8px}
+}
