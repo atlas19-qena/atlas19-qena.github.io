@@ -12,7 +12,8 @@ window.__PMX=function(A){
   var av=A.avGet();
   var t=el('<div class="top"><div class="av" role="button" tabindex="0" aria-label="حسابي">'+(av?'<img src="'+esc(av)+'" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">':esc(initials()))+'</div><div class="who"><b>ATLAS 19</b><span>'+esc(A.drName())+'</span></div><button type="button" class="thm" aria-label="تبديل الوضع الليلي">'+ti(dark()?'sun':'moon',22)+'</button><button type="button" class="bell" aria-label="الإشعارات">'+ti('bell',22)+'</button></div>');
   t.querySelector('.av').addEventListener('click',function(){A.go('acct')});
-  t.querySelector('.thm').addEventListener('click',function(){A.lsset('atlas.theme',dark()?'light':'dark');A.applyTheme();A.render()});
+  t.querySelector('.thm').addEventListener('click',function(){window.__pmSpin=dark()?'ccw':'cw';A.lsset('atlas.theme',dark()?'light':'dark');A.applyTheme();A.render()});
+  if(window.__pmSpin){var sp=window.__pmSpin;window.__pmSpin=0;var tb=t.querySelector('.thm');if(tb)tb.classList.add('spin-'+sp)}
   t.querySelector('.bell').addEventListener('click',function(e){e.stopPropagation();var ex=document.querySelector('.pm-pop');if(ex){ex.remove();return}
    var L=[];try{L=A.news()}catch(er){}
    var pop=el('<div class="pm-pop card" role="dialog" aria-label="الأخبار"><div class="ph"><b>الأخبار</b></div>'+(L.length?L.map(function(x,i){return '<div class="pn" data-i="'+i+'"><b>'+esc(x.t)+'</b><small>'+esc(x.d)+'</small></div>'}).join(''):'<div class="pn"><small>مفيش أخبار دلوقتي</small></div>')+'</div>');
@@ -195,7 +196,7 @@ window.__PMX=function(A){
   try{var bs=X.bdSummary();if(bs)pg.con.querySelector('.pm-bd').appendChild(bs)}catch(e){}
   wire(pg.con,{soon:function(){A.soon()},xfer:function(){A.go('xfer')},av:function(){X.avDlg()},fav:function(){A.go('fav')},help:function(){A.go('help')},admin:function(){A.go('admin')},
    'g-':function(){X.goalSet(A.goalTarget()-5)},'g+':function(){X.goalSet(A.goalTarget()+5)},
-   thm:function(){A.lsset('atlas.theme',dark()?'light':'dark');A.applyTheme();A.render()},
+   thm:function(){window.__pmSpin=dark()?'ccw':'cw';A.lsset('atlas.theme',dark()?'light':'dark');A.applyTheme();A.render()},
    forget:function(){X.forget()},logout:function(){X.logout()}});
   return pg.root};
  P.mist=function(v){
