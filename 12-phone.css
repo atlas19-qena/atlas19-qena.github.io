@@ -637,3 +637,6 @@ html[data-theme="dark"] .pm-back{color:#e6c88f;background:#18233b}}
 .atl4-lh .nm:has(.atl4-si) small{margin:0}
 .atl4-ls:has(.atl4-si){margin:14px 0}
 .atl4-ls:has(.atl4-si) .atl4-sb{margin-top:8px}
+/* Result buttons and link: sizes from the design */
+.pm .atl4-rv,.pmq .atl4-rv{height:50px;border-radius:15px;font-size:14px;font-weight:800;margin:4px 0;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px}
+.pm .atl4-lnk,.pmq .atl4-lnk{font-size:11.5px;opacity:1;color:var(--mut);padding:2px 8px}
