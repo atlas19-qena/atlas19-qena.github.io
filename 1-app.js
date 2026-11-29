@@ -880,6 +880,7 @@ function mqView(){var w=h('div',{class:'atl-wrap',style:'padding-top:14px'}),bac
  var c=h('div',{class:'atl-q'},[h('div',{class:'atl-qm'},[h('span',{},[set.title+' · Question '+it.n])]),h('div',{style:'margin:6px 0'},[srcTag(it)]),h('p',{class:'atl-qt'},[it.q])]);
  it.o.forEach(function(o,i){var l=L2[i],cls='atl-o';if(pk){if(l===it.a)cls+=' ok';else if(l===pk)cls+=' bad'}
   c.appendChild(h('button',{type:'button',class:cls,style:'width:100%;text-align:inherit',onclick:function(){if(MQ.p)return;MQ.p=l;srAns(cur.s,it.n,l===it.a);(MQ.res=MQ.res||[]).push({s:cur.s,n:it.n,ok:l===it.a});var p=load(cur.s);if(l===it.a){p[it.n]=it.a;MQ.ok++;if(bdOn()){var gx=bdGet();gx.fx=(gx.fx||0)+1;bdSet(gx)}}else{p[it.n]=l;MQ.bad++}save(cur.s,p,1);render()}},[h('span',{class:'l'},[l]),h('span',{},[o])]))});
+ if(pk){var ax2=aiExplain(cur.s,it);if(ax2)c.appendChild(ax2)}
  w.appendChild(c);
  if(pk)w.appendChild(h('button',{type:'button',class:'atl-btn p',style:'width:100%;margin-top:8px',onclick:function(){MQ.i++;MQ.p='';render();window.scrollTo(0,0)}},[MQ.i+1>=MQ.l.length?'النتيجة':'التالي']));
  var d=h('div');d.appendChild(top('اختبار أخطائي',(MQ.i+1)+' / '+MQ.l.length,function(){askYes('تخرج من الاختبار؟ مفيش حاجة هتتمسح، إجاباتك اللي جاوبتها محفوظة.',back,'نعم، اخرج')}));d.appendChild(w);return d}
@@ -1103,6 +1104,40 @@ function qedView(v){var p=v.split(':'),k=p[1],pr=profs()[CUR];var w=h('div',{cla
   if(row)row2.appendChild(h('button',{type:'button',class:'atl-btn',onclick:function(){askYes(isAdd?'تحذف السؤال المضاف ده؟':'ترجّع السؤال للأصل؟',function(){busy(true);rpc('atlas_q_edit_revert',{p_name:pr.name,p_pin:pr.dh,p_set:k,p_n:n,p_mode:'original'}).then(function(r){done(r,isAdd?'اتحذف':'رجع للأصل')}).catch(fail)})}},[isAdd?'حذف السؤال المضاف':'رجوع للأصلي']));
   w.appendChild(row2)}
  return d}
+
+/* AI explain button: VISUAL PLACEHOLDER ONLY. No network call, no key. AIX.limit is a config value: 0 = no limit. */
+var AIX={on:true,limit:0};
+var AIC={};
+function aiExplain(sid,it){if(!AIX.on||!it)return null;
+ var sp='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>';
+ var bulb='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>';
+ var box=h('div',{class:'atl-xw'}),card=h('div',{class:'atl-xp',hidden:'hidden'}),hd=h('button',{type:'button',class:'atl-xp-h','aria-label':'اقفل التفسير'},[h('span',{class:'atl-xp-bi'}),h('b',{},['التفسير']),h('span',{class:'atl-xp-x'})]);hd.firstChild.innerHTML=bulb;hd.lastChild.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
+ var panel=h('div',{class:'atl-xp-ai',hidden:'hidden','aria-live':'polite'}),ck=sid+'|'+it.n,busy=false;
+ function show(st,t,retry){panel.className='atl-xp-ai in '+st;panel.innerHTML='';panel.removeAttribute('hidden');
+  if(st==='load'){panel.appendChild(h('span',{class:'atl-xp-dots'},[h('i'),h('i'),h('i')]));panel.appendChild(h('span',{},[t]));return}
+  String(t).split(/\n+/).forEach(function(ln){if(ln.trim())panel.appendChild(h('p',{dir:'rtl'},[ln.trim()]))});
+  if(st==='ok')panel.appendChild(h('small',{},['شرح بالذكاء الاصطناعي. ممكن يغلط، راجع مصدرك.']));
+  if(retry)panel.appendChild(h('button',{type:'button',class:'atl-xp-rt',onclick:function(){run()}},['حاول تاني']))}
+ function run(){if(busy)return;var pr=profs()[CUR];
+  if(!pr||!pr.dh||CUR==='~guest'){show('err','سجّل دخول بحسابك عشان تستخدم الشرح.');return}
+  if(AIC[ck]){show('ok',AIC[ck]);return}
+  busy=true;show('load','بيفكر في السؤال…');
+  var ac=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ac)ac.abort()},45000);
+  fetch(SBU.replace('/rest/v1/rpc/','/functions/v1/ai-explain'),{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},signal:ac?ac.signal:undefined,body:JSON.stringify({name:pr.name,pin:pr.dh,s:sid,n:it.n,q:it.q,o:it.o,a:it.a})})
+  .then(function(r){return r.json().catch(function(){return {status:'error'}})}).then(function(r){
+   if(r.status==='ok'&&r.text){AIC[ck]=r.text;show('ok',r.text)}
+   else if(r.status==='review')show('rev','الإجابة دي محتاجة مراجعة. الذكاء الاصطناعي مش متأكد منها، فمعرضتش شرح غلط. اتسجلت عشان تتراجع.');
+   else if(r.status==='busy')show('busy','الخدمة مشغولة دلوقتي. جرّب تاني بعد دقيقة.',1);
+   else if(r.status==='limit')show('busy','خلصت عدد الشروحات المسموح النهارده. جرّب بكرة.');
+   else if(r.status==='auth')show('err','مقدرتش أتأكد من حسابك. سجّل خروج وادخل تاني.');
+   else show('err','حصلت مشكلة. جرّب تاني.',1)})
+  .catch(function(){show('err','مفيش اتصال بالخدمة. جرّب تاني.',1)})
+  .then(function(){clearTimeout(to);busy=false})}
+ var chip=h('button',{type:'button',class:'atl-xc','aria-expanded':'false'},[h('span',{class:'atl-xc-i'}),h('span',{},['اشرح لي ليه'])]);chip.firstChild.innerHTML=bulb;
+ function openC(){chip.setAttribute('hidden','hidden');chip.setAttribute('aria-expanded','true');card.removeAttribute('hidden');card.classList.remove('out');void card.offsetWidth;card.classList.add('in');run()}
+ function closeC(){card.setAttribute('hidden','hidden');card.classList.remove('in');chip.removeAttribute('hidden');chip.setAttribute('aria-expanded','false');chip.focus&&chip.focus()}
+ chip.onclick=openC;hd.onclick=closeC;
+ card.appendChild(hd);card.appendChild(panel);box.appendChild(chip);box.appendChild(card);return box}
 function reportBtn(sid,n){return h('div',{style:'margin-top:10px;text-align:start'},[h('button',{type:'button',class:'atl-lnk',onclick:function(){reportDlg(sid,n)}},['⚑ بلّغ عن السؤال'])])}
 function reportDlg(sid,n){var pr=profs()[CUR];
  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -1331,6 +1366,7 @@ function quiz(set){var p=load(set.id),s=null;SUBJECTS.forEach(function(x){if(x.q
    if(set.key&&pk){if(l===cur.a)cls+=' ok';else if(l===pk)cls+=' bad'}else if(pk===l)cls+=' pk';
    card.appendChild(h('button',{type:'button',class:cls,onclick:function(){if(p[cur.n])return;p[cur.n]=l;save(set.id,p);if(set.key){srAns(set.id,cur.n,l===cur.a);setFx(l===cur.a);if(l===cur.a&&window.__rt===set.id+'|'+cur.n){window.__rt=null;if(bdOn()){var gx=bdGet();gx.fx=(gx.fx||0)+1;bdSet(gx);bdCheck(gx,false)}}}render()}},[h('span',{class:'l'},[l]),h('span',{},[o])]))});
   if(set.key&&pk)card.appendChild(pk===cur.a?h('div',{class:'atl-note ok'},['إجابة صحيحة ('+cur.a+')']):h('div',{class:'atl-note bad'},['غلط. الإجابة الصحيحة: '+cur.a]));
+  if(set.key&&pk){var ax=aiExplain(set.id,cur);if(ax)card.appendChild(ax)}
   card.appendChild(favBtn(set.id,cur.n));
   card.appendChild(reportBtn(set.id,cur.n));
   w.appendChild(card);
