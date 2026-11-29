@@ -807,3 +807,10 @@ html[data-theme="dark"] .atl-lcard .atl-wi::before{background:url("data:image/sv
 .dk-fade .atl-card:nth-child(5),.dk-fade .rsl-r:nth-child(5){animation-delay:.12s}
 .dk-fade .atl-card:nth-child(6),.dk-fade .rsl-r:nth-child(6){animation-delay:.15s}
 .dk-fade .atl-card:nth-child(n+7),.dk-fade .rsl-r:nth-child(n+7){animation-delay:.18s}}
+
+/* 768-1023: long names and the search placeholder must not be cut */
+@media (min-width:768px) and (max-width:1023px){
+ .dkx-mod b{font-size:13.5px;line-height:1.2}
+ .dk-si{font-size:13px;padding-inline:12px 34px}
+ .dk-si::placeholder{font-size:12.5px;text-overflow:ellipsis}
+}
