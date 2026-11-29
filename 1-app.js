@@ -485,12 +485,13 @@ function rcfgViewM(){var w=h('div',{class:'atl-wrap atl-tw',style:'padding-top:1
  w.appendChild(h('button',{type:'button',class:'atl-btn p',style:'width:100%;margin-top:6px',onclick:function(){go('rmod')}},['التالي']));
  var d=h('div');d.appendChild(top('اختبار عشوائي','الخطوة 1 من 4 · الإعداد',function(){go('home')}));d.appendChild(w);return d}
 
+function dkHd(t,sb,bk){if(!DKM.matches)return top(t,sb,bk);return h('div',{class:'atl-wrap dkx-pg dkx-rh'},[h('h2',{class:'dk-pt'},[t]),h('p',{class:'dk-ps'},[sb])])}
 function rslKey(){return 'atl_hist_'+(CUR||'')}
 function rslGet(){try{var a=JSON.parse(lsget(rslKey())||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
 function rslAdd(n,c,u){try{if(!CUR||CUR==='~guest'||!n)return;var a=rslGet();a.unshift({t:Date.now(),n:n,c:c,u:u});lsset(rslKey(),JSON.stringify(a.slice(0,40)))}catch(e){}}
 function rslView(){var a=rslGet(),w=h('div',{class:'atl-wrap rsl'}),d=h('div');
  var pc=function(x){return Math.round(x.c*100/x.n)};
- d.appendChild(top('النتائج والتقارير','نتيجة آخر محاولة في كل اختبار عشوائي حليته',function(){go('home')}));
+ d.appendChild(dkHd('النتائج والتقارير','نتيجة آخر محاولة في كل اختبار عشوائي حليته',function(){go('home')}));
  if(!a.length){w.appendChild(h('div',{class:'rsl-empty'},[h('b',{},['لسه مفيش نتايج']),h('small',{},['أول ما تخلص اختبار عشوائي هتلاقي نتيجته هنا. النتايج بتتسجل على الجهاز ده من دلوقتي.']),h('button',{type:'button',class:'atl-btn p',onclick:function(){go('rcfg')}},['ابدأ اختبار عشوائي'])]));d.appendChild(w);return d}
  var avg=Math.round(a.reduce(function(s,x){return s+pc(x)},0)/a.length);
  var card=function(l,v){return h('div',{class:'rsl-c'},[h('small',{},[l]),h('b',{},[v])])};
