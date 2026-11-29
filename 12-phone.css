@@ -558,6 +558,18 @@ html[data-theme="dark"] .pm-pop .pn .nic{color:#e6c88f}
 @media (prefers-reduced-motion:reduce){.pm-pop,.pm-pop .pn,.pm .bell .pm-bdg{animation:none!important}}
 .pm .pm-pop{overflow-x:hidden}.pm .pm-pop .pn .tx b{display:block;text-align:start}.pm .pm-pop .pn .tx small{text-align:start}
 
+/* Home icons: option B, calm colours (package README colour table) */
+.pm .con.h .hc .ct{width:54px;height:54px;border-radius:16px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 22%,transparent)}
+.pm .con.h .tile{border-radius:16px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 22%,transparent)}
+.pm .con.h .tile b{display:none}
+.pm .con.h .tile svg,.pm .con.h .hc .ct svg{stroke:currentColor!important}
+.pm .con.h .hc:nth-child(1){--c:#2f5fb3}.pm .con.h .hc:nth-child(2){--c:#2e9d5b}.pm .con.h .hc:nth-child(3){--c:#d9722c}.pm .con.h .hc:nth-child(4){--c:#7a68c4}
+.pm .con.h .goal .tile{--c:#b88a3e}.pm .con.h .tip .tile{--c:#b88a3e}
+.pm .con.h .mini .card:nth-child(1) .tile{--c:#2e9d5b}.pm .con.h .mini .card:nth-child(2) .tile{--c:#c9962f}
+html[data-theme="dark"] .pm .con.h .hc:nth-child(1){--c:#8fb4f2}html[data-theme="dark"] .pm .con.h .hc:nth-child(2){--c:#7fe0a3}html[data-theme="dark"] .pm .con.h .hc:nth-child(3){--c:#f0a373}html[data-theme="dark"] .pm .con.h .hc:nth-child(4){--c:#b4a6f0}
+html[data-theme="dark"] .pm .con.h .goal .tile,html[data-theme="dark"] .pm .con.h .tip .tile{--c:#e6c88f}
+html[data-theme="dark"] .pm .con.h .mini .card:nth-child(1) .tile{--c:#7fe0a3}html[data-theme="dark"] .pm .con.h .mini .card:nth-child(2) .tile{--c:#e6c88f}
+
 /* login (same markup, restyled to the reference) */
 body:not(.pm-on) .atl-hl{padding-top:34px;padding-bottom:6px;background:none!important;box-shadow:none!important}
 body:not(.pm-on) .atl-hl .atl-brand{flex-direction:column;gap:8px;color:#14284b;font-weight:800;font-size:22px}
