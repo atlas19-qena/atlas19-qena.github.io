@@ -168,8 +168,15 @@ function render(){var y=window.scrollY||0;renderCore();window.scrollTo(0,y);spaw
 function dkInd(){try{var o=document.querySelector('body > .atl-tabs');if(!o||!DKM.matches)return;var on=o.querySelector('.atl-tab.on');if(!on)return;var i=o.querySelector('.dk-ind'),fresh=false;if(!i){i=document.createElement('i');i.className='dk-ind';o.insertBefore(i,o.firstChild);fresh=true}var a=o.getBoundingClientRect(),b=on.getBoundingClientRect();i.style.width=b.width+'px';i.style.height=b.height+'px';i.style.transform='translate3d('+(b.left-a.left)+'px,'+(b.top-a.top)+'px,0)';if(fresh){i.style.transition='none';requestAnimationFrame(function(){requestAnimationFrame(function(){i.style.transition=''})})}}catch(e){}}
 window.addEventListener('resize',function(){dkInd()});
 function renderCore(){window.__tab='';renderCore0();syncTabs();lastSet();avRestore();dkInd()}
+var PHM=window.matchMedia('(max-width:767px)'),PMV=null;
+function pmGet(){if(PMV)return PMV;if(!window.__PMX)return null;try{PMV=window.__PMX({X:{quizOrig:quiz,state:function(){return state},rqN:rqN,rqT:rqT,rqSet:rqSet,rsubList:rsubList,rsubKeys:rsubKeys,rsubStart:rsubStart,get DKX(){return DKX},get DKMF(){return DKMF},goalSet:goalSet,drName:drName,avDlg:avDlg,isAdm:function(){return ISADM},logout:function(){ISADM=false;setCur('');go('login')},forget:function(){askYes('هيمسح كل الحسابات والتقدم من الجهاز ده بس (الصور بتفضل)، حسابك على السيرفر مش بيتمسح. متأكد؟',function(){try{var ks=[];for(var i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));ks.forEach(function(k){if(k&&k.indexOf('atlas.')===0&&k.indexOf('atlas.av.')!==0)localStorage.removeItem(k)})}catch(e){}for(var k2 in store)delete store[k2];ISADM=false;setCur('');go('login')})},bdSummary:bdSummary,bdGet:bdGet,srMistSort:srMistSort,save:save,tombAdd:tombAdd,mqStart:mqStart,openQuiz:function(id,idx){state={view:'quiz:'+id,pos:idx,sec:'',wrong:false};render();window.scrollTo(0,0)},profs:profs,rpc:rpc,hpPull:hpPull,hMark:hMark,HKL:HKL,ago:ago},get SETS(){return SETS},get SUBJECTS(){return SUBJECTS},subj:subj,subjOfSet:subjOfSet,mistakesList:mistakesList,dkFind:dkFind,rpGo:rpGo,cur:function(){return CUR},paraExtra:function(){},load:load,go:go,render:render,lsset:lsset,lsget:lsget,themeNow:themeNow,applyTheme:applyTheme,dispName:dispName,drName:drName,avGet:avGet,soon:function(){dkSoon()},goalTarget:goalTarget,goalGet:goalGet,lastGet:lastGet,setGoPos:function(p){GOPOS=p},favItems:favItems,sugInfo:sugInfo,sugGo:sugGo,news:function(){rpLoad();return rpNews().concat(NEWS).slice(0,4)},newsOpen:function(x){if(x.rp)rpOpen(x.rp);else go(x.v)}})}catch(e){PMV=null}return PMV}
+try{PHM.addEventListener('change',function(){if(CUR)render()})}catch(e){}
 function renderCore0(){app.innerHTML='';var v=state.view;if(CUR&&v!=='login')mergePending();
  if(!CUR&&v!=='login'){v=state.view='login'}
+ var pm=PHM.matches?pmGet():null;
+ var pk=v.indexOf(':')>0?v.slice(0,v.indexOf(':')):v;
+ if(pm&&pm[pk]){var pe=null;try{pe=pm[pk](v)}catch(e){pe=null;try{console.error(e)}catch(e2){}}if(pe){app.appendChild(pe);document.body.classList.add('pm-on');return}}
+ document.body.classList.remove('pm-on');
  if(v==='login')app.appendChild(loginView());
  else if(v==='xfer')app.appendChild(xferView());
  else if(v==='admin')app.appendChild(adminMenu());
@@ -184,6 +191,7 @@ function renderCore0(){app.innerHTML='';var v=state.view;if(CUR&&v!=='login')mer
  else if(v==='srch')app.appendChild(srchView());
  else if(v==='pcq')app.appendChild(pcqView());
  else if(v==='rnd')app.appendChild(rndView());
+ else if(v==='prog')app.appendChild(rslView());
 
  else if(v.indexOf('quiz:')===0)app.appendChild(quiz(SETS[v.slice(5)]));
  else if(v.indexOf('pg:')===0)app.appendChild(pages(v.slice(3)));
