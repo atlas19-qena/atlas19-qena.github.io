@@ -643,3 +643,5 @@ html[data-theme="dark"] .pm-back{color:#e6c88f;background:#18233b}}
 .pm .tile.tt{width:52px;height:52px;border-radius:22px;background:var(--card);color:var(--c);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 45%,transparent),0 5px 12px color-mix(in srgb,var(--c) 18%,transparent)}
 .pm .tile.tt b{display:none}
 .pm .tile.tt i{position:absolute;top:-6px;left:-6px;width:20px;height:20px;border-radius:50%;background:var(--c);color:#fff;font:800 12px/20px inherit;font-style:normal;text-align:center}
+
+.pm .dsep{border:0;border-top:2px dotted var(--mut);opacity:.45;margin:6px 4px;height:0}
