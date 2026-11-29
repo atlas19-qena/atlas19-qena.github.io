@@ -1126,7 +1126,7 @@ function qedView(v){var p=v.split(':'),k=p[1],pr=profs()[CUR];var w=h('div',{cla
   w.appendChild(row2)}
  return d}
 
-/* AI explain button: VISUAL PLACEHOLDER ONLY. No network call, no key. AIX.limit is a config value: 0 = no limit. */
+/* AI explain button: calls the ai-explain function with name + PIN hash (checked server-side). Answers are only shown when the model agrees with the stored key. AIX.limit is a config value: 0 = no limit. */
 var AIX={on:true,limit:0};
 var AIC={};
 function aiExplain(sid,it){if(!AIX.on||!it)return null;
