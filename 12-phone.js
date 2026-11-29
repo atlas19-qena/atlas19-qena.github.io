@@ -5,6 +5,8 @@ window.__PMX=function(A){
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
  function ti(n,sz,sw){sz=sz||24;sw=sw||1.6;return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+sw+'" stroke-linecap="round" stroke-linejoin="round" style="flex:none" aria-hidden="true">'+(I[n]||'')+'</svg>'}
  function modsvg(n,sz){var m=MM[n];if(!m)return '';return '<svg viewBox="'+m[0]+'" width="'+(sz||34)+'" height="'+(sz||34)+'" aria-hidden="true">'+m[1]+'</svg>'}
+ I.stopwatch='<path d="M5 13a7 7 0 1 0 14 0a7 7 0 0 0 -14 0z" /><path d="M14.5 10.5l-2.5 2.5" /><path d="M17 8l1 -1" /><path d="M14 3h-4" />';I.eye='<path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" />';I.crown='<path d="M12 6l4 6l5 -4l-2 10h-14l-2 -10l5 4z" />';
+ function ttile(n,c){return '<span class="tile tt" style="--c:'+c+'"><b></b>'+ti(n,28,2)+'</span>'}
  function tile(n,sz,isz){return '<span class="tile" style="width:'+sz+'px;height:'+sz+'px"><b></b>'+ti(n,isz)+'</span>'}
  function el(html){var d=document.createElement('div');d.innerHTML=html;return d.firstElementChild}
  function dark(){return A.themeNow()==='dark'}
@@ -105,9 +107,9 @@ window.__PMX=function(A){
  P.mod=function(){
   var t=allStats();
   var html=crumb([['المذاكرة','study'],['Blood Module']])+head('Blood Module','الخطوة 2 من 4: اختار النوع',true)
-  +'<button type="button" class="card tc" data-a="prac" style="font:inherit;color:inherit;text-align:start;cursor:pointer">'+tile('prac',52,30)+'<div><b>Practical</b><small>عملي · '+t.dn+' / '+t.q+' سؤال</small></div><span class="ar">'+ti('arrow-left',16)+'</span></button>'
-  +'<div class="card tc off">'+tile('final',52,30)+'<div><b>Final</b><small>الامتحان النهائي</small></div><span class="soon">قريباً</span></div>'
-  +'<div class="card tc off">'+tile('mid',52,30)+'<div><b>Mid</b><small>اختبار منتصف الترم</small></div><span class="soon">قريباً</span></div>';
+  +'<button type="button" class="card tc" data-a="prac" style="font:inherit;color:inherit;text-align:start;cursor:pointer">'+ttile('eye','#5b6cf0')+'<div><b>Practical</b><small>عملي · '+t.dn+' / '+t.q+' سؤال</small></div><span class="ar">'+ti('arrow-left',16)+'</span></button>'
+  +'<div class="card tc off">'+ttile('crown','#e5484d')+'<div><b>Final</b><small>الامتحان النهائي</small></div><span class="soon">قريباً</span></div>'
+  +'<div class="card tc off">'+ttile('stopwatch','#12a594')+'<div><b>Mid</b><small>اختبار منتصف الترم</small></div><span class="soon">قريباً</span></div>';
   var pg=page(1,html);wire(pg.con,{srch:function(){A.go('srch')},prac:function(){A.go('prac')}});return pg.root};
  P.prac=function(){
   var n=A.SUBJECTS.length;
