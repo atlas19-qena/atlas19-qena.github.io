@@ -663,3 +663,14 @@ html[data-theme="dark"] .dkx-mi{background:rgba(255,255,255,.08);color:#e6c88f}
 .dkx-empty{padding:30px;text-align:center}.dkx-empty b{display:block;font-size:18px;color:#14284b}.dkx-empty small{color:#5d6b86}
 html[data-theme="dark"] .dkx-empty b{color:#f1f4fb}
 }
+@media (min-width:768px){
+.dkx-rh{padding-top:26px!important;padding-bottom:0!important}
+.rsl .rsl-t,.rsl-t{background:#fff;border-radius:20px;box-shadow:0 4px 18px rgba(20,40,75,.07);border:0}
+.rsl-r.rsl-h{background:#fff!important}
+.rsl-r{border-top:1px solid #eaeef6}.rsl-r.rsl-h{border-top:0;border-bottom:1px solid #eaeef6}
+html[data-theme="dark"] .rsl-t,html[data-theme="dark"] .rsl-r.rsl-h{background:rgba(255,255,255,.06)!important}
+html[data-theme="dark"] .rsl-r{border-top-color:rgba(255,255,255,.08)}
+.rsl-c{border:0!important;box-shadow:0 4px 18px rgba(20,40,75,.07)}
+.rsl{padding-top:16px!important}
+}
+html[data-theme="dark"] .rsl-p i{background:#223052!important}
