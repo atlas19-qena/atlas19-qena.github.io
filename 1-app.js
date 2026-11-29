@@ -355,9 +355,9 @@ function dkSearchBox(){var inp=h('input',{type:'search',class:'dk-si',placeholde
  var ic=h('button',{type:'button',class:'dk-sic','aria-label':'بحث',onclick:open});var sb=h('div',{class:'dk-search'},[ic,inp]);ic.innerHTML=dkSvg('search',20);return sb}
 function dkSoon(){var t=document.getElementById('dk-toast');if(!t){t=document.createElement('div');t.id='dk-toast';t.className='dk-toast';t.textContent='قريباً';document.body.appendChild(t)}t.classList.add('on');clearTimeout(dkSoon.t);dkSoon.t=setTimeout(function(){t.classList.remove('on')},1500)}
 function tabsEl(cur){
- var T=[['home','الرئيسية','',0],['study','المذاكرة','',0],['exams','الاختبارات','go',1],['mist','أخطائي','go',1],['rcfg','الاختبار العشوائي','go',1],['results','النتائج والتقارير','go2',1],['settings','الإعدادات','soon',1],['help','المساعدة','soon',1],['acct','حسابك','',0]];
+ var T=[['home','الرئيسية','',0],['study','المذاكرة','',0],['mist','أخطائي','go',1],['rcfg','الاختبار العشوائي','go',1],['results','النتائج والتقارير','go2',1],['settings','الإعدادات','',1],['help','المساعدة','soon',1],['acct','حسابك','',0]];
  var kids=T.map(function(t){var k=t[0],dko=t[3],soon=t[2]==='soon',dkh=k==='acct';
-  var btn=h('button',{type:'button',class:'atl-tab'+(k===cur?' on':'')+(dko?' dk-only':'')+(dkh?' dk-hide':'')+(soon?' dk-soon':''),'data-t':k,'aria-current':k===cur?'page':null,onclick:function(){if(soon){dkSoon();return}if(t[2]==='go'){go(k);return}if(k==='results'){go('rsl');return}if(k!==window.__tab)go(k)}});
+  var btn=h('button',{type:'button',class:'atl-tab'+(k===cur?' on':'')+(dko?' dk-only':'')+(dkh?' dk-hide':'')+(soon?' dk-soon':''),'data-t':k,'aria-current':k===cur?'page':null,onclick:function(){if(soon){dkSoon();return}if(t[2]==='go'){go(k);return}if(k==='results'){go('rsl');return}if(k==='settings'){go('acct');return}if(k!==window.__tab)go(k)}});
   if(NAVI[k]){var mi=tico(k);mi.setAttribute('class','atl5-i dk-m');btn.appendChild(mi)}
   var di=h('span',{class:'dk-d'});if(DKI[k]){di.innerHTML=dkSvg(k,24);btn.appendChild(di)}
   btn.appendChild(h('span',{class:'dk-l'},[t[1]]));return btn});
@@ -435,6 +435,7 @@ function dkAcct(){var w=h('div',{class:'atl-wrap dk-ac'});
  var d=h('div',{class:'dk-acw'});d.appendChild(w);d.appendChild(tabs('acct'));return d}
 
 try{['bell','moon','help','logout','user'].forEach(function(k){if(window.DKP&&DKP[k])DKI[k]=DKP[k]})}catch(e){}
+try{if(window.DKP&&DKP['circle-x'])DKI.mist=DKP['circle-x']}catch(e){}
 DKI.play='<polygon points="6 3 20 12 6 21 6 3"/>';
 function dkTot(){var q=0,d=0;SUBJECTS.forEach(function(x){x.quizzes.forEach(function(k){var p=load(k);q+=SETS[k].items.length;SETS[k].items.forEach(function(it){if(p[it.n])d++})})});return [q,d]}
 function dkBc(items){var b=h('div',{class:'dk-bc'});items.forEach(function(x,i){if(i)b.appendChild(h('span',{class:'dk-bs'},['›']));b.appendChild(x[1]?h('button',{type:'button',onclick:x[1]},[x[0]]):h('b',{},[x[0]]))});return b}
