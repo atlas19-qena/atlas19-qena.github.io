@@ -816,7 +816,6 @@ html[data-theme="dark"] .atl-acct .atl-as.s1,html[data-theme="dark"] .atl-acct .
 html[data-theme="dark"] .atl-acct .atl-ast b{color:#e6ebf5}
 html[data-theme="dark"] .atl-acct .atl-ast small{color:#9aa8c2}
 html[data-theme="dark"] .atl-acct .atl-asi{background:#223052}
-.atl-acct .atl-as.s4{grid-column:1/-1}
 .atl-acct .atl-as.s5{background:linear-gradient(135deg,#fff,#ffecef)}
 html[data-theme="dark"] .atl-acct .atl-as.s5{background:linear-gradient(135deg,#18233b,#2e2030)}
 html[data-theme="dark"] .atl-acct .atl-pf{background:transparent;border:0;box-shadow:none}
