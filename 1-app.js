@@ -185,11 +185,11 @@ function renderCore0(){app.innerHTML='';var v=state.view;if(CUR&&v!=='login')mer
  document.body.classList.remove('pm-on');
  if(v==='login')app.appendChild(loginView());
  else if(v==='xfer')app.appendChild(xferView());
- else if(v==='admin')app.appendChild(adminMenu());
- else if(v==='adminlogins')app.appendChild(adminLoginsView());
- else if(v==='admdash')app.appendChild(window.AtlDash?window.AtlDash({h:h,top:top,go:go,rpc:rpc,ago:ago,pr:profs()[CUR]}):h('div'));
- else if(v==='qed'||v.indexOf('qed:')===0)app.appendChild(qedView(v));
- else if(v==='reports')app.appendChild(reportsView());
+ else if(v==='admin')app.appendChild(AW(v,adminMenu()));
+ else if(v==='adminlogins')app.appendChild(AW(v,adminLoginsView()));
+ else if(v==='admdash')app.appendChild(AW(v,window.AtlDash?window.AtlDash({h:h,top:top,go:go,rpc:rpc,ago:ago,pr:profs()[CUR]}):h('div')));
+ else if(v==='qed'||v.indexOf('qed:')===0)app.appendChild(AW(v,qedView(v)));
+ else if(v==='reports')app.appendChild(AW(v,reportsView()));
  else if(v==='mqz')app.appendChild(mqView());
  else if(v==='mist'||v.indexOf('mist:')===0)app.appendChild(mistView(v.slice(5)));
  else if(v==='fav')app.appendChild(favView());
@@ -209,7 +209,7 @@ function renderCore0(){app.innerHTML='';var v=state.view;if(CUR&&v!=='login')mer
  else if(v==='study')app.appendChild(studyView());
  else if(v==='acct')app.appendChild(acctView());
  else if(v==='help')app.appendChild(helpView());
- else if(v==='hinbox')app.appendChild(hinboxView());
+ else if(v==='hinbox')app.appendChild(AW(v,hinboxView()));
  else if(v==='badges')app.appendChild(badgesView());
  else if(v==='mod')app.appendChild(modView());
  else if(v==='v3')app.appendChild(v3View());
@@ -1103,19 +1103,22 @@ function applyQE(list){QE=Array.isArray(list)?list.filter(function(e){return e&&
 function qeCache(){try{return JSON.parse(lsget('atlas.qe')||'[]')}catch(e){return []}}
 function refreshQE(force){return rpc('atlas_q_edits_get',{}).then(function(r){if(!Array.isArray(r))return;var s=JSON.stringify(r);if(force||s!==(lsget('atlas.qe')||'[]')){lsset('atlas.qe',s);applyQE(r);render()}}).catch(function(){})}
 function qeRow(k,n){var r=null;QE.forEach(function(e){if(e.set_id===k&&e.n===n)r=e});return r}
+function AW(v,el){try{return window.AtlDash&&window.AtlDash.wrap?window.AtlDash.wrap(v,el,go):el}catch(e){return el}}
 function adminMenu(){var w=h('div',{class:'atl-wrap',style:'padding-top:14px'});var d=h('div');d.appendChild(top('لوحة الأدمن',null,function(){go('home')}));
- function card(ic,t,s,v){return h('button',{type:'button',class:'atl-card',onclick:function(){go(v)}},[ico(ic),h('span',{style:'flex:1'},[h('div',{class:'t'},[t]),h('div',{class:'s'},[s])])])}
+ function card(ic,t,s,v){return h('button',{type:'button',class:'atl-card ad-mc ad-mc-'+v,onclick:function(){go(v)}},[ico(ic),h('span',{style:'flex:1'},[h('div',{class:'t'},[t]),h('div',{class:'s'},[s])])])}
  w.appendChild(card('LOG','تسجيلات الدخول','زوار، متصلين الآن، آخر نشاط','admdash'));
  w.appendChild(card('REP','بلاغات الأسئلة','بلاغات الطلبة عن الأسئلة','reports'));
  if(DKHELP_ON)w.appendChild(card('REP','رسائل المساعدة','شكاوى واقتراحات وأسئلة الطلبة','hinbox'));
  w.appendChild(card('EDT','محرر الأسئلة','تعديل وإضافة وإخفاء أسئلة','qed'));
+ try{if(window.AtlDash&&window.AtlDash.menu)window.AtlDash.menu({h:h,rpc:rpc,pr:profs()[CUR],nSets:Object.keys(SETS).length},w)}catch(e){}
  d.appendChild(w);return d}
 function qedView(v){var p=v.split(':'),k=p[1],pr=profs()[CUR];var w=h('div',{class:'atl-wrap',style:'padding-top:14px'});var d=h('div');
  function bad(t){w.appendChild(h('div',{class:'atl-note bad'},[t]))}
  function T(t,sub,back){d.appendChild(top(t,sub||null,function(){go(back)}));d.appendChild(w)}
  if(!pr||!pr.dh){T('محرر الأسئلة',null,'admin');bad('سجل دخول بحساب الأدمن');return d}
  if(!k){T('محرر الأسئلة',null,'admin');
-  Object.keys(SETS).forEach(function(s){var ed=QE.filter(function(e){return e.set_id===s}).length;w.appendChild(h('button',{type:'button',class:'atl-card',onclick:function(){go('qed:'+s)}},[ico('MCQ'),h('span',{style:'flex:1'},[h('div',{class:'t'},[SETS[s].title]),h('div',{class:'s'},[SETS[s].items.length+' سؤال'+(ed?' · '+ed+' تعديل':'')])])]))});
+  var qs=h('input',{type:'search',class:'atl-in ad-s',placeholder:'ابحث في المجموعات','aria-label':'ابحث في المجموعات'});qs.addEventListener('input',function(){var q=qs.value.trim().toLowerCase();[].forEach.call(w.querySelectorAll('.ad-set'),function(b){b.style.display=(!q||b.textContent.toLowerCase().indexOf(q)>=0)?'':'none'})});w.appendChild(qs);
+  Object.keys(SETS).forEach(function(s){var ed=QE.filter(function(e){return e.set_id===s}).length;w.appendChild(h('button',{type:'button',class:'atl-card ad-set',onclick:function(){go('qed:'+s)}},[ico('MCQ'),h('span',{style:'flex:1'},[h('div',{class:'t'},[SETS[s].title]),h('div',{class:'s'},[SETS[s].items.length+' سؤال'])]),ed?h('span',{class:'ad-chip amber'},[ed+' تعديل']):null]))});
   w.appendChild(h('button',{type:'button',class:'atl-card',onclick:function(){go('qed:log')}},[ico('LOG'),h('span',{style:'flex:1'},[h('div',{class:'t'},['سجل التعديلات']),h('div',{class:'s'},['مين عدّل إيه ومتى'])])]));
   w.appendChild(h('div',{class:'atl-note warn'},['أسئلة الصور بتاعة Para Practical Complete مش بتتعدل من هنا.']));return d}
  if(k==='log'){T('سجل التعديلات',null,'qed');w.appendChild(h('div',{class:'atl-note warn'},['جاري التحميل...']));
