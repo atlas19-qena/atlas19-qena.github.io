@@ -232,7 +232,6 @@ window.__PMX=function(A){
    +r('moon','الوضع الليلي','فاتح / ليلي','<span class="tog'+(dk?' on':'')+'" data-a="thm" role="switch" aria-checked="'+dk+'" tabindex="0" aria-label="الوضع الليلي"><i></i></span>')
    +r('photo-edit','تعديل صورة الخلفية','اضغط هنا لوضع صورة في الشاشة الرئيسية',ch,'av')
    +(X.isAdm()?r('user','لوحة الأدمن','دخول، بلاغات، محرر الأسئلة',ch,'admin'):'')
-   +r('alert-triangle','نسيان الجهاز','يمسح الحسابات والتقدم من الجهاز ده بس',ch,'forget')
    +r('logout','تسجيل الخروج','تبديل الحساب',ch,'logout');
   var hb='<div class="card hbtn" data-a="help" role="button" tabindex="0" style="cursor:pointer">'+tile('help-circle',40,24)+'<div class="t"><b>المساعدة</b><small>أسئلة شائعة · اقتراح أو شكوى</small></div><span class="chev">'+ti('chevron-left',20)+'</span></div>';
   var pg=page(2,hd2('حسابي','بياناتك وإعدادات التطبيق في صفحة واحدة')+prof+kp+'<div class="card list">'+rows+'</div><div class="pm-bd"></div>'+hb);
