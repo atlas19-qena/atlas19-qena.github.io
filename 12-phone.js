@@ -254,6 +254,7 @@ window.__PMX=function(A){
    thm:function(b){if(b&&b.classList){b.classList.toggle('on');b.setAttribute('aria-checked',String(b.classList.contains('on')))}setTimeout(function(){themeGo(b)},260)},
    forget:function(){X.forget()},logout:function(){X.logout()}});
   return pg.root};
+ P.lb=function(){var pg=page(2,hd2('الترتيب','النقاط والترتيب في ATLAS 19',[['حسابي','acct'],['الترتيب']])+'<div class="lb-host"></div>');wire(pg.con,{});if(window.AtlLb)window.AtlLb.mount(pg.con.querySelector('.lb-host'));return pg.root};
  P.mist=function(v){
   var X=A.X,sid=v.length>5?v.slice(5):'';if(['mod','prac'].indexOf(sid)>=0)sid='';if(sid&&!A.subj(sid))sid='';
   var F=X.DKMF;if(sid!==F.last){F.s=sid;F.last=sid;F.n=30}
