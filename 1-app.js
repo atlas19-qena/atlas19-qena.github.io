@@ -916,15 +916,18 @@ var cb=h('button',{type:'button',class:'dk-cust',onclick:function(){fi.click()}}
 var rs=h('button',{type:'button',class:'dk-cust dk-rs',style:lsget(BNK)?'':'display:none',onclick:function(){lsset(BNK,'');try{localStorage.removeItem(BNK)}catch(e){}bnSet(ban.querySelector('.dk-art'));rs.style.display='none'}},[h('b',{},['الصورة الأصلية'])]);
 var bcap=h('div',{class:'dk-bcap'},[cb,rs,fi]);
  var si=function(cls,k,val,lab,fn){var c=h(fn?'button':'div',fn?{type:'button',class:'dk-st '+cls,onclick:fn}:{class:'dk-st '+cls},[h('span',{class:'dk-sti'}),h('div',{class:'dk-stv'},[h('b',{},[val]),h('small',{},[lab])])]);c.firstChild.innerHTML=SI[k];return c};
- var strip=h('div',{class:'dk-strip'},[si('g','ok',String(acc),'نسبة الصح'),si('y','star',String(favItems().length),'المفضلة',function(){go('fav')}),si('b','bars',Math.min(gn,GOAL)+' / '+GOAL,'هدف اليوم')]);
+ SI.sv='<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#2f6bd6"/><path d="M12 14h16M12 20h16M12 26h10" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>';SI.fr=JB_IC.fire.replace(' width="18" height="18"','');SI.wk=JB_IC.cal.replace(' width="18" height="18"','');
+ var wkN=0;try{wkN=weekCount()}catch(e){}
+ var strip=h('div',{class:'dk-strip dk-strip6'},[si('b','sv',String(ans),'تم الحل'),si('g','ok',String(acc),'نسبة الصح'),si('y','fr',String(streakNow()),'أيام متتالية'),si('g','wk',String(wkN),'إنجاز هذا الأسبوع'),si('y','star',String(favItems().length),'المفضلة',function(){go('fav')}),si('b','bars',Math.min(gn,GOAL)+' / '+GOAL,'هدف اليوم')]);
  var tiles=h('div',{class:'dk-tiles'},[tl('on','e','المذاكرة','ابدأ المذاكرة الآن',function(){go('study')}),tl('','q','الاختبارات','حل اختبارات مخصصة',function(){go('exams')}),tl('','x','أخطائي','مراجعة الأسئلة الخاطئة',function(){go('mist')}),tl('','d','الاختبار العشوائي','اختبار سريع ومتنوع',function(){go('rcfg')})]);
  var xv=examGet(),xd=xv?examDays(xv):null,xs=xd===null?'لا يوجد موعد محدد':xd<0?'الامتحان خلص':xd===0?'النهاردة':'بعد '+xd+' يوم',xsub=xd===null?'اضغط لتحديد موعد الامتحان':'موعد الامتحان: '+xv;
  var ex=h('button',{type:'button',class:'dk-card dk-exc',onclick:examDlg},[h('div',{class:'dk-ch'},[h('span',{class:'dk-chi'}),h('b',{},['الامتحانات القادمة'])]),h('div',{class:'dk-exb'},[h('div',{},[h('b',{},[xd===null?xs:'امتحانك']),h('small',{},[xsub]),xd===null?null:h('em',{},[xs])]),h('i',{class:'dk-arr'},['\u2190'])])]);ex.querySelector('.dk-chi').innerHTML=dkSvg('cal',26);
-var dkSug=function(){var ml=mistakesList(),best=null,any=0,part=null;SUBJECTS.forEach(function(sb){if(sb.soon)return;var q=sb.quizzes.reduce(function(a,k){return a+SETS[k].items.length},0),dn=sb.quizzes.reduce(function(a,k){var pp=load(k);return a+SETS[k].items.filter(function(it){return pp[it.n]}).length},0),wr=ml.filter(function(m){return subjOfSet(m.set.id)===sb}).length;any+=dn;var er=dn?wr/dn:0,sc=wr*1+er*30*Math.min(1,dn/5);if(wr>0&&(!best||sc>best.sc))best={sb:sb,wr:wr,dn:dn,q:q,sc:sc,er:er};if(dn>0&&dn<q){var pr=dn/q;if(!part||pr<part.pr)part={sb:sb,dn:dn,q:q,pr:pr}}});return {best:best,part:part,any:any}};
- var sg=dkSug(),sgT,sgB,sgGo;
- if(sg.best){sgT=h('p',{},['ركّز على '+sg.best.sb.name+': '+sg.best.wr+' غلطة من '+sg.best.dn+' إجابة ('+Math.round(sg.best.er*100)+'% أخطاء)']);sgB='راجع أخطاء '+sg.best.sb.name;sgGo=function(){go('mist:'+sg.best.sb.id)}}
- else if(sg.part){sgT=h('p',{},['كمّل '+sg.part.sb.name+': عملت '+sg.part.dn+' من '+sg.part.q+' سؤال']);sgB='كمّل '+sg.part.sb.name;sgGo=function(){go('study')}}
- else{sgT=h('p',{},['ابدأ كويز وأنا هتعلّم نقاط ضعفك وأقترح عليك تذاكر إيه']);sgB='ابدأ الآن';sgGo=function(){go('study')}}
+var sgS=null;try{sgS=sugScan().S}catch(e){}
+ var sgT,sgB,sgGo=sugGo;
+ if(!sgS||!sgS.a){sgT=h('p',{},['ابدأ كويز وأنا هتعلّم نقاط ضعفك وأقترح عليك تذاكر إيه']);sgB='ابدأ الآن';sgGo=function(){go('study')}}
+ else if(sgS.w){sgT=h('p',{},['ركّز على '+sgS.x.name+': '+Math.round(sgS.w*100/Math.max(1,sgS.a))+'% نقاط ضعف ('+sgS.w+' من '+sgS.a+' إجابة)']);sgB='ذاكر نقاط ضعف '+sgS.x.name}
+ else if(sgS.d3.length){sgT=h('p',{},[sgS.x.name+': '+sgS.d3.length+' سؤال مستحق للمراجعة']);sgB='ابدأ المراجعة'}
+ else{sgT=h('p',{},['كمّل '+sgS.x.name+': فيه أسئلة جديدة لسه ما حليتهاش']);sgB='كمّل '+sgS.x.name}
  var tip=h('div',{class:'dk-card dk-tipc dk-sugc'},[h('div',{class:'dk-ch'},[h('span',{class:'dk-chi y'}),h('b',{},['اقتراح للمذاكرة'])]),h('div',{class:'dk-tq dk-sgq'},[sgT,h('button',{type:'button',class:'dk-sgb',onclick:sgGo},[sgB])])]);tip.querySelector('.dk-chi').innerHTML=dkSvg('bulb',28);
  var lgb=h('button',{type:'button',class:'dk-more-b',disabled:lg?false:true,onclick:lfn},[h('b',{},['أكمل من حيث وقفت']),h('small',{},[lg?(lt2+' · Q'+(lg.p+1)):'لسه ما بدأتش'])]);
  var sgb=h('button',{type:'button',class:'dk-more-b',onclick:sugGo},[h('b',{},['اقترح']),h('small',{},[sugInfo().t])]);
@@ -1412,11 +1415,11 @@ function buildRnd(keys){var ks=(keys||RKEYS||Object.keys(SETS)).filter(function(
  while(out.length<N&&rest.length)out.push(rest.shift());
  var tp=lsget('atlas.rtimer')!=='0';return {list:shuf(out),i:0,done:false,left:rqT()*60,total:rqT()*60,on:false,tmr:true,fin:false,exam:true}}
 function sugScan(){var o=null;try{o=srLoad()}catch(e){}var now=Date.now(),subs=[],TA=0,TW=0;
- SUBJECTS.forEach(function(x){if(x.soon||!x.quizzes.length)return;var S={x:x,a:0,t:0,w1:[],w2:[],d3:[],nw:[],w:0};
-  x.quizzes.forEach(function(k){var q=SETS[k];if(!q||!q.key||!q.items)return;var p=load(k);
+ SUBJECTS.forEach(function(x){if(x.soon||!x.quizzes.length)return;var S={x:x,a:0,t:0,w1:[],w2:[],d3:[],nw:[],w:0,ww:0};
+  x.quizzes.forEach(function(k){var q=SETS[k];if(!q||!q.key||!q.items)return;var p=load(k),tmq=tsGet(k);
    q.items.forEach(function(it){if(!(it.a&&it.o&&it.o.length))return;S.t++;var a=p[it.n],c=o&&o.c[k+'|'+it.n];
     if(a){S.a++;var bad=a!==it.a,weak=bad||!!(c&&(c[4]>0||c[6]>=0||c[0]<210)),due=c?c[2]<=now:bad,e=c?c[0]:210,rec={k:k,it:it,pick:null};
-     if(weak)S.w++;
+     if(weak){S.w++;var tq=tmq[it.n];S.ww+=bad?(tq&&now-tq<2592e5?1.6:(tq&&now-tq<6048e5?1.3:1)):1}
      if(weak&&due){rec.pr=(c?srPr(c,now):1.3)+(230-e)/200+Math.random()*0.05;S.w1.push(rec)}
      else if(weak){rec.d=c?c[2]:now;S.w2.push(rec)}
      else if(due){rec.pr=(c?srPr(c,now):1)+Math.random()*0.05;S.d3.push(rec)}}
@@ -1424,7 +1427,7 @@ function sugScan(){var o=null;try{o=srLoad()}catch(e){}var now=Date.now(),subs=[
   S.w1.sort(function(a,b){return b.pr-a.pr});S.w2.sort(function(a,b){return a.d-b.d});S.d3.sort(function(a,b){return b.pr-a.pr});
   TA+=S.a;TW+=S.w;if(S.t)subs.push(S)});
  var G=TA>=20?TW/TA:0.25,best=null;
- subs.forEach(function(S){S.sc=S.a>=15?(S.w+10*G)/(S.a+10):-1});
+ subs.forEach(function(S){S.sc=S.a>=15?(S.ww+10*G)/(S.a+10):-1});
  var cand=subs.filter(function(S){return S.sc>=0&&S.w>0}).sort(function(a,b){return b.sc-a.sc||b.w-a.w});
  best=cand[0]||subs.filter(function(S){return S.w>0}).sort(function(a,b){return b.w-a.w})[0]||null;
  if(!best){best=subs.filter(function(S){return S.d3.length}).sort(function(a,b){return b.d3.length-a.d3.length})[0]||subs.filter(function(S){return S.nw.length}).sort(function(a,b){return a.a/a.t-b.a/b.t})[0]||null}
