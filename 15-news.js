@@ -46,7 +46,7 @@ window.AtlNews=function(c){
   if(editing)a.p_id=editing;
   rpc(editing?'atlas_admin_news_edit':'atlas_admin_news_add',a).then(function(r){
    pubB.disabled=false;
-   if(r&&r.id){say(published?'اتنشر ✓':'اتحفظ كمسودة ✓',true);reset();load();if(window.AtlNewsPull)window.AtlNewsPull(true)}
+   if(r&&r.id){var wasEd=editing;say(published?'اتنشر ✓':'اتحفظ كمسودة ✓',true);if(published&&!wasEd&&window.AtlPushSend){window.AtlPushSend(pr,t,(tb.value||'').trim()).then(function(x){if(x&&x.ok)say('اتنشر ✓ واتبعت إشعار لـ '+x.sent+' جهاز',true)})}reset();load();if(window.AtlNewsPull)window.AtlNewsPull(true)}
    else{say('ماتحفظش (مفيش صلاحية أو اتصال)',false)}
   }).catch(function(){pubB.disabled=false;say('مفيش اتصال، جرب تاني',false)})}
  pubB.addEventListener('click',function(){save(true)});
@@ -72,7 +72,7 @@ window.AtlNews=function(c){
       h('button',{type:'button',class:'atl-btn',style:'flex:none;padding:6px 14px;font-size:13px',onclick:function(){
         var nb=x.published?'إلغاء النشر':'نشر';
         rpc('atlas_admin_news_edit',{p_name:pr.name,p_pin:pr.dh,p_id:x.id,p:{title:x.title,body:x.body||'',link:x.link||'',published:!x.published}}).then(function(rr){
-         if(rr&&rr.id){load();if(window.AtlNewsPull)window.AtlNewsPull(true)}else{say('ماتحفظش، جرب تاني',false)}})}},[x.published?'إلغاء النشر':'نشر']),
+         if(rr&&rr.id){if(!x.published&&window.AtlPushSend){window.AtlPushSend(pr,x.title,x.body||'').then(function(y){if(y&&y.ok)say('اتنشر واتبعت إشعار لـ '+y.sent+' جهاز',true)})}load();if(window.AtlNewsPull)window.AtlNewsPull(true)}else{say('ماتحفظش، جرب تاني',false)}})}},[x.published?'إلغاء النشر':'نشر']),
       h('button',{type:'button',class:'atl-btn',style:'flex:none;padding:6px 14px;font-size:13px;color:#b23b3b',onclick:function(){
         var b=this;
         if(!b.dataset.arm){b.dataset.arm='1';b.textContent='متأكد؟ دوس تاني';setTimeout(function(){delete b.dataset.arm;b.textContent='حذف'},4000);return}
