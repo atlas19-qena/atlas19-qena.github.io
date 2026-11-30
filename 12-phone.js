@@ -101,9 +101,11 @@ window.__PMX=function(A){
   var html=head('المذاكرة','الخطوة 1 من 4: اختار الموديول',true);
   if(lg){var ls=lg.v==='pcq'?null:A.SETS[lg.v.slice(5)];lt=lg.v==='pcq'?'Para Practical Complete':(ls?ls.title:'');html+='<div class="card hero">'+tile('book',44,26)+'<div><small>آخر حاجة كنت فيها</small><b style="direction:ltr;unicode-bidi:isolate;text-align:right">'+esc(lt+' · Q'+(lg.p+1))+'</b><button type="button" class="pill" data-a="last" style="border:0;font:inherit;cursor:pointer">'+ti('player-play',13)+' كمّل</button></div></div>'}
   var pc=t.q?Math.round(t.dn*100/t.q):0;
-  html+='<div class="g2"><button type="button" class="card mc on" data-a="mod" style="font:inherit;color:inherit;text-align:start;cursor:pointer"><div class="ic">'+modsvg('hematology',34)+'</div><b>Blood Module</b><small>'+t.dn+' / '+t.q+' سؤال عملي</small><div class="bar"><i style="width:'+pc+'%"></i></div></button></div>';
+  var vq=0,vd=0;['v3mid1','v3mid2','v3mid3','v3aq1','v3aq2'].forEach(function(k){var st=A.SETS[k],pr=A.load(k);vq+=st.items.length;st.items.forEach(function(it){if(pr[it.n])vd++})});var vpc=vq?Math.round(vd*100/vq):0;
+  html+='<div class="g2"><button type="button" class="card mc on" data-a="mod" style="font:inherit;color:inherit;text-align:start;cursor:pointer"><div class="ic">'+modsvg('hematology',34)+'</div><b>Blood Module</b><small>'+t.dn+' / '+t.q+' سؤال عملي</small><div class="bar"><i style="width:'+pc+'%"></i></div></button>'
+  +'<button type="button" class="card mc on" data-a="v3" style="font:inherit;color:inherit;text-align:start;cursor:pointer"><div class="ic">'+'<img src="v3-icon.png?v=20261130v3c" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:13px;display:block">'+'</div><b>Vertical 3</b><small>'+vd+' / '+vq+' سؤال</small><div class="bar"><i style="width:'+vpc+'%"></i></div></button></div>';
   var pg=page(1,html);
-  wire(pg.con,{srch:function(){A.go('srch')},mod:function(){A.go('mod')},last:function(){A.setGoPos(lg.p);A.go(lg.v)}});
+  wire(pg.con,{srch:function(){A.go('srch')},mod:function(){A.go('mod')},v3:function(){A.go('v3')},last:function(){A.setGoPos(lg.p);A.go(lg.v)}});
   return pg.root};
  P.mod=function(){
   var t=allStats();
@@ -112,6 +114,20 @@ window.__PMX=function(A){
   +'<button type="button" class="card tc" data-a="prac" style="font:inherit;color:inherit;text-align:start;cursor:pointer">'+ttile('stethoscope','#5b6cf0',2)+'<div><b>Practical</b><small>عملي · '+t.dn+' / '+t.q+' سؤال</small></div><span class="ar">'+ti('arrow-left',16)+'</span></button>'
   +'<div class="card tc off">'+ttile('flag-3','#e5484d',3)+'<div><b>Final</b><small>الامتحان النهائي</small></div><span class="soon">قريباً</span></div>';
   var pg=page(1,html);wire(pg.con,{srch:function(){A.go('srch')},prac:function(){A.go('prac')}});return pg.root};
+ P.v3=function(){
+  var dn=0,tot=0;['v3mid1','v3mid2','v3mid3','v3aq1','v3aq2'].forEach(function(k){var st=A.SETS[k],pr=A.load(k);tot+=st.items.length;st.items.forEach(function(it){if(pr[it.n])dn++})});
+  var html=crumb([['المذاكرة','study'],['Vertical 3']])+head('Vertical 3','الخطوة 2 من 4: اختار النوع',true)
+  +'<button type="button" class="card tc" data-a="mid" style="font:inherit;color:inherit;text-align:start;cursor:pointer">'+ttile('circle-half-2','#12a594',1)+'<div><b>Mid</b><small>ميد · '+dn+' / '+tot+' سؤال</small></div><span class="ar">'+ti('arrow-left',16)+'</span></button>'
+  +'<div class="card tc off">'+ttile('stethoscope','#5b6cf0',2)+'<div><b>Practical</b></div><span class="soon">قريباً</span></div>'
+  +'<div class="card tc off">'+ttile('flag-3','#e5484d',3)+'<div><b>Final</b><small>الامتحان النهائي</small></div><span class="soon">قريباً</span></div>';
+  var pg=page(1,html);wire(pg.con,{srch:function(){A.go('srch')},mid:function(){A.go('v3mid')}});return pg.root};
+ P.v3mid=function(){
+  var KS=['v3mid1','v3mid2','v3mid3'],KA=['v3aq1','v3aq2'];
+  var html=crumb([['المذاكرة','study'],['Vertical 3','v3'],['Mid']])+head('Vertical 3 · Mid','الخطوة 3 من 4: اختار الدرس (5 دروس)',true);
+  function rowsFor(KS){return KS.map(function(k,i){var q=A.SETS[k],pr=A.load(k),dn=0,co=0,wr=0;q.items.forEach(function(it){if(pr[it.n]){dn++;if(pr[it.n]===it.a)co++;else wr++}});var tot=q.items.length,pc=(co+wr)?Math.round(co*100/(co+wr)):0;
+   return '<button type="button" class="card lr'+(dn===tot?' done':'')+'" data-a="quiz" data-k="'+k+'" style="font:inherit;color:inherit;text-align:start;width:100%;cursor:pointer"><span class="lnum">'+(i+1)+'</span><div class="m"><div class="l1"><b>'+esc(q.title)+'</b>'+((co+wr)?pill(pc):'<span class="pv2" style="color:var(--mut);background:var(--chip)">جديد</span>')+'</div><div class="sb"><i style="width:'+(co/tot*100).toFixed(1)+'%;background:'+GR+'"></i><i style="width:'+(wr/tot*100).toFixed(1)+'%;background:'+OR+'"></i></div><small>'+tot+' سؤال · حليت '+dn+'</small></div><span class="chev">'+ti('chevron-left',18)+'</span></button>'}).join('')}
+  html+='<div style="font-weight:800;font-size:17px">Past Exams</div><div class="lst">'+rowsFor(KS)+'</div><div style="font-weight:800;font-size:17px;margin-top:14px">Additional Questions</div><div class="lst">'+rowsFor(KA)+'</div>';
+  var pg=page(1,html);wire(pg.con,{srch:function(){A.go('srch')},quiz:function(b){A.go('quiz:'+b.getAttribute('data-k'))}});return pg.root};
  P.prac=function(){
   var n=A.SUBJECTS.length;
   var cards=A.SUBJECTS.map(function(s){
@@ -288,7 +304,7 @@ window.__PMX=function(A){
   var fv=wrap.querySelector('.atl-fav');
   var star=tp.querySelector('[data-a=fav]');
   if(star){if(fv){if(fv.classList.contains('on'))star.classList.add('on');star.addEventListener('click',function(){fv.click()})}else star.style.display='none'}
-  tp.querySelector('[data-a=x]').addEventListener('click',function(){A.go(sj?'sub:'+sj.id:'study')});
+  tp.querySelector('[data-a=x]').addEventListener('click',function(){A.go(sj?'sub:'+sj.id:(set.back||'study'))});
   var gb=tp.querySelector('[data-a=grid]');
   if(gb)gb.addEventListener('click',function(){var o=wrap.classList.toggle('gopen');gb.setAttribute('aria-expanded',String(o))});
   setTimeout(function(){var c=wrap.querySelector('.atl-g.cur');if(c&&c.parentNode&&c.scrollIntoView){var g=c.parentNode;g.scrollLeft=c.offsetLeft-g.clientWidth/2+c.clientWidth/2}},30);
