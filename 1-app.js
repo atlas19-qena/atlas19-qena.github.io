@@ -178,7 +178,7 @@ function dkInd(){try{var o=document.querySelector('body > .atl-tabs');if(!o||!DK
 window.addEventListener('resize',function(){dkInd()});
 function renderCore(){window.__tab='';renderCore0();syncTabs();lastSet();avRestore();dkInd()}
 var PHM=window.matchMedia('(max-width:767px)'),PMV=null;
-function pmGet(){if(PMV)return PMV;if(!window.__PMX)return null;try{PMV=window.__PMX({X:{navDepth:function(){return NAV.length},navBack:function(){goBack('home')},quizOrig:quiz,state:function(){return state},rqN:rqN,rqT:rqT,rqSet:rqSet,rsubList:rsubList,rsubKeys:rsubKeys,rsubStart:rsubStart,dkKeys:dkKeys,dkTog:dkTog,get DKX(){return DKX},get DKMF(){return DKMF},goalSet:goalSet,drName:drName,avDlg:avDlg,isAdm:function(){return ISADM},logout:function(){ISADM=false;setCur('');go('login')},forget:function(){askYes('هيمسح كل الحسابات والتقدم من الجهاز ده بس (الصور بتفضل)، حسابك على السيرفر مش بيتمسح. متأكد؟',function(){try{var ks=[];for(var i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));ks.forEach(function(k){if(k&&k.indexOf('atlas.')===0&&k.indexOf('atlas.av.')!==0)localStorage.removeItem(k)})}catch(e){}for(var k2 in store)delete store[k2];ISADM=false;setCur('');go('login')})},bdSummary:bdSummary,bdGet:bdGet,srMistSort:srMistSort,save:save,tombAdd:tombAdd,mqStart:mqStart,openQuiz:function(id,idx){state={view:'quiz:'+id,pos:idx,sec:'',wrong:false};render();window.scrollTo(0,0)},profs:profs,rpc:rpc,hpPull:hpPull,hMark:hMark,HKL:HKL,ago:ago},get SETS(){return SETS},get SUBJECTS(){return SUBJECTS},subj:subj,subjOfSet:subjOfSet,mistakesList:mistakesList,dkFind:dkFind,rpGo:rpGo,cur:function(){return CUR},paraExtra:function(){},load:load,go:go,render:render,lsset:lsset,lsget:lsget,themeNow:themeNow,applyTheme:applyTheme,dispName:dispName,drName:drName,avGet:avGet,soon:function(){dkSoon()},goalTarget:goalTarget,goalGet:goalGet,lastGet:lastGet,setGoPos:function(p){GOPOS=p},favItems:favItems,sugInfo:sugInfo,sugGo:sugGo,examGet:examGet,examDays:examDays,examDlg:examDlg,news:function(){rpLoad();return rpNews().concat(qnItems(),NEWS).slice(0,4)},newsAll:function(){rpLoad();return rpNews().concat(qnItems(),NEWS).slice(0,8)},newsOpen:function(x){if(x.rp)rpOpen(x.rp);else go(x.v)}})}catch(e){PMV=null}return PMV}
+function pmGet(){if(PMV)return PMV;if(!window.__PMX)return null;try{PMV=window.__PMX({X:{navDepth:function(){return NAV.length},navBack:function(){goBack('home')},quizOrig:quiz,state:function(){return state},rqN:rqN,rqT:rqT,rqSet:rqSet,rsubList:rsubList,rsubKeys:rsubKeys,rsubStart:rsubStart,dkKeys:dkKeys,dkTog:dkTog,get DKX(){return DKX},get DKMF(){return DKMF},goalSet:goalSet,drName:drName,avDlg:avDlg,isAdm:function(){return ISADM},logout:function(){ISADM=false;setCur('');go('login')},forget:function(){askYes('هيمسح كل الحسابات والتقدم من الجهاز ده بس (الصور بتفضل)، حسابك على السيرفر مش بيتمسح. متأكد؟',function(){try{var ks=[];for(var i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));ks.forEach(function(k){if(k&&k.indexOf('atlas.')===0&&k.indexOf('atlas.av.')!==0)localStorage.removeItem(k)})}catch(e){}for(var k2 in store)delete store[k2];ISADM=false;setCur('');go('login')})},bdSummary:bdSummary,bdGet:bdGet,srMistSort:srMistSort,save:save,tombAdd:tombAdd,mqStart:mqStart,openQuiz:function(id,idx){state={view:'quiz:'+id,pos:idx,sec:'',wrong:false};render();window.scrollTo(0,0)},profs:profs,rpc:rpc,hpPull:hpPull,hMark:hMark,HKL:HKL,ago:ago},get SETS(){return SETS},get SUBJECTS(){return SUBJECTS},subj:subj,subjOfSet:subjOfSet,mistakesList:mistakesList,dkFind:dkFind,rpGo:rpGo,cur:function(){return CUR},paraExtra:function(){},load:load,go:go,render:render,lsset:lsset,lsget:lsget,themeNow:themeNow,applyTheme:applyTheme,dispName:dispName,drName:drName,avGet:avGet,soon:function(){dkSoon()},goalTarget:goalTarget,goalGet:goalGet,lastGet:lastGet,setGoPos:function(p){GOPOS=p},favItems:favItems,hrFmt:hrFmt,sugInfo:sugInfo,sugGo:sugGo,examGet:examGet,examDays:examDays,examDlg:examDlg,news:function(){rpLoad();return rpNews().concat(qnItems(),NEWS).slice(0,4)},newsAll:function(){rpLoad();return rpNews().concat(qnItems(),NEWS).slice(0,8)},newsOpen:function(x){if(x.rp)rpOpen(x.rp);else go(x.v)}})}catch(e){PMV=null}return PMV}
 try{PHM.addEventListener('change',function(){if(CUR)render()})}catch(e){}
 function renderCore0(){app.innerHTML='';var v=state.view;if(CUR&&v!=='login')mergePending();
  if(!CUR&&v!=='login'){v=state.view='login'}
@@ -526,7 +526,7 @@ function dkAcct(){var w=h('div',{class:'atl-wrap dk-ac'});
  var pc=h('div',{class:'dk-cd dk-pc'},[avEl('dk-big',false),h('div',{class:'dk-pn'},[h('b',{},[drName()]),h('small',{},['طالب طب'])]),h('button',{type:'button',class:'dk-edit',onclick:function(){avDlg()}},['تعديل الصورة'])]);
  w.appendChild(pc);
  var sc=function(l,v,fn,cls){return h(fn?'button':'div',fn?{type:'button',class:'dk-sc '+(cls||''),onclick:fn}:{class:'dk-sc '+(cls||'')},[h('small',{},[l]),h('b',{class:cls==='g'?'atl-gn':''},[v])])};
- w.appendChild(h('div',{class:'dk-sts'},[sc('نسبة الصح',acc),sc('الهدف اليومي',String(GOAL),null,'g'),sc('المفضلة',String(favItems().length),function(){go('fav')})]));
+ w.appendChild(h('div',{class:'dk-sts',style:'grid-template-columns:repeat(4,1fr)'},[sc('ساعات المذاكرة',hrFmt()+' س'),sc('نسبة الصح',acc),sc('الهدف اليومي',String(GOAL),null,'g'),sc('المفضلة',String(favItems().length),function(){go('fav')})]));
  var bsum=bdSummary();if(bsum)w.appendChild(bsum);
  var list=h('div',{class:'dk-cd dk-list'});
  var row=function(ic,t,s,fn,cls,end){var r=h(fn?'button':'div',fn?{type:'button',class:'dk-row '+(cls||''),onclick:fn}:{class:'dk-row '+(cls||'')},[h('span',{class:'dk-ri'}),h('div',{class:'dk-rt'},[h('b',{},[t]),h('small',{},[s])]),end||h('span',{class:'dk-chv'},['‹'])]);r.querySelector('.dk-ri').innerHTML=(window.DKP&&window.DKP[ic])?dkPi(ic,24):dkSvg(ic,22);return r};
@@ -652,6 +652,7 @@ var BSEC=['المذاكرة','الدقة','الالتزام','الامتحانا
 var BC=[
  {k:'tr',s:0,n:'دكتور تحت التمرين',th:[10,50,150,400,1000],ds:'حل # سؤال'},
  {k:'fin',s:0,n:'خلّصت المادة',th:[1,2,3,5,8],ds:'خلّص # كويز أو اختبار'},
+ {k:'hr',s:0,n:'عدّاد الساعات',th:[2,10,30,75,150],ds:'ذاكر # ساعة على الموقع'},
  {k:'sg',s:1,n:'دقة الجرّاح',th:[60,70,80,90,95],ds:'نسبة صح # بالمية بعد 50 إجابة'},
  {k:'sp',s:1,n:'سرعة بديهة',th:[10,30,100,250,500],ds:'# إجابة صح في أقل من 30 ثانية'},
  {k:'pf',s:1,n:'امتحان من غير غلطة',th:[1,2,3,5,10],ds:'# امتحان بنسبة 100 بالمية'},
@@ -660,7 +661,7 @@ var BC=[
  {k:'mk',s:3,n:'صايد الغلطات',th:[1,5,15,40,100],ds:'صحّح # غلطة من أخطائي'},
  {k:'at',s:4,n:'دكتور أطلس',th:[1,2,3,4,5],ds:'كل الشارات التانية توصل لمستوى #',tn:1}];
 function bDs(c,i){return c.ds.replace('#',c.tn?TN[i]:c.th[i])}
-var BG={tr:'<path d="M9.5 4v8.5a6.5 6.5 0 0 0 13 0V4M16 19v2.5a5 5 0 0 0 10 0v-2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="26" cy="17.5" r="3.4" fill="currentColor"/><circle cx="9.5" cy="4.5" r="2" fill="currentColor"/><circle cx="22.5" cy="4.5" r="2" fill="currentColor"/>',
+var BG={hr:'<circle cx="16" cy="18.5" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M12 3h8M16 3v5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M16 18.5V12M16 18.5l4.2 2.6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M24.5 8.5l2.2 2.2" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="18.5" r="1.8" fill="currentColor"/>',tr:'<path d="M9.5 4v8.5a6.5 6.5 0 0 0 13 0V4M16 19v2.5a5 5 0 0 0 10 0v-2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="26" cy="17.5" r="3.4" fill="currentColor"/><circle cx="9.5" cy="4.5" r="2" fill="currentColor"/><circle cx="22.5" cy="4.5" r="2" fill="currentColor"/>',
  sg:'<circle cx="15" cy="17" r="10.5" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="15" cy="17" r="5.5" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="15" cy="17" r="2" fill="currentColor"/><path d="M15 17L26 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M22.5 3.5l.5 5.5 5.5.5z" fill="currentColor"/>',
  st:'<path fill="currentColor" d="M16.5 2.5c.8 5.2 8 8.6 8 16.5a8.5 8.5 0 0 1-17 0c0-4 2.2-6.3 3.8-8 .4 2.2 1.4 3.3 2.4 3.8C13.5 11.5 15 7 16.5 2.5z"/><path class="dt" d="M16 16.5c2.2 3 4.2 4.6 4.2 7.2a4.2 4.2 0 0 1-8.4 0c0-2.6 2.2-4.2 4.2-7.2z"/>',
  fin:'<path fill="currentColor" d="M15 8.5C12 6.6 8 6.2 3.5 7v17c4.5-.8 8.5-.4 11.5 1.5z"/><path fill="currentColor" d="M17 8.5c3-1.9 7-2.3 11.5-1.5v17c-4.5-.8-8.5-.4-11.5 1.5z"/><path class="dts" d="M6.5 11.5c2-.3 4-.1 6 .6M6.5 16c2-.3 4-.1 6 .6M25.5 11.5c-2-.3-4-.1-6 .6M25.5 16c-2-.3-4-.1-6 .6"/>',
@@ -677,6 +678,14 @@ function bSvg(k,tier,on){var NS='http://www.w3.org/2000/svg',s=document.createEl
   +'<path class="r" d="M24 2.5 L42.5 13.2 V34.8 L24 45.5 L5.5 34.8 V13.2 Z"'+(on?' fill="url(#b7r'+t+')"':'')+'/><path class="rr" d="M24 5.4 L40 14.6 V33.4 L24 42.6 L8 33.4 V14.6 Z" fill="none"/><path class="n" d="M24 7.2 L38.5 15.5 V32.5 L24 40.8 L9.5 32.5 V15.5 Z"'+(on?' fill="url(#b7n)"':'')+'/>'+(on?'<path d="M24 7.2 L38.5 15.5 V22.5 Q24 28.5 9.5 22.5 V15.5 Z" fill="#fff" fill-opacity=".1"/>':'')
   +'<g transform="translate(12 12) scale(.75)">'+BG[k]+'</g>');
  return s}
+/* study time: seconds spent on study screens while the user is active; stays on this device only */
+var HLA=Date.now(),HRN=0;
+function hrKey(){return 'atlas.hrs.'+CUR}
+function hrSec(){var v=parseFloat(lsget(hrKey()));return v>0?v:0}
+function hrNow(){return Math.floor(hrSec()/360)/10}
+function hrFmt(){var x=hrSec()/3600;return x<10?String(Math.floor(x*10)/10):String(Math.floor(x))}
+['pointerdown','keydown','touchstart','scroll'].forEach(function(e){document.addEventListener(e,function(){HLA=Date.now()},{passive:true,capture:true})});
+setInterval(function(){if(!bdOn()||document.hidden||Date.now()-HLA>60000)return;var v=(state&&state.view)||'home';if(/^(home|acct|badges|help|hinbox|login|xfer|admin|fav)$/.test(v))return;lsset(hrKey(),String(hrSec()+5));HRN++;if(HRN%12===0){try{bdTick()}catch(e){}}},5000);
 function bMet(g){var ka=0,kc=0;if(!g.m)g.m={};
  Object.keys(SETS).forEach(function(k){var q=SETS[k],p=load(k),n=0;q.items.forEach(function(it){if(p[it.n]){n++;if(q.key){ka++;if(p[it.n]===it.a)kc++}}})});
  var sets=0;Object.keys(SETS).forEach(function(k){var q=SETS[k],p=load(k),n=0;q.items.forEach(function(it){if(p[it.n])n++});if(q.items.length&&n===q.items.length)sets++});
@@ -684,11 +693,11 @@ function bMet(g){var ka=0,kc=0;if(!g.m)g.m={};
  var ta=0,tc=0;Object.keys(SETS).forEach(function(k){var q=SETS[k],p=load(k);q.items.forEach(function(it){if(p[it.n]){ta++;if(q.key&&p[it.n]===it.a)tc++}})});
  g.m.ans=Math.max(g.m.ans||0,ta);
  try{g.m.st=Math.max(g.m.st||0,streakNow())}catch(e){}
- var m={tr:g.m.ans,fin:g.m.sets,sg:ka>=50?Math.floor(kc*100/ka):0,sp:g.m.sp||0,pf:g.m.pf||0,st:g.m.st||0,ch:g.m.ex||0,mk:g.fx||0,ka:ka};
+ var m={hr:hrNow(),tr:g.m.ans,fin:g.m.sets,sg:ka>=50?Math.floor(kc*100/ka):0,sp:g.m.sp||0,pf:g.m.pf||0,st:g.m.st||0,ch:g.m.ex||0,mk:g.fx||0,ka:ka};
  var mn=5;BC.forEach(function(c){if(c.k==='at')return;var t=0;for(var i=0;i<5;i++){if(g.b[c.k+i]||m[c.k]>=c.th[i])t=i+1;else break}if(t<mn)mn=t});m.at=mn;m.am=mn;return m}
 function bAtPg(g,m,nx){var n=0;BC.forEach(function(c){if(c.k==='at')return;var t=0;for(var i=0;i<5;i++){if(g.b[c.k+i]||m[c.k]>=c.th[i])t=i+1;else break}if(t>=nx+1)n++});return n}
 function bAll(g){var m=bMet(g),out=[];BC.forEach(function(c,ci){c.th.forEach(function(t,i){out.push({c:c,ci:ci,i:i,key:c.k+i,n:t,nm:c.n+' · '+TN[i],ds:bDs(c,i),cur:m[c.k],on:!!g.b[c.k+i]})})});return out}
-function bNext(g,m,c){var nx=-1;for(var i=0;i<5;i++){if(!g.b[c.k+i]){nx=i;break}}if(nx<0)return null;var cur=c.k==='at'?bAtPg(g,m,nx):m[c.k],t=c.k==='at'?8:c.th[nx];return {i:nx,cur:Math.min(cur,t),t:t,pc:Math.min(100,Math.round(cur*100/t))}}
+function bNext(g,m,c){var nx=-1;for(var i=0;i<5;i++){if(!g.b[c.k+i]){nx=i;break}}if(nx<0)return null;var cur=c.k==='at'?bAtPg(g,m,nx):m[c.k],t=c.k==='at'?(BC.length-1):c.th[nx];return {i:nx,cur:Math.min(cur,t),t:t,pc:Math.min(100,Math.round(cur*100/t))}}
 
 /* server sync for badges + photo (additive; failures are silent, local copy stays the source on this device) */
 /* replies to the student's own reports, shown in News (server: atlas_my_replies, own reports only) */
@@ -774,7 +783,7 @@ function badgesView(){var g=bdGet();bdCheck(g,true);g=bdGet();var all=bAll(g),on
 function acctStats(){var ans=0,a=0,c=0;Object.keys(SETS).forEach(function(k){var q=SETS[k],p=load(k);q.items.forEach(function(it){if(p[it.n]){ans++;if(q.key){a++;if(p[it.n]===it.a)c++}}})});
  var acc=a?Math.round(c*100/a)+'%':'—';
  var cd=function(tag,cls,ic,l,v,fn){var o={class:'atl-as '+cls};if(fn){o.type='button';o.onclick=fn}return h(tag,o,[h('div',{class:'atl-ast'},[h('small',{},[l]),h('b',{},[v])]),h('span',{class:'atl-asi','aria-hidden':'true'},[ic])])};
- return h('div',{class:'atl-as-g'},[cd('div','s1','✅','تم الحل',String(ans)),cd('div','s2','🎯','نسبة الصح',acc),cd('div','s5','❌','أخطاء',String(mistakesList().length)),cd('button','s3','⭐','المفضلة',String(favItems().length),function(){go('fav')}),cd('div','s4','🔥','أيام متتالية',String(streakNow()))])}
+ return h('div',{class:'atl-as-g'},[cd('div','s1','✅','تم الحل',String(ans)),cd('div','s2','🎯','نسبة الصح',acc),cd('div','s5','❌','أخطاء',String(mistakesList().length)),cd('button','s3','⭐','المفضلة',String(favItems().length),function(){go('fav')}),cd('div','s4','🔥','أيام متتالية',String(streakNow())),cd('div','s6','⏱️','ساعات المذاكرة',hrFmt()+' س')])}
 function acctBanner(){var d=h('div',{class:'atl-ahd','aria-hidden':'true'},[h('span',{class:'atl-dnl'}),h('span',{class:'atl-dnr'})]);return d}
 function acctView(){
  if(DKM.matches)return dkAcct();
