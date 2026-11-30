@@ -103,7 +103,7 @@ window.__PMX=function(A){
   var pc=t.q?Math.round(t.dn*100/t.q):0;
   var vq=0,vd=0;['v3mid1','v3mid2','v3mid3','v3aq1','v3aq2'].forEach(function(k){var st=A.SETS[k],pr=A.load(k);vq+=st.items.length;st.items.forEach(function(it){if(pr[it.n])vd++})});var vpc=vq?Math.round(vd*100/vq):0;
   html+='<div class="g2"><button type="button" class="card mc on" data-a="mod" style="font:inherit;color:inherit;text-align:start;cursor:pointer"><div class="ic">'+modsvg('hematology',34)+'</div><b>Blood Module</b><small>'+t.dn+' / '+t.q+' سؤال عملي</small><div class="bar"><i style="width:'+pc+'%"></i></div></button>'
-  +'<button type="button" class="card mc on" data-a="v3" style="font:inherit;color:inherit;text-align:start;cursor:pointer"><div class="ic">'+'<img src="v3-icon.png?v=20261130v3c" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:13px;display:block">'+'</div><b>Vertical 3</b><small>'+vd+' / '+vq+' سؤال</small><div class="bar"><i style="width:'+vpc+'%"></i></div></button></div>';
+  +'<button type="button" class="card mc on" data-a="v3" style="font:inherit;color:inherit;text-align:start;cursor:pointer"><div class="ic">'+'<img src="v3-icon.svg?v=20261130v3c" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:13px;display:block">'+'</div><b>Vertical 3</b><small>'+vd+' / '+vq+' سؤال</small><div class="bar"><i style="width:'+vpc+'%"></i></div></button></div>';
   var pg=page(1,html);
   wire(pg.con,{srch:function(){A.go('srch')},mod:function(){A.go('mod')},v3:function(){A.go('v3')},last:function(){A.setGoPos(lg.p);A.go(lg.v)}});
   return pg.root};
@@ -326,4 +326,3 @@ window.__PMX=function(A){
  })();
  return P;
 };
-
