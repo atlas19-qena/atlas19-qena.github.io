@@ -186,6 +186,7 @@ function renderCore0(){app.innerHTML='';var v=state.view;if(CUR&&v!=='login')mer
  else if(v==='xfer')app.appendChild(xferView());
  else if(v==='admin')app.appendChild(adminMenu());
  else if(v==='adminlogins')app.appendChild(adminLoginsView());
+ else if(v==='admdash')app.appendChild(window.AtlDash?window.AtlDash({h:h,top:top,go:go,rpc:rpc,ago:ago,pr:profs()[CUR]}):h('div'));
  else if(v==='qed'||v.indexOf('qed:')===0)app.appendChild(qedView(v));
  else if(v==='reports')app.appendChild(reportsView());
  else if(v==='mqz')app.appendChild(mqView());
@@ -1103,6 +1104,7 @@ function refreshQE(force){return rpc('atlas_q_edits_get',{}).then(function(r){if
 function qeRow(k,n){var r=null;QE.forEach(function(e){if(e.set_id===k&&e.n===n)r=e});return r}
 function adminMenu(){var w=h('div',{class:'atl-wrap',style:'padding-top:14px'});var d=h('div');d.appendChild(top('لوحة الأدمن',null,function(){go('home')}));
  function card(ic,t,s,v){return h('button',{type:'button',class:'atl-card',onclick:function(){go(v)}},[ico(ic),h('span',{style:'flex:1'},[h('div',{class:'t'},[t]),h('div',{class:'s'},[s])])])}
+ w.appendChild(card('LOG','لوحة التحليلات','زوار، متصلين الآن، آخر نشاط','admdash'));
  w.appendChild(card('LOG','تسجيل الدخول','مين دخل الموقع وآخر ظهور','adminlogins'));
  w.appendChild(card('REP','بلاغات الأسئلة','بلاغات الطلبة عن الأسئلة','reports'));
  if(DKHELP_ON)w.appendChild(card('REP','رسائل المساعدة','شكاوى واقتراحات وأسئلة الطلبة','hinbox'));
