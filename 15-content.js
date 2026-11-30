@@ -165,14 +165,67 @@ function view(name,c){
 
 function note(h,k,t){return h('div',{class:'atl-note '+(k||'warn')},[t])}
 
+/* ---------- hierarchy: big section → part → units ---------- */
+var CSS2=[
+'.ct-big{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center;width:100%;text-align:start;font:inherit;cursor:pointer;box-sizing:border-box}',
+'.ct-big .ct-em{width:44px;height:44px;font-size:23px}',
+'.ct-big .bx{flex:1;min-width:0}',
+'.ct-big b{display:block;font-size:15px;color:var(--ink)}',
+'.ct-big span.s{display:block;font-size:12px;color:var(--mut);margin-top:3px}',
+'.ct-big .ar{margin-inline-start:auto;color:var(--mut);font-size:18px;line-height:1}',
+'html[data-theme="dark"] .ct-big{background:#141e33}',
+'.ct-crumb{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--mut);padding:0 2px}',
+'.ct-crumb button{border:0;background:none;color:var(--r);font:inherit;font-weight:700;cursor:pointer;padding:0}'
+].join('');
+var st2=document.createElement('style');st2.textContent=CSS2;document.head.appendChild(st2);
+
+var SUBJIDS=['patho','micro','para','physio','pharma','histo','anat','bio'];
+var GROUPS=[
+ {id:'heme',name:'Blood Module',ar:'هيماتولوجي',emoji:'🩸',lbl:'هيماتولوجي · Blood Module',tracks:[
+   {id:'prac',name:'Practical',ar:'العملي',kind:'subjects'},
+   {id:'mid',name:'Mid',ar:'الميد',kind:'prefix',pfx:'hm-mid'},
+   {id:'fin',name:'Final',ar:'النهائي',kind:'prefix',pfx:'hm-fin'}]},
+ {id:'v3',name:'Vertical 3',ar:'فيرتيكال',emoji:'🩺',lbl:'فيرتيكال 3 · Vertical 3',tracks:[
+   {id:'mid',name:'Mid',ar:'الميد',kind:'sets',sets:['v3mid1','v3mid2','v3mid3','v3aq1','v3aq2']},
+   {id:'prac',name:'Practical',ar:'العملي',kind:'subjects'},
+   {id:'fin',name:'Final',ar:'النهائي',kind:'prefix',pfx:'v3-fin'}]}
+];
+var OTHER={id:'other',name:'أقسام مستقلة',ar:'مستقلة',emoji:'📚',lbl:'أقسام مستقلة',tracks:[{id:'all',name:'الكل',ar:'الكل',kind:'other'}]};
+function allRows(c){try{return (c.sections?c.sections():[]).slice()}catch(e){return []}}
+function rowSort(a,b){var A=typeof a.sort==='number'?a.sort:1000,B=typeof b.sort==='number'?b.sort:1000;return A-B}
+function hasPfx(g,id){return g.tracks.some(function(t){return t.kind==='prefix'&&String(id).indexOf(t.pfx)===0})}
+function otherUnits(c){return allRows(c).filter(function(r){return SUBJIDS.indexOf(r.id)<0&&!GROUPS.some(function(g){return hasPfx(g,r.id)})}).sort(rowSort)}
+function trackUnits(c,g,t){
+ if(t.kind==='subjects')return allRows(c).filter(function(r){return SUBJIDS.indexOf(r.id)>=0}).sort(rowSort);
+ if(t.kind==='other')return otherUnits(c);
+ if(t.kind==='sets')return (t.sets||[]).map(function(k){var st=c.SETS[k];return {id:k,name:st?st.title:k,code:true,q:[k],emoji:'📄',dyn:false,base:false}});
+ if(t.kind==='prefix')return allRows(c).filter(function(r){return String(r.id).indexOf(t.pfx)===0}).sort(rowSort);
+ return []}
+function unitQ(c,u){var n=0;(u.q||[]).forEach(function(k){var st=c.SETS[k];if(st)n+=st.items.length});return n}
+function qCount(c,us){var n=0;us.forEach(function(u){n+=unitQ(c,u)});return n}
+function groupTotal(c,g){var n=0;g.tracks.forEach(function(t){n+=qCount(c,trackUnits(c,g,t))});return n}
+function groupById(id){var r=null;GROUPS.concat([OTHER]).forEach(function(x){if(x.id===id)r=x});return r}
+
+var SECP={g:null,t:null};
+
 function sectionsView(c){
  var h=c.h,w=h('div',{class:'ct-w'}),d=h('div'),pr=c.pr;
- d.appendChild(c.top('الأقسام','تعديل وترتيب وإنشاء أقسام',function(){c.go('admin')}));
+ var g=SECP.g?groupById(SECP.g):null,t=null;
+ if(g&&SECP.t)g.tracks.forEach(function(x){if(x.id===SECP.t)t=x});
+ if(!g)SECP.t=null;
+ function back(){
+  if(t){SECP.t=null}
+  else if(g){SECP.g=null;SECP.t=null}
+  else{c.go('admin');return}
+  c.render()}
+ var title=t?('الأقسام · '+t.ar):(g?('الأقسام · '+g.lbl):'الأقسام');
+ var sub=t?('الأقسام اللي جوه '+g.lbl+' · '+t.name):(g?'اختار الجزء اللي عايز تعدله':'اختار القسم الكبير الأول، وبعدها الجزء اللي جواه');
+ d.appendChild(c.top(title,sub,back));
  d.appendChild(w);
  if(!pr||!pr.dh){w.appendChild(note(h,'bad','سجل دخول بحساب الأدمن'));return d}
  if(!c.hasPerm('sections')){w.appendChild(note(h,'bad','مفيش صلاحية. الصلاحية المطلوبة: "الأقسام".'));return d}
  var msg=h('div',{class:'atl-note',style:'display:none'});
- function say(t,bad){msg.className='atl-note '+(bad?'bad':'ok');msg.textContent=t;msg.style.display='block';msg.scrollIntoView({block:'nearest'})}
+ function say(tx,bad){msg.className='atl-note '+(bad?'bad':'ok');msg.textContent=tx;msg.style.display='block';msg.scrollIntoView({block:'nearest'})}
  var editing=null;
  var nm=h('input',{class:'atl-in',type:'text',maxlength:'40',placeholder:'اسم القسم زي ما هيظهر للطلبة'});
  var em=h('input',{class:'atl-in',type:'text',maxlength:'4',placeholder:'📘',style:'text-align:center'});
@@ -180,9 +233,12 @@ function sectionsView(c){
  var form=h('div',{class:'ct-f',style:'display:none'});
  var formTitle=h('b',{style:'font-size:14px;color:var(--ink)'},['قسم جديد']);
  var saveB=h('button',{type:'button',class:'ct-b p',style:'min-height:44px'},['إنشاء القسم']);
- function openForm(sec){
+ function newId(tk){
+  var pfx=tk&&tk.pfx?tk.pfx+'-':'sec';
+  return pfx+Date.now().toString(36)}
+ function openForm(sec,tk){
   editing=sec?sec.id:null;
-  formTitle.textContent=sec?('تعديل "'+sec.name+'"'):'قسم جديد';
+  formTitle.textContent=sec?('تعديل "'+sec.name+'"'):('قسم جديد في '+(tk?tk.ar:''));
   nm.value=sec?sec.name:'';em.value=sec?(sec.emoji||''):'';
   soon.checked=sec?!!sec.soon:false;hid.checked=sec?!!sec.hidden:false;
   saveB.textContent=sec?'حفظ التعديل':'إنشاء القسم';
@@ -198,7 +254,7 @@ function sectionsView(c){
  saveB.addEventListener('click',function(){
   var n=nm.value.trim(),e=em.value.trim();
   if(n.length<2){say('اكتب اسم القسم',1);return}
-  var id=editing||('sec'+Date.now().toString(36));
+  var id=editing||newId(t);
   saveB.disabled=true;say('جاري الحفظ...');
   c.rpc('atlas_section_save',{p_name:pr.name,p_pin:pr.dh,p_id:id,p_title:n,p_emoji:e,p_soon:soon.checked,p_hidden:hid.checked,p_new:!editing})
    .then(function(r){saveB.disabled=false;
@@ -207,54 +263,108 @@ function sectionsView(c){
     else if(r&&r.status==='denied')say('مفيش صلاحية.',1);
     else say('ماتحفظش، جرّب تاني.',1)})
    .catch(function(){saveB.disabled=false;say('مفيش اتصال.',1)})});
- var list=h('div',{style:'display:flex;flex-direction:column;gap:8px'});
- var addB=h('button',{type:'button',class:'ct-b p',style:'min-height:44px'},['+ قسم جديد']);
- addB.addEventListener('click',function(){openForm(null)});
- function reload(){c.refreshContent(true).then(function(){draw()})}
- function draw(){
-  list.innerHTML='';
-  var rows=(c.sections?c.sections():[]).slice();
-  rows.sort(function(a,b){var A=typeof a.sort==='number'?a.sort:1000,B=typeof b.sort==='number'?b.sort:1000;return A-B});
-  if(!rows.length){list.appendChild(note(h,'warn','مفيش أقسام.'));return}
+ function reload(){c.refreshContent(true).then(function(){c.render()})}
+
+ function crumb(parts){
+  var b=h('div',{class:'ct-crumb'});
+  parts.forEach(function(p,i){
+   if(i)b.appendChild(h('span',{},['‹']));
+   if(p[1])b.appendChild(h('button',{type:'button',onclick:p[1]},[p[0]]));
+   else b.appendChild(h('b',{style:'color:var(--ink)'},[p[0]]))});
+  return b}
+
+ function drawGroups(){
+  w.appendChild(crumb([['كل الأقسام الكبيرة',null]]));
+  var list=h('div',{style:'display:flex;flex-direction:column;gap:10px'});
+  GROUPS.concat(otherUnits(c).length?[OTHER]:[]).forEach(function(gg){
+   var n=groupTotal(c,gg),parts=gg.tracks.length;
+   var card=h('button',{type:'button',class:'ct-big',onclick:function(){SECP.g=gg.id;SECP.t=null;c.render()}},[
+    h('span',{class:'ct-em'},[gg.emoji]),
+    h('span',{class:'bx'},[h('b',{},[gg.lbl]),h('span',{class:'s'},[(parts>1?AR(parts)+' أجزاء · ':'')+(n?AR(n)+' سؤال':'من غير أسئلة')])]),
+    h('span',{class:'ar'},['‹'])]);
+   list.appendChild(card)});
+  w.appendChild(list);
+  w.appendChild(h('div',{class:'ct-lg'},['التعديل بيمشي من الأكبر للأصغر: القسم الكبير (هيماتولوجي أو فيرتيكال) → الجزء اللي جواه (عملي / ميد / فاينل) → الأقسام اللي جوه الجزء.']));
+ }
+
+ function drawTracks(){
+  w.appendChild(crumb([['كل الأقسام الكبيرة',function(){SECP.g=null;SECP.t=null;c.render()}],[g.lbl,null]]));
+  var list=h('div',{style:'display:flex;flex-direction:column;gap:10px'});
+  g.tracks.forEach(function(tk){
+   var us=trackUnits(c,g,tk),n=qCount(c,us);
+   var card=h('button',{type:'button',class:'ct-big',onclick:function(){SECP.t=tk.id;c.render()}},[
+    h('span',{class:'ct-em'},[tk.ar==='العملي'?'🔬':(tk.ar==='الميد'?'📋':'📝')]),
+    h('span',{class:'bx'},[h('b',{},[tk.ar+' · '+tk.name]),h('span',{class:'s'},[(n?AR(n)+' سؤال':'من غير أسئلة')+' · '+AR(us.length)+' قسم'])])]);
+   if(!n)card.appendChild(h('span',{class:'ct-chip'},['فاضي']));
+   card.appendChild(h('span',{class:'ar'},['‹']));
+   list.appendChild(card)});
+  w.appendChild(list);
+  w.appendChild(h('div',{class:'ct-lg'},['"العملي" فيه مواد العملي (Patho وMicro وPara…) وبتظهر في الموديولين. "الميد" و"الفاينل" بتتحط فيهم أقسام خاصة بيهم.']));
+ }
+
+ function drawUnits(){
+  w.appendChild(crumb([['كل الأقسام الكبيرة',function(){SECP.g=null;SECP.t=null;c.render()}],[g.lbl,function(){SECP.t=null;c.render()}],[t.ar,null]]));
+  var rows=trackUnits(c,g,t);
+  var addB=h('button',{type:'button',class:'ct-b p',style:'min-height:44px'},['+ قسم جديد في '+t.ar]);
+  addB.addEventListener('click',function(){openForm(null,t)});
+  if(t.kind!=='other')w.appendChild(addB);
+  w.appendChild(form);
+  w.appendChild(h('div',{class:'ct-h'},[h('b',{},['أقسام '+t.ar])]));
+  var list=h('div',{style:'display:flex;flex-direction:column;gap:8px'});
+  if(!rows.length)list.appendChild(note(h,'warn','مفيش أقسام في الجزء ده. اضغط "+ قسم جديد في '+t.ar+'".'));
   rows.forEach(function(s,idx){
-   var qn=0;(s.q||[]).forEach(function(k){var st=c.SETS[k];if(st)qn+=st.items.length});
-   var kids=[h('span',{class:'ct-em'},[s.emoji||'📘']),
-    h('div',{class:'ct-nm'},[h('b',{},[s.name]),h('span',{},[qn?AR(qn)+' سؤال':'من غير أسئلة'+(s.pages?' · شرائح':'')])])];
+   var qn=unitQ(c,s);
+   var kids=[h('span',{class:'ct-em'},[s.emoji||(s.code?'📄':'📘')]),
+    h('div',{class:'ct-nm'},[h('b',{},[s.name]),h('span',{},[qn?AR(qn)+' سؤال':'من غير أسئلة'])])];
    if(s.soon)kids.push(h('span',{class:'ct-chip a'},['قريبًا']));
    if(s.hidden)kids.push(h('span',{class:'ct-chip'},['مخفي']));
    if(s.dyn)kids.push(h('span',{class:'ct-chip g'},['جديد']));
    var acts=h('div',{class:'ct-acts'});
-   var up=h('button',{type:'button',class:'ct-b',title:'فوق','aria-label':'فوق',disabled:idx===0?'':false},['↑']);
-   var dn=h('button',{type:'button',class:'ct-b',title:'تحت','aria-label':'تحت',disabled:idx===rows.length-1?'':false},['↓']);
-   function move(delta){
-    var ids=rows.map(function(x){return x.id}),j=idx+delta;
-    if(j<0||j>=ids.length)return;
-    var t=ids[idx];ids[idx]=ids[j];ids[j]=t;
-    up.disabled=dn.disabled=true;say('جاري الترتيب...');
-    c.rpc('atlas_sections_order',{p_name:pr.name,p_pin:pr.dh,p_ids:ids}).then(function(r){
-     if(r&&r.status==='ok'){say('اتغير الترتيب.');reload()}else{up.disabled=dn.disabled=false;say('ماتحفظش، جرّب تاني.',1)}})
-     .catch(function(){up.disabled=dn.disabled=false;say('مفيش اتصال.',1)})}
-   up.addEventListener('click',function(){move(-1)});
-   dn.addEventListener('click',function(){move(1)});
-   var eb=h('button',{type:'button',class:'ct-b'},['تعديل']);
-   eb.addEventListener('click',function(){openForm(s)});
-   acts.appendChild(up);acts.appendChild(dn);acts.appendChild(eb);
-   if(s.dyn){
-    var db=h('button',{type:'button',class:'ct-b d'},['حذف']);
-    db.addEventListener('click',function(){
-     if(!db.dataset.arm){db.dataset.arm='1';db.textContent='متأكد؟';setTimeout(function(){delete db.dataset.arm;db.textContent='حذف'},4000);return}
-     db.disabled=true;say('جاري الحذف...');
-     c.rpc('atlas_section_delete',{p_name:pr.name,p_pin:pr.dh,p_id:s.id}).then(function(r){
-      if(r&&r.status==='ok'){say('اتحذف القسم.');reload()}else{db.disabled=false;say(r&&r.status==='base'?'الأقسام الأساسية بتتخفي مش بتتحذف.':'ماتحذفش، جرّب تاني.',1)}})
-      .catch(function(){db.disabled=false;say('مفيش اتصال.',1)})});
-    acts.appendChild(db)}
+   if(!s.code){
+    var up=h('button',{type:'button',class:'ct-b',title:'فوق','aria-label':'فوق'},['↑']);
+    var dn=h('button',{type:'button',class:'ct-b',title:'تحت','aria-label':'تحت'},['↓']);
+    function move(delta){
+     var ids=allRows(c).sort(rowSort).map(function(x){return x.id});
+     var mine=rows.map(function(x){return x.id});
+     var pos=mine.indexOf(s.id),tgt=mine[pos+delta];
+     if(pos<0||tgt===undefined)return;
+     var i=ids.indexOf(s.id),j=ids.indexOf(tgt);
+     if(i<0||j<0)return;
+     ids[i]=tgt;ids[j]=s.id;
+     up.disabled=dn.disabled=true;say('جاري الترتيب...');
+     c.rpc('atlas_sections_order',{p_name:pr.name,p_pin:pr.dh,p_ids:ids}).then(function(r){
+      if(r&&r.status==='ok'){say('اتغير الترتيب.');reload()}else{up.disabled=dn.disabled=false;say('ماتحفظش، جرّب تاني.',1)}})
+      .catch(function(){up.disabled=dn.disabled=false;say('مفيش اتصال.',1)})}
+    up.addEventListener('click',function(){move(-1)});
+    dn.addEventListener('click',function(){move(1)});
+    acts.appendChild(up);acts.appendChild(dn);
+    var eb=h('button',{type:'button',class:'ct-b'},['تعديل']);
+    eb.addEventListener('click',function(){openForm(s,t)});
+    acts.appendChild(eb);
+    if(s.dyn){
+     var db=h('button',{type:'button',class:'ct-b d'},['حذف']);
+     db.addEventListener('click',function(){
+      if(!db.dataset.arm){db.dataset.arm='1';db.textContent='متأكد؟';setTimeout(function(){delete db.dataset.arm;db.textContent='حذف'},4000);return}
+      db.disabled=true;say('جاري الحذف...');
+      c.rpc('atlas_section_delete',{p_name:pr.name,p_pin:pr.dh,p_id:s.id}).then(function(r){
+       if(r&&r.status==='ok'){say('اتحذف القسم.');reload()}else{db.disabled=false;say(r&&r.status==='base'?'الأقسام الأساسية بتتخفي مش بتتحذف.':'ماتحذفش، جرّب تاني.',1)}})
+       .catch(function(){db.disabled=false;say('مفيش اتصال.',1)})});
+     acts.appendChild(db)}}
+   else{
+    var qb=h('button',{type:'button',class:'ct-b'},['الأسئلة']);
+    qb.addEventListener('click',function(){c.go('qed:'+s.id)});
+    acts.appendChild(qb)}
    kids.push(acts);
-   list.appendChild(h('div',{class:'ct-row'},kids))})}
- w.appendChild(msg);w.appendChild(addB);w.appendChild(form);
- w.appendChild(h('div',{class:'ct-h'},[h('b',{},['كل الأقسام'])]));
- w.appendChild(list);
- w.appendChild(h('div',{class:'ct-lg'},['الترتيب هنا هو نفسه اللي الطلبة بيشوفوه. القسم الجديد بيبدأ فاضي، وبعدها ترفع له ملف أسئلة من شاشة "ملفات الأسئلة".']));
- draw();return d}
+   list.appendChild(h('div',{class:'ct-row'},kids))});
+  w.appendChild(list);
+  w.appendChild(h('div',{class:'ct-lg'},['الترتيب هنا هو نفسه اللي الطلبة بيشوفوه. القسم الجديد بيبدأ فاضي، وبعدها ترفع له ملف أسئلة من شاشة "ملفات الأسئلة".']));
+ }
+
+ w.appendChild(msg);
+ if(!g)drawGroups();
+ else if(!t)drawTracks();
+ else drawUnits();
+ return d}
 
 function filesView(c){
  var h=c.h,w=h('div',{class:'ct-w'}),d=h('div'),pr=c.pr;
@@ -264,18 +374,19 @@ function filesView(c){
  if(!c.hasPerm('files')){w.appendChild(note(h,'bad','مفيش صلاحية. الصلاحية المطلوبة: "ملفات الأسئلة".'));return d}
  var msg=h('div',{class:'atl-note',style:'display:none'});
  function say(t,bad){msg.className='atl-note '+(bad?'bad':'ok');msg.textContent=t;msg.style.display='block'}
- /* target set */
- var sel=h('select',{class:'atl-in'});
- function fillTargets(){
-  sel.innerHTML='';
-  var rows=(c.sections?c.sections():[]).filter(function(s){return !s.hidden});
-  rows.forEach(function(s){
-   (s.q||[]).forEach(function(k){var st=c.SETS[k];if(!st)return;
-    var o=document.createElement('option');o.value=k;
-    var tt=String(st.title||'');if(tt.length>26)tt=tt.slice(0,26)+'…';
-    o.textContent=s.name+' · '+tt+' ('+st.items.length+')';sel.appendChild(o)})});
-  if(!sel.options.length){var o2=document.createElement('option');o2.value='';o2.textContent='مفيش أقسام';sel.appendChild(o2)}}
- fillTargets();
+ /* target: big section -> part -> section */
+ var gsel=h('select',{class:'atl-in'}),tsel=h('select',{class:'atl-in'}),ssel=h('select',{class:'atl-in'});
+ function opt(v,t){var o=document.createElement('option');o.value=v;o.textContent=t;return o}
+ function curG(){return groupById(gsel.value)||GROUPS[0]}
+ function curT(){var g=curG(),r=g.tracks[0];g.tracks.forEach(function(x){if(x.id===tsel.value)r=x});return r}
+ function fillG(){gsel.innerHTML='';GROUPS.forEach(function(g){gsel.appendChild(opt(g.id,g.lbl))});fillT()}
+ function fillT(){tsel.innerHTML='';var g=curG();g.tracks.forEach(function(t){tsel.appendChild(opt(t.id,t.ar+' · '+t.name))});fillS()}
+ function fillS(){ssel.innerHTML='';var g=curG(),t=curT();
+  trackUnits(c,g,t).forEach(function(u){var k=(u.q&&u.q[0])||u.id;var st=c.SETS[k];if(!st)return;
+   ssel.appendChild(opt(k,g.ar+' · '+t.ar+' · '+(u.name||u.id)+' ('+AR(st.items.length)+')'))});
+  ssel.appendChild(opt('NEW','➕ قسم جديد داخل '+g.ar+' · '+t.ar))}
+ gsel.addEventListener('change',fillT);tsel.addEventListener('change',fillS);
+ fillG();
  /* tabs */
  var tab='file',tabFile=h('button',{type:'button',class:'on'},['ملف']),tabPaste=h('button',{type:'button'},['لصق نص']);
  var paneFile=h('div'),panePaste=h('div',{style:'display:none'});
@@ -313,10 +424,10 @@ function filesView(c){
   if(r.items.length>80)res.appendChild(note(h,'warn','بيتعرض أول ٨٠ سؤال بس. هيتضاف كلهم.'));
   var imp=h('button',{type:'button',class:'ct-b p',style:'min-height:46px'},['إضافة الأسئلة للقسم']);
   imp.addEventListener('click',function(){
-   var set=sel.value;if(!set){say('اختار القسم الأول',1);return}
+   var set=ssel.value;if(!set){say('اختار القسم الأول',1);return}
    if(!pending.length){say('مفيش أسئلة متبقية',1);return}
    imp.disabled=true;say('جاري الإضافة...');
-   c.rpc('atlas_questions_import',{p_name:pr.name,p_pin:pr.dh,p_set:set,p_items:pending,p_filename:lastName}).then(function(rr){
+   function done(rr){
     imp.disabled=false;
     if(rr&&rr.status==='ok'){
      var secRow=(c.sections?c.sections():[]).filter(function(s){return (s.q||[]).indexOf(set)>=0})[0];
@@ -326,8 +437,23 @@ function filesView(c){
      if(secRow)res.appendChild(h('button',{type:'button',class:'ct-b',onclick:function(){c.go('sub:'+secRow.id)}},['افتح القسم']))
     }else if(rr&&rr.status==='denied')say('مفيش صلاحية.',1);
     else if(rr&&rr.status==='baditems')say('في أسئلة ناقصة، شيلها وجرّب تاني.',1);
-    else say('ماتضافوش، جرّب تاني.',1)})
-    .catch(function(){imp.disabled=false;say('مفيش اتصال.',1)})});
+    else say('ماتضافوش، جرّب تاني.',1)}
+   function doImport(key){
+    return c.rpc('atlas_questions_import',{p_name:pr.name,p_pin:pr.dh,p_set:key,p_items:pending,p_filename:lastName})
+     .then(done).catch(function(){imp.disabled=false;say('مفيش اتصال.',1)})}
+   if(set==='NEW'){
+    var g2=curG(),t2=curT();
+    var nid=(t2.pfx?t2.pfx+'-':'sec')+Date.now().toString(36);
+    c.rpc('atlas_section_save',{p_name:pr.name,p_pin:pr.dh,p_id:nid,p_title:lastName||'قسم جديد',p_emoji:'📘',p_soon:false,p_hidden:false,p_new:true})
+     .then(function(r){
+      if(!r||r.status!=='ok'){imp.disabled=false;say(r&&r.status==='denied'?'مفيش صلاحية.':'ماتعملش القسم، جرّب تاني.',1);return}
+      return c.refreshContent(true).then(function(){
+       var row=(c.sections?c.sections():[]).filter(function(x){return x.id===nid})[0];
+       var key=(row&&(row.set_id||(row.q&&row.q[0])))||nid;
+       return doImport(key)})})
+     .catch(function(){imp.disabled=false;say('مفيش اتصال.',1)});
+    return}
+   doImport(set)});
   res.appendChild(imp);
   res.scrollIntoView({block:'nearest'})}
  /* read a file */
@@ -360,7 +486,7 @@ function filesView(c){
   })}
  /* assemble */
  w.appendChild(msg);
- var targetBox=h('div',{class:'ct-f'},[h('label',{},['الأسئلة هتتضاف لقسم']),sel]);
+ var targetBox=h('div',{class:'ct-f'},[h('label',{},['القسم الكبير']),gsel,h('label',{},['الجزء (عملي / ميد / فاينل)']),tsel,h('label',{},['الأسئلة هتتضاف لقسم']),ssel]);
  w.appendChild(targetBox);
  w.appendChild(h('div',{class:'ct-tabs'},[tabFile,tabPaste]));
  w.appendChild(paneFile);w.appendChild(panePaste);
