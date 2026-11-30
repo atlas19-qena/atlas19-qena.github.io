@@ -107,26 +107,37 @@ window.__PMX=function(A){
   var pg=page(1,html);
   wire(pg.con,{srch:function(){A.go('srch')},mod:function(){A.go('mod')},v3:function(){A.go('v3')},last:function(){A.setGoPos(lg.p);A.go(lg.v)}});
   return pg.root};
+ function tcPart(pp,ic,c,k,name,sub){var L=(window.__ATLPART||{})[pp]||[];if(!L.length)return '<div class="card tc off">'+ttile(ic,c,k)+'<div><b>'+name+'</b><small>'+sub+'</small></div><span class="soon">قريباً</span></div>';var q=0,d=0;L.forEach(function(s){var key=(s.quizzes&&s.quizzes[0])||s.id,st=A.SETS[key];if(!st)return;var pr=A.load(key);q+=st.items.length;st.items.forEach(function(it){if(pr[it.n])d++})});return '<button type="button" class="card tc" data-a="p_'+pp+'" style="font:inherit;color:inherit;text-align:start;cursor:pointer">'+ttile(ic,c,k)+'<div><b>'+name+'</b><small>'+sub+' · '+d+' / '+q+' سؤال</small></div><span class="ar">'+ti('arrow-left',16)+'</span></button>'}
+ function exw(m){['hm-mid','hm-fin','v3-fin'].forEach(function(x){m['p_'+x]=function(){A.go('part:'+x)}});return m}
  P.mod=function(){
   var t=allStats();
   var html=crumb([['المذاكرة','study'],['Blood Module']])+head('Blood Module','الخطوة 2 من 4: اختار النوع',true)
-  +'<div class="card tc off">'+ttile('circle-half-2','#12a594',1)+'<div><b>Midterm</b><small>اختبار منتصف الترم</small></div><span class="soon">قريباً</span></div>'
+  +tcPart('hm-mid','circle-half-2','#12a594',1,'Midterm','اختبار منتصف الترم')
   +'<button type="button" class="card tc" data-a="prac" style="font:inherit;color:inherit;text-align:start;cursor:pointer">'+ttile('stethoscope','#5b6cf0',2)+'<div><b>Practical</b><small>عملي · '+t.dn+' / '+t.q+' سؤال</small></div><span class="ar">'+ti('arrow-left',16)+'</span></button>'
-  +'<div class="card tc off">'+ttile('flag-3','#e5484d',3)+'<div><b>Final</b><small>الامتحان النهائي</small></div><span class="soon">قريباً</span></div>';
-  var pg=page(1,html);wire(pg.con,{srch:function(){A.go('srch')},prac:function(){A.go('prac')}});return pg.root};
+  +tcPart('hm-fin','flag-3','#e5484d',3,'Final','الامتحان النهائي');
+  var pg=page(1,html);wire(pg.con,exw({srch:function(){A.go('srch')},prac:function(){A.go('prac')}}));return pg.root};
  P.v3=function(){
   var dn=0,tot=0;['v3mid1','v3mid2','v3mid3','v3aq1','v3aq2'].forEach(function(k){var st=A.SETS[k],pr=A.load(k);tot+=st.items.length;st.items.forEach(function(it){if(pr[it.n])dn++})});
   var html=crumb([['المذاكرة','study'],['Vertical 3']])+head('Vertical 3','الخطوة 2 من 4: اختار النوع',true)
   +'<button type="button" class="card tc" data-a="mid" style="font:inherit;color:inherit;text-align:start;cursor:pointer">'+ttile('circle-half-2','#12a594',1)+'<div><b>Mid</b><small>ميد · '+dn+' / '+tot+' سؤال</small></div><span class="ar">'+ti('arrow-left',16)+'</span></button>'
   +'<div class="card tc off">'+ttile('stethoscope','#5b6cf0',2)+'<div><b>Practical</b></div><span class="soon">قريباً</span></div>'
-  +'<div class="card tc off">'+ttile('flag-3','#e5484d',3)+'<div><b>Final</b><small>الامتحان النهائي</small></div><span class="soon">قريباً</span></div>';
-  var pg=page(1,html);wire(pg.con,{srch:function(){A.go('srch')},mid:function(){A.go('v3mid')}});return pg.root};
+  +tcPart('v3-fin','flag-3','#e5484d',3,'Final','الامتحان النهائي');
+  var pg=page(1,html);wire(pg.con,exw({srch:function(){A.go('srch')},mid:function(){A.go('v3mid')}}));return pg.root};
  P.v3mid=function(){
   var KS=['v3mid1','v3mid2','v3mid3'],KA=['v3aq1','v3aq2'];
   var html=crumb([['المذاكرة','study'],['Vertical 3','v3'],['Mid']])+head('Vertical 3 · Mid','الخطوة 3 من 4: اختار الدرس (5 دروس)',true);
   function rowsFor(KS){return KS.map(function(k,i){var q=A.SETS[k],pr=A.load(k),dn=0,co=0,wr=0;q.items.forEach(function(it){if(pr[it.n]){dn++;if(pr[it.n]===it.a)co++;else wr++}});var tot=q.items.length,pc=(co+wr)?Math.round(co*100/(co+wr)):0;
    return '<button type="button" class="card lr'+(dn===tot?' done':'')+'" data-a="quiz" data-k="'+k+'" style="font:inherit;color:inherit;text-align:start;width:100%;cursor:pointer"><span class="lnum">'+(i+1)+'</span><div class="m"><div class="l1"><b>'+esc(q.title)+'</b>'+((co+wr)?pill(pc):'<span class="pv2" style="color:var(--mut);background:var(--chip)">جديد</span>')+'</div><div class="sb"><i style="width:'+(co/tot*100).toFixed(1)+'%;background:'+GR+'"></i><i style="width:'+(wr/tot*100).toFixed(1)+'%;background:'+OR+'"></i></div><small>'+tot+' سؤال · حليت '+dn+'</small></div><span class="chev">'+ti('chevron-left',18)+'</span></button>'}).join('')}
   html+='<div style="font-weight:800;font-size:17px">Past Exams</div><div class="lst">'+rowsFor(KS)+'</div><div style="font-weight:800;font-size:17px;margin-top:14px">Additional Questions</div><div class="lst">'+rowsFor(KA)+'</div>';
+  var pg=page(1,html);wire(pg.con,{srch:function(){A.go('srch')},quiz:function(b){A.go('quiz:'+b.getAttribute('data-k'))}});return pg.root};
+ P.part=function(v){
+  var pp=v.slice(5),T={'hm-mid':['Blood Module · Mid','Blood Module','mod','Mid'],'hm-fin':['Blood Module · Final','Blood Module','mod','Final'],'v3-fin':['Vertical 3 · Final','Vertical 3','v3','Final']}[pp];if(!T)return null;
+  var L=(window.__ATLPART||{})[pp]||[];
+  var html=crumb([['المذاكرة','study'],[T[1],T[2]],[T[3]]])+head(T[0],'الخطوة 3 من 4: اختار القسم ('+L.length+' أقسام)',true);
+  html+='<div class="lst">'+(L.length?L.map(function(s,i){var key=(s.quizzes&&s.quizzes[0])||s.id,q=A.SETS[key],tot=q?q.items.length:0;
+   if(s.soon||!tot)return '<div class="card lr" style="opacity:.62"><span class="lnum">'+(i+1)+'</span><div class="m"><div class="l1"><b>'+esc(s.name)+'</b></div><small>'+(s.soon?'قريباً':'مفيش أسئلة لسه')+'</small></div></div>';
+   var pr=A.load(key),dn=0,co=0,wr=0;q.items.forEach(function(it){if(pr[it.n]){dn++;if(pr[it.n]===it.a)co++;else wr++}});var pc=(co+wr)?Math.round(co*100/(co+wr)):0;
+   return '<button type="button" class="card lr'+(dn===tot?' done':'')+'" data-a="quiz" data-k="'+esc(key)+'" style="font:inherit;color:inherit;text-align:start;width:100%;cursor:pointer"><span class="lnum">'+(i+1)+'</span><div class="m"><div class="l1"><b>'+esc(s.name)+'</b>'+((co+wr)?pill(pc):'<span class="pv2" style="color:var(--mut);background:var(--chip)">جديد</span>')+'</div><div class="sb"><i style="width:'+(co/tot*100).toFixed(1)+'%;background:'+GR+'"></i><i style="width:'+(wr/tot*100).toFixed(1)+'%;background:'+OR+'"></i></div><small>'+tot+' سؤال · حليت '+dn+'</small></div><span class="chev">'+ti('chevron-left',18)+'</span></button>'}).join(''):'<div class="card lr"><div class="m"><small>مفيش أقسام هنا لسه.</small></div></div>')+'</div>';
   var pg=page(1,html);wire(pg.con,{srch:function(){A.go('srch')},quiz:function(b){A.go('quiz:'+b.getAttribute('data-k'))}});return pg.root};
  P.prac=function(){
   var n=A.SUBJECTS.length;
