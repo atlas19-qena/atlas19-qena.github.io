@@ -1204,7 +1204,7 @@ function adminMenu(){var w=h('div',{class:'atl-wrap',style:'padding-top:14px'});
 function admgrView(){var pr=profs()[CUR];var w=h('div',{class:'atl-wrap',style:'padding-top:14px'});var d=h('div');d.appendChild(top('الأدمن والصلاحيات',null,function(){go('admin')}));d.appendChild(w);
  if(!pr||!pr.dh){w.appendChild(h('div',{class:'atl-note bad'},['سجل دخول بحساب الأدمن']));return d}
  if(!hasPerm('manage_admins')){w.appendChild(h('div',{class:'atl-note bad'},['مفيش صلاحية']));return d}
- var PLBL=[['stats','الإحصائيات والزيارات'],['users','قائمة المستخدمين'],['reports','بلاغات الأسئلة'],['help','رسائل المساعدة'],['qedit','محرر الأسئلة'],['files','رفع ملفات الأسئلة'],['sections','تعديل الأقسام وإنشاء قسم'],['manage_admins','إضافة وإدارة الأدمن'],['ban','حظر المستخدمين']];
+ var PLBL=[['stats','الإحصائيات والزيارات'],['users','قائمة المستخدمين'],['reports','بلاغات الأسئلة'],['help','رسائل المساعدة'],['qedit','محرر الأسئلة'],['files','رفع ملفات الأسئلة'],['sections','تعديل الأقسام وإنشاء قسم'],['manage_admins','إضافة وإدارة الأدمن'],['news','كتابة الأخبار'],['ban','حظر المستخدمين']];
  var note=h('div',{class:'atl-note warn',style:'display:none'});
  function sayN(t,ok){note.className='atl-note '+(ok?'ok':'warn');note.textContent=t;note.style.display='block';note.scrollIntoView({block:'nearest'})}
  var nm=h('input',{class:'atl-in',placeholder:'اسم الطالب بالظبط زي ما هو مسجل'});
