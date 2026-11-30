@@ -814,3 +814,9 @@ html[data-theme="dark"] .atl-lcard .atl-wi::before{background:url("data:image/sv
  .dk-si{font-size:13px;padding-inline:12px 34px}
  .dk-si::placeholder{font-size:12.5px;text-overflow:ellipsis}
 }
+
+/* desktop home: 6-cell stat strip (solved, accuracy, streak, week, favourites, goal) */
+.dk-strip.dk-strip6{height:auto;grid-template-rows:repeat(2,78px)}
+.dk-strip6 .dk-st:nth-child(3n+1){border-right:0}
+.dk-strip6 .dk-st:nth-child(n+4){border-top:1px solid #e3e8f3}
+html[data-theme="dark"] .dk-strip6 .dk-st:nth-child(n+4){border-top-color:#25345a}
