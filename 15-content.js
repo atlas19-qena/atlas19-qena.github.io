@@ -99,26 +99,29 @@ function parseQuestions(text){
  if(t.charAt(0)==='['||t.charAt(0)==='{'){
   try{var j=JSON.parse(t),arr=Array.isArray(j)?j:(j.questions||j.items||j.data||[]);
    if(Array.isArray(arr)&&arr.length){arr.forEach(function(x,k){var it=toItem(x);if(it)out.push(it);else issues.push('عنصر '+(k+1)+' ناقص أو مش مفهوم')});return {items:out,issues:issues}}}catch(e){}}
- var lines=raw.split('\n'),cur=null,last='';
+ var lines=raw.split('\n'),cur=null,last='',entries=[],inKey=false,keyAns={};
  var reQ=/^\s*(?:س(?:ؤال)?|Q(?:uestion)?)?\s*(\d{1,3})\s*[\.\)\-–:]\s*(.*)$/i;
  var reO=/^\s*[\(\[]?([A-Ea-e]|[أ-ي])\s*[\)\]\.\-–:]\s*(.+)$/;
- var reA=/^\s*(?:answer|correct(?:\s*answer)?|ans|الإجابة(?:\s*الصحيحة)?|الاجابة(?:\s*الصحيحة)?)\s*[:\-–]?\s*[\(\[]?([A-Ea-e]|[1-5]|[أ-ي])\b/i;
+ var reA=/^\s*(?:answer|correct(?:\s*answer)?|ans|الإجابة(?:\s*الصحيحة)?|الاجابة(?:\s*الصحيحة)?)\s*[:\-–]?\s*[\(\[]?([A-Ea-e]|[1-5]|[أ-ي])(?=$|[\s.,،\)\]:\-–])/i;
  var reE=/^\s*(?:explanation|why|reason|التفسير|الشرح|سبب)\s*[:\-–]?\s*(.*)$/i;
- function flush(){
-  if(!cur)return;
-  var it=toItem({q:cur.q,o:cur.o,a:cur.a,e:cur.e});
-  if(it)out.push(it);
-  else if(norm(cur.q).length>=3)issues.push('سؤال "'+norm(cur.q).slice(0,42)+'…" ناقص (خيارات '+cur.o.length+'، إجابة '+(cur.a||'؟')+')');
-  cur=null}
+ var reKey=/^\s*(?:answer\s*key|answer\s*sheet|answers|الإجابات|الاجابات|مفتاح\s+الإجابات|مفتاح\s+الاجابات|مفتاح\s+الإجابة|مفتاح\s+الاجابة)\s*[:\-–]?\s*$/i;
+ var reKA=/^\s*(\d{1,3})\s*[\.\)\-–:]\s*[\(\[]?([A-Ea-e]|[1-5]|[أ-ي])(?=[\)\]\.\-–:\s]|$)/;
+ function keyLetter(v){
+  var L=String(v).toUpperCase();if(AR_LETTERS[v])L=AR_LETTERS[v];
+  if(/^[1-5]$/.test(L))L=LETTERS.charAt(+L-1);
+  return /^[A-E]$/.test(L)?L:''}
+ function flush(){if(!cur)return;entries.push(cur);cur=null}
  lines.forEach(function(ln){
   var m;
   if(!norm(ln))return;
-  if((m=ln.match(reA))&&cur){cur.a=m[1];last='a';return}
+  if(inKey){if((m=ln.match(reKA))){var kl=keyLetter(m[2]);if(kl&&!keyAns[m[1]])keyAns[m[1]]=kl}return}
+  if(reKey.test(ln)){flush();inKey=true;return}
+  if((m=ln.match(reA))&&cur){cur.a=keyLetter(m[1])||m[1];last='a';return}
   if((m=ln.match(reE))&&cur){cur.e=m[2];last='e';return}
   if((m=ln.match(reO))&&cur&&cur.o.length<5&&!/^\s*\d/.test(ln)){
    var L=m[1].toUpperCase();if(AR_LETTERS[m[1]])L=AR_LETTERS[m[1]];
    if(LETTERS.indexOf(L)>=0){cur.o.push(norm(m[2]));last='o';return}}
-  if((m=ln.match(reQ))){flush();cur={q:norm(m[2]),o:[],a:'',e:''};last='q';return}
+  if((m=ln.match(reQ))){flush();cur={q:norm(m[2]),o:[],a:'',e:'',n:m[1]};last='q';return}
   if(cur){
    if(last==='o'&&cur.o.length)cur.o[cur.o.length-1]=norm(cur.o[cur.o.length-1]+' '+ln);
    else if(last==='e')cur.e=norm(cur.e+' '+ln);
@@ -127,6 +130,11 @@ function parseQuestions(text){
   }
  });
  flush();
+ entries.forEach(function(en){
+  if(!en.a&&en.n!=null&&keyAns[en.n]){en.a=keyAns[en.n];delete keyAns[en.n]}
+  var it=toItem({q:en.q,o:en.o,a:en.a,e:en.e});
+  if(it)out.push(it);
+  else if(norm(en.q).length>=3)issues.push('سؤال "'+norm(en.q).slice(0,42)+'…" ناقص (خيارات '+en.o.length+'، إجابة '+(en.a||'؟')+')')});
  if(!out.length&&!issues.length)issues.push('مفيش أسئلة مفهومة في الملف. اتأكد إن كل سؤال فيه خيارات وسطر Answer.');
  return {items:out,issues:issues}}
 
