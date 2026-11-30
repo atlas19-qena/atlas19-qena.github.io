@@ -965,7 +965,7 @@ function loginView(){
      if(SU)return r0.status==='none'?r0:(r0.status==='banned'?r0:{status:'taken'});
      return r0}).then(function(r){
      if(r.status==='ok'||r.status==='created'){var o=profs(),old=o[k],dirty=r.status==='created'||!!(old&&(old.dirty||!old.dh));
-      o[k]={name:r.name||n,dh:dh,dirty:dirty};lsset('atlas.profiles',JSON.stringify(o));CUR=k;applyRemote(r.data,dirty);setCur(k);ISADM=!!r.admin;PERMS=r.perms||[];BAN=false;if(dirty)pushNow();xPull();go('home')}
+      o[k]={name:r.name||n,dh:dh,dirty:dirty};lsset('atlas.profiles',JSON.stringify(o));CUR=k;applyRemote(r.data,dirty);setCur(k);ISADM=!!r.admin;PERMS=r.perms||[];BAN=false;if(dirty)pushNow();xPull();refreshQE();refreshContent();go('home')}
      else if(r.status==='taken'){say('الاسم ده مستخدم قبل كده. اختار اسم تاني (زوّد اسمك التاني أو رقم). لو ده حسابك اختار "دخول".');done()}
      else if(r.status==='none'){say('الاسم ده مش مسجل. لو أول مرة اختار "حساب جديد".');done()}
      else if(r.status==='bad'){say('الـPIN غلط للاسم ده');done()}
@@ -1165,10 +1165,11 @@ function applyQE(list){QE=Array.isArray(list)?list.filter(function(e){return e&&
   Object.keys(m).map(Number).sort(function(a,b){return a-b}).forEach(function(n){var e=m[n];if(e.op==='add'&&qeOk(e))out.push(mergeIt({n:n},e))});
   SETS[k].items.length=0;out.forEach(function(x){SETS[k].items.push(x)})})}
 function qeCache(){try{return JSON.parse(lsget('atlas.qe')||'[]')}catch(e){return []}}
-function refreshQE(force){return rpc('atlas_q_edits_get',{}).then(function(r){if(!Array.isArray(r))return;var s=JSON.stringify(r);if(force||s!==(lsget('atlas.qe')||'[]')){lsset('atlas.qe',s);applyQE(r);render()}}).catch(function(){})}
+function cpr(){var p=profs()[CUR];return(p&&p.dh&&CUR&&CUR!=='~guest')?p:null}
+function refreshQE(force){var cp=cpr();if(!cp)return Promise.resolve();return rpc('atlas_q_edits_get',{p_name:cp.name,p_pin:cp.dh}).then(function(r){if(!Array.isArray(r))return;var s=JSON.stringify(r);if(force||s!==(lsget('atlas.qe')||'[]')){lsset('atlas.qe',s);applyQE(r);render()}}).catch(function(){})}
 function contentCache(){try{var o=JSON.parse(lsget('atlas.content')||'null');return o&&typeof o==='object'?o:null}catch(e){return null}}
 function applyContent(d){if(!d)return;try{if(window.AtlContent)window.AtlContent.apply(SUBJECTS,SETS,d)}catch(e){}}
-function refreshContent(force){return rpc('atlas_content_get',{}).then(function(r){if(!r||typeof r!=='object')return;var s=JSON.stringify(r);if(force||s!==(lsget('atlas.content')||'')){lsset('atlas.content',s);applyContent(r);snapIt();applyQE(qeCache());render()}}).catch(function(){})}
+function refreshContent(force){var cp=cpr();if(!cp)return Promise.resolve();return rpc('atlas_content_get',{p_name:cp.name,p_pin:cp.dh}).then(function(r){if(!r||typeof r!=='object'||r.status)return;var s=JSON.stringify(r);if(force||s!==(lsget('atlas.content')||'')){lsset('atlas.content',s);applyContent(r);snapIt();applyQE(qeCache());render()}}).catch(function(){})}
 function sectionRows(){var rows=(window.__ATLSEC||[]).slice(),seen={},out=[];
  rows.forEach(function(r){if(!r||!r.id)return;seen[r.id]=1;var x=null;SUBJECTS.forEach(function(y){if(y.id===r.id)x=y});
   out.push({id:r.id,name:(x&&x.name)||r.name||r.id,emoji:(x&&x.emoji)||r.emoji||'',sort:(typeof r.sort==='number')?r.sort:(x&&typeof x.sort==='number'?x.sort:null),soon:x?!!x.soon:!!r.soon,hidden:!!r.hidden,base:!!r.base,dyn:!r.base,set_id:r.set_id||null,q:x?x.quizzes.slice():(r.set_id?[r.set_id]:[]),pages:x?((x.pages||[]).length):0})});
