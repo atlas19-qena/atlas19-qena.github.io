@@ -771,6 +771,7 @@ function acctView(){
 /* automatic "new questions" news: compares each set's question count with the last count seen on this device; first run only records a baseline */
 function qnItems(){try{var cur={};Object.keys(SETS).forEach(function(k){var q=SETS[k];if(q&&q.items&&q.items.length)cur[k]=q.items.length});var sv=null;try{sv=JSON.parse(lsget('atl_qc')||'null')}catch(e){}var ls=[];try{ls=JSON.parse(lsget('atl_qn')||'[]');if(!Array.isArray(ls))ls=[]}catch(e){ls=[]}var ch=false;if(!sv||typeof sv!=='object'){sv=cur;ch=true}else{Object.keys(cur).forEach(function(k){if(cur[k]>(sv[k]||0)){var iv=V3SETS.indexOf(k)>=0,sb=subjOfSet(k),nm=iv?'Vertical 3':(sb?sb.name:SETS[k].title),tv=iv?'v3':'quiz:'+k;var t='\u0623\u0633\u0626\u0644\u0629 '+nm+' \u0646\u0632\u0644\u062a \u0645\u062a\u0648\u0641\u0631\u0629\u060c \u0627\u0636\u063a\u0637 \u0647\u0646\u0627',d=dayKey();ls=ls.filter(function(x){return x.t!==t||x.d!==d});ls.unshift({d:d,t:t,v:tv});sv[k]=cur[k];ch=true}})}var lim=dayKey(new Date(Date.now()-14*864e5));var l2=ls.filter(function(x){return x.d>=lim}).slice(0,6);if(ch||l2.length!==ls.length){lsset('atl_qc',JSON.stringify(sv));lsset('atl_qn',JSON.stringify(l2))}return l2}catch(e){return []}}
 var NEWS=[
+ {d:'2026-11-30',t:'أسئلة Vertical 3 نزلت متوفرة، اضغط هنا',v:'v3'},
  {d:'2026-11-28',t:'تم اضافة اسئلة البايو',v:'quiz:iron'},
  {d:'2026-11-27',t:'الاختبار العشوائي بقى أحسن: ألوان زرقاء، بيشتغل كويس على الآيباد والكمبيوتر، وزر إنهاء الاختبار بيتحول أخضر',v:'home'},
  {d:'2026-11-27',t:'الاختبار العشوائي أصبح شبه الامتحان، جرّبه الآن',v:'home'},
