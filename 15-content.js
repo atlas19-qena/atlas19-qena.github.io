@@ -152,6 +152,10 @@ function apply(SUBJECTS,SETS,d){
   src.push({id:r.id,name:r.name||r.id,emoji:r.emoji||'📘',quizzes:r.set_id?[r.set_id]:[],pages:[],soon:!!r.soon,sort:(typeof r.sort==='number'?r.sort:null),dyn:true})});
  src=src.filter(function(s){var r=byId[s.id];return !(r&&r.hidden)});
  src.sort(function(a,b){var A=typeof a.sort==='number'?a.sort:1000,B=typeof b.sort==='number'?b.sort:1000;return A-B});
+ /* Mid / Final sections are kept out of the Practical subject list */
+ var PP=['hm-mid','hm-fin','v3-fin'],part={};
+ src=src.filter(function(s){var m=null;PP.forEach(function(p){if(String(s.id).indexOf(p+'-')===0)m=p});if(!m)return true;(part[m]=part[m]||[]).push(s);return false});
+ window.__ATLPART=part;
  SUBJECTS.length=0;src.forEach(function(s){SUBJECTS.push(s)});
  var sets=Array.isArray(d.sets)?d.sets:[],items=d.items||{};
  sets.forEach(function(st){
@@ -164,6 +168,7 @@ function apply(SUBJECTS,SETS,d){
   if(st.dyn){st.items=arr.slice();return}
   var have={};st.items.forEach(function(it){have[it.n]=1});
   arr.forEach(function(it){if(it&&typeof it.n==='number'&&!have[it.n]){st.items.push(it);have[it.n]=1}})});
+ Object.keys(part).forEach(function(p){part[p].forEach(function(s){var k=(s.quizzes&&s.quizzes[0])||s.id;if(SETS[k])SETS[k].back='part:'+p})});
  window.__ATLSEC=rows;
  window.__ATLIMP=Array.isArray(d.imports)?d.imports:[]}
 
@@ -315,7 +320,7 @@ function sectionsView(c){
   var rows=trackUnits(c,g,t);
   var addB=h('button',{type:'button',class:'ct-b p',style:'min-height:44px'},['+ قسم جديد في '+t.ar]);
   addB.addEventListener('click',function(){openForm(null,t)});
-  if(t.kind!=='other')w.appendChild(addB);
+  if(t.kind!=='other'&&t.kind!=='sets')w.appendChild(addB);
   w.appendChild(form);
   w.appendChild(h('div',{class:'ct-h'},[h('b',{},['أقسام '+t.ar])]));
   var list=h('div',{style:'display:flex;flex-direction:column;gap:8px'});
@@ -392,7 +397,7 @@ function filesView(c){
  function fillS(){ssel.innerHTML='';var g=curG(),t=curT();
   trackUnits(c,g,t).forEach(function(u){var k=(u.q&&u.q[0])||u.id;var st=c.SETS[k];if(!st)return;
    ssel.appendChild(opt(k,g.ar+' · '+t.ar+' · '+(u.name||u.id)+' ('+AR(st.items.length)+')'))});
-  ssel.appendChild(opt('NEW','➕ قسم جديد داخل '+g.ar+' · '+t.ar))}
+  if(t.kind!=='sets')ssel.appendChild(opt('NEW','➕ قسم جديد داخل '+g.ar+' · '+t.ar))}
  gsel.addEventListener('change',fillT);tsel.addEventListener('change',fillS);
  fillG();
  /* tabs */
