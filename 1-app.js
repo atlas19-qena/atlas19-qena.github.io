@@ -217,6 +217,7 @@ function renderCore0(){app.innerHTML='';var v=state.view;if(CUR&&v!=='login')mer
  else if(v==='rmod')app.appendChild(rmodView());
  else if(v==='rtype')app.appendChild(rtypeView());
  else if(v==='study')app.appendChild(studyView());
+ else if(v==='lb')app.appendChild(lbDesk());
  else if(v==='acct')app.appendChild(acctView());
  else if(v==='help')app.appendChild(helpView());
  else if(v==='hinbox')app.appendChild(AW(v,hinboxView()));
@@ -759,8 +760,8 @@ function xBadges(){var g=bdGet(),o={},k;for(k in g)o[k]=g[k];try{o.dy=daysGet().
 function xBody(){return JSON.stringify({b:xBadges(),p:avGet()})}
 var XF=0;
 try{window.addEventListener('online',function(){var pr=profs()[CUR];if(pr&&pr.dirty)pushNow();XF=0;xPush()})}catch(e){}
-function xPush(){var pr=profs()[CUR];if(!pr||!pr.dh||CUR==='~guest')return;clearTimeout(XT);var me=CUR;XT=setTimeout(function(){var p=profs()[CUR];if(me!==CUR||!p||!p.dh)return;var body=xBody();if(body===XS)return;rpc('atlas_extra_set',{p_name:p.name,p_pin:p.dh,p_badges:xBadges(),p_photo:avGet()}).then(function(r){if(r&&r.status==='ok'){XS=body;XF=0}else if(XF<5){XF++;setTimeout(xPush,15000*XF)}}).catch(function(){if(XF<5){XF++;setTimeout(xPush,15000*XF)}})},4000)}
-function xPull(){var pr=profs()[CUR];if(!pr||!pr.dh||CUR==='~guest')return;var me=CUR;rpPull();hpPull();favPull();
+function xPush(){try{window.AtlLb&&window.AtlLb.sched()}catch(e){}var pr=profs()[CUR];if(!pr||!pr.dh||CUR==='~guest')return;clearTimeout(XT);var me=CUR;XT=setTimeout(function(){var p=profs()[CUR];if(me!==CUR||!p||!p.dh)return;var body=xBody();if(body===XS)return;rpc('atlas_extra_set',{p_name:p.name,p_pin:p.dh,p_badges:xBadges(),p_photo:avGet()}).then(function(r){if(r&&r.status==='ok'){XS=body;XF=0}else if(XF<5){XF++;setTimeout(xPush,15000*XF)}}).catch(function(){if(XF<5){XF++;setTimeout(xPush,15000*XF)}})},4000)}
+function xPull(){try{window.AtlLb&&window.AtlLb.sched()}catch(e){}var pr=profs()[CUR];if(!pr||!pr.dh||CUR==='~guest')return;var me=CUR;rpPull();hpPull();favPull();
  rpc('atlas_extra_get',{p_name:pr.name,p_pin:pr.dh}).then(function(r){if(me!==CUR||!r||r.status!=='ok')return;
   var g=bdGet(),rb=(r.badges&&typeof r.badges==='object'&&!Array.isArray(r.badges))?r.badges:{},ch=false,k;
   var rbb=(rb.b&&typeof rb.b==='object')?rb.b:{};for(k in rbb){if(/^[a-z]+[0-4]$/.test(k)&&typeof rbb[k]==='string'&&!g.b[k]){g.b[k]=rbb[k].slice(0,20);ch=true}}
@@ -1176,6 +1177,9 @@ function sectionRows(){var rows=(window.__ATLSEC||[]).slice(),seen={},out=[];
  SUBJECTS.forEach(function(x){if(seen[x.id])return;
   out.push({id:x.id,name:x.name,emoji:x.emoji||'',sort:(typeof x.sort==='number')?x.sort:null,soon:!!x.soon,hidden:false,base:true,dyn:false,set_id:x.quizzes[0]||null,q:x.quizzes.slice(),pages:(x.pages||[]).length})});
  return out}
+window.AtlLbHost={rpc:function(f,b){return rpc(f,b)},pr:function(){return profs()[CUR]},guest:function(){return !CUR||CUR==='~guest'},cur:function(){return CUR||''},go:function(v){go(v)},lsget:function(k){return lsget(k)},lsset:function(k,v){lsset(k,v)},dispName:function(){return dispName()},
+ stats:function(){var ans=0,cor=0;Object.keys(SETS).forEach(function(k){var q=SETS[k],p=load(k);q.items.forEach(function(it){if(p[it.n]){ans++;if(q.key&&p[it.n]===it.a)cor++}})});var g=bdGet(),st=0;try{st=Math.max((g.m&&g.m.st)|0,streakNow())}catch(e){}return {ans:Math.min(ans,3000),cor:Math.min(cor,ans),gd:Math.min(g.gd|0,400),st:Math.min(st,400)}}};
+function lbDesk(){var d=h('div',{class:'atl-acct'}),w=h('div',{class:'atl-wrap atl-tw',style:'padding-top:14px'}),m=h('div');w.appendChild(m);d.appendChild(top('الترتيب','النقاط والترتيب',function(){go('acct')}));d.appendChild(w);d.appendChild(tabs('acct'));if(window.AtlLb)window.AtlLb.mount(m);return d}
 function CTX(){return {h:h,top:top,go:go,rpc:rpc,pr:profs()[CUR],hasPerm:hasPerm,SUBJECTS:SUBJECTS,SETS:SETS,load:load,render:render,refreshContent:refreshContent,ago:ago,sbu:SBU,sbk:SBK,sections:sectionRows}}
 function qeRow(k,n){var r=null;QE.forEach(function(e){if(e.set_id===k&&e.n===n)r=e});return r}
 function AW(v,el){try{return window.AtlDash&&window.AtlDash.wrap?window.AtlDash.wrap(v,el,go):el}catch(e){return el}}
