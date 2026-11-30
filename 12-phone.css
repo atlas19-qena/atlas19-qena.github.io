@@ -669,3 +669,5 @@ html[data-theme="dark"] .pm-back{color:#e6c88f;background:#18233b}}
 .pm .z7 .zph b{color:#e6c88f}
 .pm .z7 .zbar{height:8px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
 .pm .z7 .zbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#e6c88f,#e0a31a)}
+
+.pm .pm-pop{position:fixed;top:calc(66px + env(safe-area-inset-top));max-height:calc(100dvh - 160px)}
