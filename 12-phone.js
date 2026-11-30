@@ -230,7 +230,6 @@ window.__PMX=function(A){
   var rows=''
    +r('target','الهدف اليومي','كام سؤال كل يوم',stp(GOAL,'g-','g+'))
    +r('moon','الوضع الليلي','فاتح / ليلي','<span class="tog'+(dk?' on':'')+'" data-a="thm" role="switch" aria-checked="'+dk+'" tabindex="0" aria-label="الوضع الليلي"><i></i></span>')
-   +(A.dispName()!=='ضيف'||X.unameGet()?r('user','User name',X.unameGet()?esc(X.unameGet()):'الاسم اللي يظهر لك (على جهازك بس)',ch,'uname'):'')
    +r('photo-edit','تعديل صورة الخلفية','اضغط هنا لوضع صورة في الشاشة الرئيسية',ch,'av')
    +(X.isAdm()?r('user','لوحة الأدمن','دخول، بلاغات، محرر الأسئلة',ch,'admin'):'')
    +r('logout','تسجيل الخروج','تبديل الحساب',ch,'logout');
@@ -238,7 +237,7 @@ window.__PMX=function(A){
   var pg=page(2,hd2('حسابي','بياناتك وإعدادات التطبيق في صفحة واحدة')+prof+kp+'<div class="card list">'+rows+'</div><div class="pm-bd"></div>'+hb);
   pg.root.classList.add('pm-acct');
   try{var bs=X.bdSummary();if(bs)pg.con.querySelector('.pm-bd').appendChild(bs)}catch(e){}
-  wire(pg.con,{soon:function(){A.soon()},xfer:function(){A.go('xfer')},av:function(){X.avDlg()},uname:function(){X.unameDlg()},exam:function(){A.examDlg()},fav:function(){A.go('fav')},help:function(){A.go('help')},admin:function(){A.go('admin')},
+  wire(pg.con,{soon:function(){A.soon()},xfer:function(){A.go('xfer')},av:function(){X.avDlg()},exam:function(){A.examDlg()},fav:function(){A.go('fav')},help:function(){A.go('help')},admin:function(){A.go('admin')},
    'g-':function(){X.goalSet(A.goalTarget()-5)},'g+':function(){X.goalSet(A.goalTarget()+5)},
    thm:function(b){if(b&&b.classList){b.classList.toggle('on');b.setAttribute('aria-checked',String(b.classList.contains('on')))}setTimeout(function(){themeGo(b)},260)},
    forget:function(){X.forget()},logout:function(){X.logout()}});
