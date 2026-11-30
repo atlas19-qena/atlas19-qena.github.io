@@ -97,12 +97,13 @@ window.__PMX=function(A){
  function wire(con,map){[].forEach.call(con.querySelectorAll('[data-a]'),function(b){b.style.cursor='pointer';b.addEventListener('click',function(e){e.stopPropagation();var f=map[b.getAttribute('data-a')];if(f)f(b)})});[].forEach.call(con.querySelectorAll('.crumb span[data-v]'),function(c){var v=c.getAttribute('data-v');if(v)c.addEventListener('click',function(){A.go(v)})})}
  function pill(pc){var c=pc>=65?GR:(pc<50?OR:GD);return '<span class="pv2" style="color:'+c+';background:'+c+'1f">'+pc+'% صح</span>'}
  P.study=function(){
-  var t=allStats(),lg=A.lastGet(),lt='';
+  var t=allStats(),mq=t.q,md=t.dn;['hm-mid','hm-fin'].forEach(function(pp){((window.__ATLPART||{})[pp]||[]).forEach(function(s){var key=(s.quizzes&&s.quizzes[0])||s.id,st=A.SETS[key];if(!st)return;var pr=A.load(key);mq+=st.items.length;st.items.forEach(function(it){if(pr[it.n])md++})})});
+  lg=A.lastGet(),lt='';
   var html=head('المذاكرة','الخطوة 1 من 4: اختار الموديول',true);
   if(lg){var ls=lg.v==='pcq'?null:A.SETS[lg.v.slice(5)];lt=lg.v==='pcq'?'Para Practical Complete':(ls?ls.title:'');html+='<div class="card hero">'+tile('book',44,26)+'<div><small>آخر حاجة كنت فيها</small><b style="direction:ltr;unicode-bidi:isolate;text-align:right">'+esc(lt+' · Q'+(lg.p+1))+'</b><button type="button" class="pill" data-a="last" style="border:0;font:inherit;cursor:pointer">'+ti('player-play',13)+' كمّل</button></div></div>'}
-  var pc=t.q?Math.round(t.dn*100/t.q):0;
+  var pc=mq?Math.round(md*100/mq):0;
   var vq=0,vd=0;['v3mid1','v3mid2','v3mid3','v3aq1','v3aq2'].forEach(function(k){var st=A.SETS[k],pr=A.load(k);vq+=st.items.length;st.items.forEach(function(it){if(pr[it.n])vd++})});var vpc=vq?Math.round(vd*100/vq):0;
-  html+='<div class="g2"><button type="button" class="card mc on" data-a="mod" style="font:inherit;color:inherit;text-align:start;cursor:pointer"><div class="ic">'+modsvg('hematology',34)+'</div><b>Blood Module</b><small>'+t.dn+' / '+t.q+' سؤال عملي</small><div class="bar"><i style="width:'+pc+'%"></i></div></button>'
+  html+='<div class="g2"><button type="button" class="card mc on" data-a="mod" style="font:inherit;color:inherit;text-align:start;cursor:pointer"><div class="ic">'+modsvg('hematology',34)+'</div><b>Blood Module</b><small>'+md+' / '+mq+' سؤال</small><div class="bar"><i style="width:'+pc+'%"></i></div></button>'
   +'<button type="button" class="card mc on" data-a="v3" style="font:inherit;color:inherit;text-align:start;cursor:pointer"><div class="ic">'+'<img src="v3-icon.svg?v=20261130v3c" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:13px;display:block">'+'</div><b>Vertical 3</b><small>'+vd+' / '+vq+' سؤال</small><div class="bar"><i style="width:'+vpc+'%"></i></div></button></div>';
   var pg=page(1,html);
   wire(pg.con,{srch:function(){A.go('srch')},mod:function(){A.go('mod')},v3:function(){A.go('v3')},last:function(){A.setGoPos(lg.p);A.go(lg.v)}});
