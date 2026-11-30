@@ -1182,7 +1182,3 @@ html[data-theme="dark"] .atl7-m.off .n{fill:#1b2640}
 html[data-theme="dark"] .atl7-m.off .rr{stroke:#33415f}
 html[data-theme="dark"] .atl7-t small{color:#7c8aa8}
 html[data-theme="dark"] .atl7-t.on small{color:#e6c88f}
-
-.atl7-in{width:100%;box-sizing:border-box;margin:4px 0 14px;padding:12px 14px;border:1.5px solid #d9dfec;border-radius:12px;background:#fff;color:#14284b;font:inherit;font-size:16px;direction:auto;text-align:start}
-.atl7-in:focus{outline:none;border-color:#c9a46a}
-html[data-theme="dark"] .atl7-in{background:#101a2e;border-color:#31405f;color:#eef1f7}
