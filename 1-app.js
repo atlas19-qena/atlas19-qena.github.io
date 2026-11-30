@@ -278,6 +278,7 @@ var V3PAST=['v3mid1','v3mid2','v3mid3'],V3AQ=['v3aq1','v3aq2'],V3SETS=V3PAST.con
 function v3Stats(){var q=0,d0=0;V3SETS.forEach(function(k){var p=load(k);q+=SETS[k].items.length;SETS[k].items.forEach(function(it){if(p[it.n])d0++})});return [q,d0]}
 function v3SetRow(k){var q2=SETS[k],p=load(k),done=q2.items.filter(function(i){return p[i.n]}).length,pc=Math.round(done*100/q2.items.length);
  return h('button',{type:'button',class:'atl-card atl3-set',onclick:function(){go('quiz:'+k)}},[ico('📋'),h('span',{style:'flex:1;min-width:0'},[h('div',{class:'t'},[q2.title]),h('div',{class:'s'},[q2.items.length+' questions · '+done+' answered']),h('div',{class:'atl-bar'},[h('i',{style:'width:'+pc+'%'})])]),h('span',{class:'atl-tag'},[done?pc+'%':'ابدأ'])])}
+function modTot(){var a=dkTot(),m=partStats('hm-mid'),f=partStats('hm-fin');return [a[0]+m[0]+f[0],a[1]+m[1]+f[1]]}
 function partList(p){return (window.__ATLPART||{})[p]||[]}
 function partStats(p){var q=0,d0=0;partList(p).forEach(function(s){var k=(s.quizzes&&s.quizzes[0])||s.id,st=SETS[k];if(!st)return;var pr=load(k);q+=st.items.length;st.items.forEach(function(it){if(pr[it.n])d0++})});return [q,d0]}
 function partRow(s){var k=(s.quizzes&&s.quizzes[0])||s.id,st=SETS[k],n=st?st.items.length:0;
@@ -581,7 +582,7 @@ function dkStudy(){var tt=dkTot(),w=dkPage('dkx-study','المذاكرة','ال�
   w.appendChild(h('div',{class:'dk-cd dkx-last'},[h('div',{class:'dkx-lt'},[h('small',{},['آخر حاجة كنت فيها']),h('b',{},[(lg.v.indexOf('quiz:v3')===0?'Vertical 3 · ':'Blood Module · ')+lt]),bt]),ic]))}
  var g=h('div',{class:'dkx-mg'});
  var mod=function(n,name,sub,pc,on,vw){var lk=name==='Blood Module'?'heme':name==='Gastrointestinal'?'git':name==='Vertical 3'?'v3':'',nn=h('span',{class:'dkx-n'+(lk?' dkx-nl':'')},lk?[]:[String(n)]);if(lk==='v3')nn.innerHTML='<img src="v3-icon.png?v=20261130v3c" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:15px;display:block">';else if(lk&&window.DKMOD)nn.innerHTML='<svg viewBox="0 0 48 48" width="38" height="38" fill="none" aria-hidden="true">'+DKMOD[lk]+'</svg>';else if(lk)nn.textContent=String(n);var b=h('button',{type:'button',class:'dk-cd dkx-mod'+(on?' on':' dis'),onclick:on?function(){go(vw||'mod')}:function(){dkSoon()}},[nn,h('b',{},[name]),h('small',{},[sub]),h('div',{class:'atl-bar'},[h('i',{style:'width:'+pc+'%'})])]);return b};
- g.appendChild(mod(1,'Blood Module',tt[1]+' / '+tt[0]+' سؤال',tt[0]?Math.round(tt[1]*100/tt[0]):0,true));
+ var mt=modTot();g.appendChild(mod(1,'Blood Module',mt[1]+' / '+mt[0]+' سؤال',mt[0]?Math.round(mt[1]*100/mt[0]):0,true));
  var vt=v3Stats();g.appendChild(mod(2,'Vertical 3',vt[1]+' / '+vt[0]+' سؤال',vt[0]?Math.round(vt[1]*100/vt[0]):0,true,'v3'));
  [['Cardiovascular','القلب والأوعية'],['Respiratory','الجهاز التنفسي'],['Endocrine','الغدد'],['Renal','الكلى'],['Gastrointestinal','الجهاز الهضمي']].forEach(function(m,i){g.appendChild(mod(i+3,m[0],'قريباً',0,false))});
  w.appendChild(g);var d=h('div');d.appendChild(w);d.appendChild(tabs('study'));return d}
@@ -670,7 +671,7 @@ function studyView(){
  if(DKM.matches)return dkStudy();
  var wrap=h('div',{class:'atl-wrap atl-tw',style:'padding-top:14px'});
  var tqn=0,tdn=0;SUBJECTS.forEach(function(x){x.quizzes.forEach(function(k){var p=load(k);tqn+=SETS[k].items.length;SETS[k].items.forEach(function(it){if(p[it.n])tdn++})})});
- wrap.appendChild(h('button',{type:'button',class:'atl-card atl-md',onclick:function(){go('mod')}},[h('div',{class:'atl-mdi'}),h('div',{class:'atl-mdt'},[h('div',{class:'atl-mdn'},['Blood Module']),h('div',{class:'atl-mds'},[tdn+' / '+tqn+' سؤال عملي'])]),h('div',{class:'atl-bar'},[h('i',{style:'width:'+(tqn?Math.round(tdn*100/tqn):0)+'%'})])]));
+ var mt2=modTot();wrap.appendChild(h('button',{type:'button',class:'atl-card atl-md',onclick:function(){go('mod')}},[h('div',{class:'atl-mdi'}),h('div',{class:'atl-mdt'},[h('div',{class:'atl-mdn'},['Blood Module']),h('div',{class:'atl-mds'},[mt2[1]+' / '+mt2[0]+' سؤال'])]),h('div',{class:'atl-bar'},[h('i',{style:'width:'+(mt2[0]?Math.round(mt2[1]*100/mt2[0]):0)+'%'})])]));
  var v3t=v3Stats();wrap.appendChild(h('button',{type:'button',class:'atl-card atl-md',onclick:function(){go('v3')}},[h('div',{class:'atl-mdi'}),h('div',{class:'atl-mdt'},[h('div',{class:'atl-mdn'},['Vertical 3']),h('div',{class:'atl-mds'},[v3t[1]+' / '+v3t[0]+' سؤال'])]),h('div',{class:'atl-bar'},[h('i',{style:'width:'+(v3t[0]?Math.round(v3t[1]*100/v3t[0]):0)+'%'})])]));
  if(DKM.matches){wrap.appendChild(h('h3',{class:'dk-sec'},['مواد العملي']));var dsg=h('div',{class:'atl-sg dk-sg'});fillSubj(dsg);wrap.appendChild(dsg)}
  var d=h('div');d.appendChild(pageHead('المذاكرة'));d.appendChild(wrap);d.appendChild(tabs('study'));return d}
