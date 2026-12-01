@@ -69,7 +69,7 @@ window.__PMX=function(A){
   var fcard=(window.AtlForum&&AtlForum.canSee&&AtlForum.canSee())?('<button type="button" class="fr-fb fr-hb" data-a="forum">'
   +'<span class="fr-fba">'+ti('message-report',38,1.6)+'</span>'
   +'<span class="fr-fbt"><b>منتدى الأسئلة</b><span class="fr-fben">Questions Forum</span><small class="fr-hmsub">اسأل وناقش أسئلة المحاضرات مع زمايلك، من غير ما حد يعرف اسمك</small></span></button>'):'';
-  var html='<div class="card ban"><div class="art"></div><div class="tx"><h1>مع <em>أطلس</em> .. طريقك للنجاح</h1><button type="button" class="go" data-a="last">'+ti('player-play',13)+' أكمل من حيث وقفت</button></div></div>'
+  var html='<div class="card ban"><div class="art"></div><div class="tx"><h1>مع <em>أطلس</em> طريقك للنجاح أسهل</h1><button type="button" class="go" data-a="last">'+ti('player-play',13)+' أكمل من حيث وقفت</button></div></div>'
   +'<div class="card goal">'+tile('target-arrow',44,26)+'<div class="t"><b>هدفك اليومي</b><small>'+esc(gtxt)+'</small></div><div class="ring" style="margin-right:auto;background:conic-gradient(var(--gd) 0 '+gp+'%,var(--chip) 0)"><span>'+Math.min(gn,GOAL)+'/'+GOAL+'</span></div></div>'
   +fcard
   +'<div class="mini"><div class="card">'+tile('circle-check',38,22)+'<div><b>'+esc(acc)+'</b><small>نسبة الصح · '+a+' سؤال</small></div></div><button type="button" class="card" data-a="fav" style="text-align:inherit;font:inherit;color:inherit;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 12px">'+tile('star',38,22)+'<div><b>'+A.favItems().length+'</b><small>المفضلة</small></div></button></div>'
