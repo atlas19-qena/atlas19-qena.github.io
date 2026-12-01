@@ -80,7 +80,8 @@ window.__PMX=function(A){
   +'</div>'
   +'<button type="button" class="card tip" data-a="sug" style="border:1.5px solid var(--gd);text-align:inherit;font:inherit;color:inherit;width:100%;cursor:pointer">'+tile('sparkles',42,24)+'<div style="flex:1"><b style="font-size:16px">اقترح عليّ</b><small>'+esc(A.sugInfo().t)+'</small></div><span class="chev">'+ti('chevron-left',22)+'</span></button>';
   var news=A.news().slice(0,3);
-  if(news.length){html+='<div class="sec">News</div><div class="card list pm-news">'+news.map(function(x,i){return '<div class="row pm-nr" data-i="'+i+'" style="height:auto;min-height:54px;padding:10px 12px"><div class="t"><b style="font-size:13.5px;line-height:1.6">'+esc(x.t)+'</b><small>'+esc(x.d)+'</small></div>'+((x.v||x.rp)?'<span class="chev">'+ti('chevron-left',20)+'</span>':'')+'</div>'}).join('')+'</div>'}
+  /* Home News section hidden (user request Dec 1 2026). To restore: set window.__ATL_HOME_NEWS=true */
+  if(window.__ATL_HOME_NEWS&&news.length){html+='<div class="sec">News</div><div class="card list pm-news">'+news.map(function(x,i){return '<div class="row pm-nr" data-i="'+i+'" style="height:auto;min-height:54px;padding:10px 12px"><div class="t"><b style="font-size:13.5px;line-height:1.6">'+esc(x.t)+'</b><small>'+esc(x.d)+'</small></div>'+((x.v||x.rp)?'<span class="chev">'+ti('chevron-left',20)+'</span>':'')+'</div>'}).join('')+'</div>'}
   var pg=page(0,html,{cls:'h'});
   var con=pg.con;
   var map={last:lfn,fav:function(){A.go('fav')},study:function(){A.go('study')},prog:function(){A.go('prog')},mist:function(){A.go('mist')},rcfg:function(){A.go('rcfg')},sug:function(){A.go('sug')},forum:function(){A.go('forum')}};
