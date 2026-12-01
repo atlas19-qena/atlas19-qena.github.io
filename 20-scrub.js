@@ -1,0 +1,1 @@
+(function(){try{var k='atlas.content',s=localStorage.getItem(k);if(!s||(s.indexOf('by_name')<0&&s.indexOf('filename')<0))return;var o=JSON.parse(s);if(o&&Array.isArray(o.imports)){o.imports=o.imports.map(function(e){return {at:e&&e.at,n:e&&e.n,set_id:e&&e.set_id}});localStorage.setItem(k,JSON.stringify(o))}}catch(e){}})();
