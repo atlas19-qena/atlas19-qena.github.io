@@ -685,3 +685,4 @@ html[data-theme="dark"] .pm-back{color:#e6c88f;background:#18233b}}
 html[data-theme="dark"] .atl-gtb,html[data-theme="dark"] .atl-gtg{background:#3b69b8}
 html[data-theme="dark"] .atl-gtf{background:#18233b;border-color:#3b69b8}
 html[data-theme="dark"] .atl-gti{color:#e6ebf5}
+@media (min-width:768px){.atl-gtrow{flex-wrap:wrap!important;justify-content:flex-start;max-width:100%;box-sizing:border-box}.atl-gt{margin-inline-start:0;max-width:100%}.atl-gtb,.atl-gtf{max-width:100%}}
