@@ -33,10 +33,18 @@ function card(){var c=el('div','pts-card');var hd=el('div','pts-hd');var cn=el('
  [['إجابة صح (أول مرة للسؤال)','+2'],['إجابة غلط (أول مرة للسؤال)','+1'],['مراجعة سؤال غلط','+1'],['كل دقيقة مذاكرة على المنصة','+1'],['إنهاء اختبار كامل بكل أسئلته','+5'],['تسليم الاختبار','+10'],['شارة جديدة','+10']].forEach(function(x){var r=el('div','pts-r');r.appendChild(el('span','',x[0]));r.appendChild(el('b','',x[1]));ls.appendChild(r)});
  ls.appendChild(el('div','pts-sm','كل سؤال ياخد نقاطه مرة واحدة. نقاط المذاكرة بتتحسب وانت شغال على الموقع بس، وحدها الأقصى 240 دقيقة في اليوم.'));
  bt.onclick=function(){ls.style.display=ls.style.display==='none'?'block':'none'};c.appendChild(bt);c.appendChild(ls);
- var ad=el('div','pts-adtools');var ab=el('button','pts-ab','إضافة نقاط لطالب');ab.type='button';ab.onclick=dlg;ad.appendChild(ab);c.appendChild(ad);return c}
+ var ad=el('div','pts-adtools');var ab=el('button','pts-ab','إضافة نقاط لطالب');ab.type='button';ab.onclick=dlg;ad.appendChild(ab);var rb=el('button','pts-ab pts-ab2','ترتيب الطلبة');rb.type='button';rb.onclick=rank;ad.appendChild(rb);c.appendChild(ad);return c}
+function rank(){var p=who();if(!p)return;var ov=el('div','atl-ov'),bx=el('div','atl-dlg pts-dlg');ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+ bx.appendChild(el('div','atl-dt','ترتيب الطلبة بالنقاط'));var lst=el('div','pts-ul pts-rk');var msg=el('div','pts-sm','جاري التحميل...');bx.appendChild(msg);bx.appendChild(lst);
+ var cl=el('button','atl-btn atl-exno','إغلاق');cl.type='button';var row=el('div','atl-dr');row.appendChild(cl);bx.appendChild(row);
+ function close(){ov.classList.add('out');setTimeout(function(){if(ov.parentNode)ov.parentNode.removeChild(ov)},150)}
+ cl.onclick=close;ov.onclick=function(e){if(e.target===ov)close()};ov.appendChild(bx);document.body.appendChild(ov);
+ H().rpc('atlas_pts_admin_users',{p_name:p.name,p_pin:p.dh}).then(function(r){if(!(r&&r.status==='ok')){msg.textContent='مفيش صلاحية.';return}
+  var us=(r.users||[]).slice().sort(function(a,b){return (b.balance|0)-(a.balance|0)||String(a.name).localeCompare(String(b.name))});msg.textContent='عدد الطلبة: '+us.length;
+  us.forEach(function(u,i){var x=el('div','pts-ur pts-rkr');x.appendChild(el('span','pts-rn',String(i+1)));x.appendChild(el('span','pts-nm',u.name));x.appendChild(el('b','',String(u.balance|0)));lst.appendChild(x)})}).catch(function(){msg.textContent='مفيش اتصال.'})}
 function dlg(){var p=who();if(!p)return;var ov=el('div','atl-ov'),bx=el('div','atl-dlg pts-dlg');ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
  bx.appendChild(el('div','atl-dt','إضافة نقاط لطالب'));
- var q=el('input','pts-in');q.placeholder='دوّر على الاسم';var lst=el('div','pts-ul');var sel=el('div','pts-sel','اختار طالب من القايمة');var n=el('input','pts-in');n.type='number';n.placeholder='عدد النقاط';n.inputMode='numeric';var nt=el('input','pts-in');nt.placeholder='ملاحظة (اختياري)';nt.maxLength=120;var msg=el('div','pts-sm','');
+ var q=el('input','pts-in');q.placeholder='دوّر على الاسم';var lst=el('div','pts-ul');var sel=el('div','pts-sel','اختار طالب من القايمة');var n=el('input','pts-in');n.type='number';n.placeholder='عدد النقاط (سالب للخصم)';n.inputMode='numeric';var nt=el('input','pts-in');nt.placeholder='ملاحظة (اختياري)';nt.maxLength=120;var msg=el('div','pts-sm','');
  var users=[],tg='';
  function draw(){lst.innerHTML='';var f=q.value.trim().toLowerCase();users.filter(function(u){return !f||String(u.name).toLowerCase().indexOf(f)>=0}).slice(0,40).forEach(function(u){var r=el('button','pts-ur');r.type='button';r.appendChild(el('span','',u.name));r.appendChild(el('b','',String(u.balance|0)));r.onclick=function(){tg=u.name;sel.textContent='الطالب: '+u.name;msg.textContent=''};lst.appendChild(r)})}
  q.oninput=draw;
