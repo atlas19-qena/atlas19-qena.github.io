@@ -61,13 +61,11 @@ function dlg(){var p=who();if(!p)return;var ov=el('div','atl-ov'),bx=el('div','a
  row.appendChild(cl);row.appendChild(go);[q,lst,sel,n,nt,msg,row].forEach(function(x){bx.appendChild(x)});ov.appendChild(bx);document.body.appendChild(ov);
  H().rpc('atlas_pts_admin_users',{p_name:p.name,p_pin:p.dh}).then(function(r){if(r&&r.status==='ok'){users=r.users||[];draw()}else msg.textContent='مفيش صلاحية.'}).catch(function(){msg.textContent='مفيش اتصال.'})}
 function after(){try{var h=H();if(!h)return;ens();
- var host=document.querySelector('.pm-acct .pm-bd'),dk=document.querySelector('.dk-ac');
- var oc=document.querySelector('.pts-card');if(oc&&!h.perm('points'))oc.remove();
- if((host||dk)&&who()&&h.perm('points')&&!document.querySelector('.pts-card')){var c=card();if(host)host.parentNode.insertBefore(c,host);else dk.appendChild(c);get()}
+ var mc=document.querySelector('.ad-mc');var oc=document.querySelector('.pts-card');
+ if(oc&&(!h.perm('points')||!mc||oc.parentNode!==mc.parentNode))oc.remove();
+ if(mc&&who()&&h.perm('points')&&!document.querySelector('.pts-card')){var c=card();mc.parentNode.insertBefore(c,mc);get()}
  var tp=document.querySelector('.top');
  if(tp&&who()&&!tp.querySelector('.pts-pill')){var bl=tp.querySelector('.bell');var pl=el('span','pts-pill');pl.setAttribute('aria-label','رصيد النقاط');pl.appendChild(el('span','pts-pill-s',''));pl.appendChild(el('b','pts-bal',String(shown())));if(bl)tp.insertBefore(pl,bl);else tp.appendChild(pl)}
- var mc=document.querySelector('.ad-mc');
- if(mc&&h.perm('points')&&!document.querySelector('.pts-adm')){var b=el('button','atl-card ad-mc pts-adm');b.type='button';var s=el('span','');s.style.flex='1';s.appendChild(el('div','t','إضافة نقاط'));s.appendChild(el('div','s','زوّد نقاط لأي طالب'));b.appendChild(s);b.onclick=dlg;mc.parentNode.appendChild(b)}
 }catch(e){}}
 setTimeout(function(){ens();flush();get()},4000);
 try{var _t=0;new MutationObserver(function(){if(_t)return;_t=setTimeout(function(){_t=0;after()},120)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
