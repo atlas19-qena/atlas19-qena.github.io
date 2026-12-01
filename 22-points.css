@@ -25,3 +25,5 @@ html[data-theme="dark"] .pts-big b,.pm-dark .pts-big b{color:#8fb0f0}
 .pts-card .pts-big b{color:#ffd978!important}.pts-card .pts-sm{color:#c9d4ee}.pts-card .pts-bt{background:#ffffff1c;color:#fff}.pts-card .pts-r{border-color:#ffffff26}
 .pts-adtools{margin-top:12px;padding-top:12px;border-top:1px solid #ffffff26;display:flex;gap:8px;flex-wrap:wrap}
 .pts-ab{border:0;border-radius:12px;padding:10px 14px;font:inherit;font-weight:800;background:linear-gradient(#f3c85a,#d69a1f);color:#0a1b40;cursor:pointer}
+.pts-ab2{background:#ffffff1c;color:#fff}
+.pts-rk{max-height:60vh}.pts-rkr{cursor:default;gap:10px;align-items:center}.pts-rkr .pts-rn{width:28px;color:#e0b24a;font-weight:800}.pts-rkr .pts-nm{flex:1;text-align:right}
