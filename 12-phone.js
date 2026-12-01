@@ -102,7 +102,7 @@ window.__PMX=function(A){
  function pill(pc){var c=pc>=65?GR:(pc<50?OR:GD);return '<span class="pv2" style="color:'+c+';background:'+c+'1f">'+pc+'% صح</span>'}
  P.study=function(){
   var t=allStats(),mq=t.q,md=t.dn;['hm-mid','hm-fin'].forEach(function(pp){((window.__ATLPART||{})[pp]||[]).forEach(function(s){var key=(s.quizzes&&s.quizzes[0])||s.id,st=A.SETS[key];if(!st)return;var pr=A.load(key);mq+=st.items.length;st.items.forEach(function(it){if(pr[it.n])md++})})});
-  lg=A.lastGet(),lt='';
+  var lg=A.lastGet(),lt='';
   var html=head('المذاكرة','الخطوة 1 من 4: اختار الموديول',true);
   if(lg){var ls=lg.v==='pcq'?null:A.SETS[lg.v.slice(5)];lt=lg.v==='pcq'?'Para Practical Complete':(ls?ls.title:'');html+='<div class="card hero">'+tile('book',44,26)+'<div><small>آخر حاجة كنت فيها</small><b style="direction:ltr;unicode-bidi:isolate;text-align:right">'+esc(lt+' · Q'+(lg.p+1))+'</b><button type="button" class="pill" data-a="last" style="border:0;font:inherit;cursor:pointer">'+ti('player-play',13)+' كمّل</button></div></div>'}
   var pc=mq?Math.round(md*100/mq):0;
