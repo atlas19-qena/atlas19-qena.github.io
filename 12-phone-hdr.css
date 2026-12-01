@@ -8,3 +8,6 @@ html[data-theme="dark"] .pm .top{background:url("data:image/svg+xml,%3Csvg xmlns
 @media (min-width:768px){
 .dk-top{background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Cpolygon points=%2259,0 85,0 69,100 43,100%22 fill=%22%23fff%22 fill-opacity=%22.07%22/%3E%3Cpolygon points=%2285,0 100,0 100,100 69,100%22 fill=%22%23fff%22 fill-opacity=%22.04%22/%3E%3Cline x1=%2285%22 y1=%220%22 x2=%2269%22 y2=%22100%22 stroke=%22%23e6c88f%22 stroke-opacity=%22.55%22 stroke-width=%221.5%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%2287%22 y1=%220%22 x2=%2271%22 y2=%22100%22 stroke=%22%23e6c88f%22 stroke-opacity=%22.25%22 stroke-width=%221%22 vector-effect=%22non-scaling-stroke%22/%3E%3C/svg%3E") no-repeat center/100% 100%,linear-gradient(90deg,#14284b,#1c3a6c)}
 }
+
+/* Home News section hidden (user request Dec 1 2026). To restore: delete this rule. The bell popup is not affected. */
+.atl-news:not(.dk-pop){display:none!important}
