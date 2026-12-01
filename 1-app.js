@@ -695,6 +695,24 @@ var BC=[
  {k:'ch',s:3,n:'بطل الامتحان',th:[1,3,7,15,30],ds:'خلّص # اختبار عشوائي كامل'},
  {k:'mk',s:3,n:'صايد الغلطات',th:[1,5,15,40,100],ds:'صحّح # غلطة من أخطائي'},
  {k:'at',s:4,n:'دكتور أطلس',th:[1,2,3,4,5],ds:'كل الشارات التانية توصل لمستوى #',tn:1}];
+/* ATLAS 19: extra badge missions (16 categories total). x:1 = not counted in the "دكتور أطلس" meta badge */
+BC=BC.concat([
+ {k:'su',s:0,n:'مستكشف المواد',th:[2,3,5,6,7],ds:'حل أسئلة من # مادة',x:1},
+ {k:'sb',s:0,n:'مخلّص المواد',th:[1,2,3,4,6],ds:'خلّصت كل أسئلة # مادة',x:1},
+ {k:'ms',s:0,n:'فاتح المنهج',th:[5,15,30,50,75],ds:'خلصت # بالمية من أسئلة الموقع',x:1},
+ {k:'fv',s:0,n:'جامع الكنوز',th:[3,5,10,25,50],ds:'حط # سؤال في المفضلة',x:1},
+ {k:'dy',s:2,n:'مداوم',th:[3,7,15,30,60],ds:'ذاكر # يوم (بإجمالي)',x:1},
+ {k:'gl',s:2,n:'صايب هدفك',th:[2,5,10,20,40],ds:'خلّص هدفك اليومي # يوم',x:1}]);
+function bExtM(g){var tot=0,ans=0,comp={},touch={};
+ Object.keys(SETS).forEach(function(k){var q=SETS[k];if(!q||!q.items||!q.items.length)return;var p=load(k),n=0;
+  q.items.forEach(function(it){if(p[it.n])n++});tot+=q.items.length;ans+=n;comp[k]=(n===q.items.length);if(n>0)touch[k]=1});
+ var su=0,sb=0;SUBJECTS.forEach(function(q2){var qs=q2.quizzes||[];if(!qs.length)return;var t=false,f=true;
+  qs.forEach(function(k){if(touch[k])t=true;if(!comp[k])f=false});if(t)su++;if(f)sb++});
+ var fv=0;try{fv=favItems().length}catch(e){}
+ var dy=0;try{dy=daysGet().length}catch(e){}
+ return {su:su,sb:sb,ms:tot?Math.floor(ans*100/tot):0,fv:fv,dy:dy,gl:(g&&g.gd)|0}}
+function bAtN(){var n=0;BC.forEach(function(c){if(c.k!=='at'&&!c.x)n++});return n}
+
 function bDs(c,i){return c.ds.replace('#',c.tn?TN[i]:c.th[i])}
 var BG={hr:'<circle cx="16" cy="18.5" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M12 3h8M16 3v5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M16 18.5V12M16 18.5l4.2 2.6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M24.5 8.5l2.2 2.2" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="18.5" r="1.8" fill="currentColor"/>',tr:'<path d="M9.5 4v8.5a6.5 6.5 0 0 0 13 0V4M16 19v2.5a5 5 0 0 0 10 0v-2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="26" cy="17.5" r="3.4" fill="currentColor"/><circle cx="9.5" cy="4.5" r="2" fill="currentColor"/><circle cx="22.5" cy="4.5" r="2" fill="currentColor"/>',
  sg:'<circle cx="15" cy="17" r="10.5" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="15" cy="17" r="5.5" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="15" cy="17" r="2" fill="currentColor"/><path d="M15 17L26 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M22.5 3.5l.5 5.5 5.5.5z" fill="currentColor"/>',
@@ -705,6 +723,12 @@ var BG={hr:'<circle cx="16" cy="18.5" r="10" fill="none" stroke="currentColor" s
  sp:'<path fill="currentColor" d="M18.5 2L6.5 18h7.5l-2 12 13-17.5H17.5z"/>',
  pf:'<rect x="6.5" y="5" width="19" height="23" rx="2.5" fill="currentColor"/><rect x="11.5" y="2.5" width="9" height="5" rx="1.5" class="dt"/><path class="dts" d="M10 12.5l1.6 1.6 2.8-3M10 18.5l1.6 1.6 2.8-3M10 24l1.6 1.6 2.8-3M17 12.5h5M17 18.5h5M17 24h5"/>',
  at:'<path fill="currentColor" d="M3.5 25L2.5 9l7.5 6.5L16 5l6 10.5L29.5 9l-1 16z"/><path fill="currentColor" d="M4.5 27h23v3h-23z"/><circle cx="16" cy="19" r="2" class="dt"/>'};
+BG.su='<circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M21.6 10.4l-3.3 7.9-7.9 3.3 3.3-7.9z" fill="currentColor"/>';
+BG.sb='<rect x="4" y="5" width="6.5" height="20" rx="1.2" fill="currentColor"/><rect x="12.5" y="5" width="6.5" height="20" rx="1.2" fill="currentColor" opacity=".7"/><path class="dts" d="M21.5 17.5l3 3 5.5-6.5"/>';
+BG.ms='<circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M16 5a11 11 0 0 1 11 11H16z" fill="currentColor"/><circle cx="16" cy="16" r="2" fill="currentColor"/>';
+BG.fv='<path fill="currentColor" d="M16 3.2l3.9 7.9 8.7 1.3-6.3 6.1 1.5 8.6L16 23.1l-7.8 4 1.5-8.6-6.3-6.1 8.7-1.3z"/>';
+BG.dy='<rect x="4" y="6.5" width="24" height="21" rx="3" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M4 13h24" stroke="currentColor" stroke-width="2.6"/><path d="M10 3.5v5M22 3.5v5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path class="dts" d="M10.5 20l3.2 3.2 6.5-6.8"/>';
+BG.gl='<circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="16" cy="16" r="5.6" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="16" cy="16" r="2.1" fill="currentColor"/>';
 var BR=[['#f0b27a','#a85f23','#ffc89a'],['#f1f4f9','#8f9bb2','#eef2fa'],['#ffe27a','#c48a1a','#ffe27a'],['#c4f3ff','#34a6d8','#9fe9ff'],['#e3c2ff','#8a4de0','#e0b8ff']];
 function bSvg(k,tier,on){var NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg'),t=Math.max(1,Math.min(5,tier)),R=BR[t-1];
  s.setAttribute('viewBox','0 0 48 48');s.setAttribute('aria-hidden','true');s.setAttribute('class','atl7-m t'+t+(on?' on':' off'));
@@ -728,11 +752,11 @@ function bMet(g){var ka=0,kc=0;if(!g.m)g.m={};
  var ta=0,tc=0;Object.keys(SETS).forEach(function(k){var q=SETS[k],p=load(k);q.items.forEach(function(it){if(p[it.n]){ta++;if(q.key&&p[it.n]===it.a)tc++}})});
  g.m.ans=Math.max(g.m.ans||0,ta);
  try{g.m.st=Math.max(g.m.st||0,streakNow())}catch(e){}
- var m={hr:hrNow(),tr:g.m.ans,fin:g.m.sets,sg:ka>=50?Math.floor(kc*100/ka):0,sp:g.m.sp||0,pf:g.m.pf||0,st:g.m.st||0,ch:g.m.ex||0,mk:g.fx||0,ka:ka};
- var mn=5;BC.forEach(function(c){if(c.k==='at')return;var t=0;for(var i=0;i<5;i++){if(g.b[c.k+i]||m[c.k]>=c.th[i])t=i+1;else break}if(t<mn)mn=t});m.at=mn;m.am=mn;return m}
-function bAtPg(g,m,nx){var n=0;BC.forEach(function(c){if(c.k==='at')return;var t=0;for(var i=0;i<5;i++){if(g.b[c.k+i]||m[c.k]>=c.th[i])t=i+1;else break}if(t>=nx+1)n++});return n}
+ var m={hr:hrNow(),tr:g.m.ans,fin:g.m.sets,sg:ka>=50?Math.floor(kc*100/ka):0,sp:g.m.sp||0,pf:g.m.pf||0,st:g.m.st||0,ch:g.m.ex||0,mk:g.fx||0,ka:ka};try{var _xm=bExtM(g);for(var _xk in _xm)m[_xk]=_xm[_xk]}catch(e){}
+ var mn=5;BC.forEach(function(c){if(c.k==='at'||c.x)return;var t=0;for(var i=0;i<5;i++){if(g.b[c.k+i]||m[c.k]>=c.th[i])t=i+1;else break}if(t<mn)mn=t});m.at=mn;m.am=mn;return m}
+function bAtPg(g,m,nx){var n=0;BC.forEach(function(c){if(c.k==='at'||c.x)return;var t=0;for(var i=0;i<5;i++){if(g.b[c.k+i]||m[c.k]>=c.th[i])t=i+1;else break}if(t>=nx+1)n++});return n}
 function bAll(g){var m=bMet(g),out=[];BC.forEach(function(c,ci){c.th.forEach(function(t,i){out.push({c:c,ci:ci,i:i,key:c.k+i,n:t,nm:c.n+' · '+TN[i],ds:bDs(c,i),cur:m[c.k],on:!!g.b[c.k+i]})})});return out}
-function bNext(g,m,c){var nx=-1;for(var i=0;i<5;i++){if(!g.b[c.k+i]){nx=i;break}}if(nx<0)return null;var cur=c.k==='at'?bAtPg(g,m,nx):m[c.k],t=c.k==='at'?(BC.length-1):c.th[nx];return {i:nx,cur:Math.min(cur,t),t:t,pc:Math.min(100,Math.round(cur*100/t))}}
+function bNext(g,m,c){var nx=-1;for(var i=0;i<5;i++){if(!g.b[c.k+i]){nx=i;break}}if(nx<0)return null;var cur=c.k==='at'?bAtPg(g,m,nx):m[c.k],t=c.k==='at'?bAtN():c.th[nx];return {i:nx,cur:Math.min(cur,t),t:t,pc:Math.min(100,Math.round(cur*100/t))}}
 
 /* server sync for badges + photo (additive; failures are silent, local copy stays the source on this device) */
 /* replies to the student's own reports, shown in News (server: atlas_my_replies, own reports only) */
