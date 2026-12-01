@@ -5,7 +5,7 @@ var Q=[],CU='',BAL=null,TM=null,BUSY=false,FAIL=0,act=Date.now(),acc=0,lt=Date.n
 function who(){var h=H();if(!h||h.guest())return null;var p=h.pr();return p&&p.dh?p:null}
 function ens(){var h=H();if(!h)return false;var c=h.cur();if(c!==CU){CU=c;try{Q=JSON.parse(h.lsget('atlas.ptq.'+c)||'[]')||[]}catch(e){Q=[]}try{BAL=JSON.parse(h.lsget('atlas.ptb.'+c)||'null')}catch(e){BAL=null}}return true}
 function sq(){try{H().lsset('atlas.ptq.'+CU,JSON.stringify(Q.slice(-500)))}catch(e){}}
-function ev(x){return x.k==='q'?(x.c?2:1):x.k==='rv'?1:x.k==='fx'?5:x.k==='cl'?10:x.k==='bd'?10:x.k==='mn'?1:0}
+function ev(x){return x.k==='q'?(x.c?2:1):x.k==='rv'?1:x.k==='fx'?5:x.k==='cl'?10:x.k==='bd'?10:x.k==='mn'?1:x.k==='fp'?2:0}
 function pend(){var n=0;Q.forEach(function(x){n+=ev(x)});return n}
 function shown(){return Math.max(0,((BAL&&BAL.b)|0)+pend())}
 function paint(){[].forEach.call(document.querySelectorAll('.pts-bal'),function(e){e.textContent=String(shown())});[].forEach.call(document.querySelectorAll('.pts-mn'),function(e){e.textContent=String((BAL&&BAL.m)|0)})}
@@ -68,10 +68,13 @@ function after(){try{var h=H();if(!h)return;ens();
  if(zn&&who()&&!zn.querySelector('.pts-pill')){var q=el('span','pts-pill pts-pill-prof');q.setAttribute('aria-label','رصيد النقاط');q.style.marginTop='8px';q.style.display='inline-flex';q.appendChild(el('span','pts-pill-s',''));q.appendChild(el('b','pts-bal',String(shown())));zn.appendChild(q);get()}
  var tp=document.querySelector('.top');
  if(tp&&who()&&!tp.querySelector('.pts-pill')){var bl=tp.querySelector('.bell');var pl=el('span','pts-pill');pl.setAttribute('aria-label','رصيد النقاط');pl.appendChild(el('span','pts-pill-s',''));pl.appendChild(el('b','pts-bal',String(shown())));if(bl)tp.insertBefore(pl,bl);else tp.appendChild(pl)}
+ var dk=document.querySelector('.dk-top');
+ if(dk&&who()&&!dk.querySelector('.pts-pill')){var sp=dk.querySelector('.dk-sp');var pl2=el('span','pts-pill');pl2.setAttribute('aria-label','رصيد النقاط');pl2.appendChild(el('span','pts-pill-s',''));pl2.appendChild(el('b','pts-bal',String(shown())));if(sp)dk.insertBefore(pl2,sp);else dk.appendChild(pl2);get()}
 }catch(e){}}
 setTimeout(function(){ens();flush();get()},4000);
 try{var _t=0;new MutationObserver(function(){if(_t)return;_t=setTimeout(function(){_t=0;after()},120)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 window.AtlPts={after:after,
+ fp:function(qid){add({k:'fp',r:String(qid)+'|'+Date.now()})},
  q:function(id,n,ok){add({k:'q',r:String(id)+'|'+n,c:ok?1:0})},
  rv:function(id,n){add({k:'rv',r:String(id)+'|'+n+'|'+day()})},
  bd:function(key){add({k:'bd',r:String(key)})},
