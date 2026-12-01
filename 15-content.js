@@ -491,7 +491,7 @@ function filesView(c){
   if(!rows.length){hist.appendChild(note(h,'warn','لسه مفيش ملفات اترفعت.'));return}
   function secOf(id){var r=(c.sections?c.sections():[]).filter(function(s){return (s.q||[]).indexOf(id)>=0})[0];return r?r.name:''}
   rows.forEach(function(x){
-   var meta=AR(x.n)+' سؤال'+(x.by_name?' · '+x.by_name:'')+(x.at?' · '+c.ago(x.at):'');
+   var meta=AR(x.n)+' سؤال'+(x.at?' · '+c.ago(x.at):'');
    hist.appendChild(h('div',{class:'ct-row'},[
     h('span',{class:'ct-em'},['📄']),
     h('div',{class:'ct-nm'},[h('b',{},[x.filename||'ملف']),h('span',{},[meta])]),
