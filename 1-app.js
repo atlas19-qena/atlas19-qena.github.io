@@ -1629,7 +1629,20 @@ function quiz(set){var p=load(set.id),s=null;SUBJECTS.forEach(function(x){if(x.q
   var d0=h('div');d0.appendChild(top('النتيجة · '+((set.title&&set.title!==set.id)?set.title:setNm(set.id)),'جاوبت '+answered+' من '+tot,function(){go(bk)}));d0.appendChild(w);return d0}
  w.appendChild(h('div',{class:'atl3-qh'},[h('div',{class:'atl3-qhr'},[h('span',{},['✅ '+correct]),h('span',{},[answered+' / '+set.items.length]),h('span',{},['❌ '+(set.key?answered-correct:0)])]),h('div',{class:'atl-bar'},[h('i',{style:'width:'+Math.round(answered*100/set.items.length)+'%'})])]));
  if(secs.length){var c=h('div',{class:'atl-chips'});[''].concat(secs).forEach(function(x){c.appendChild(h('button',{type:'button',class:'atl-chip','aria-pressed':String(state.sec===x),onclick:function(){state.sec=x;state.pos=0;window.__qin=true;render()}},[x||'All']))});w.appendChild(c)}
- if(set.key){w.appendChild(h('div',{class:'atl-chips'},[h('button',{type:'button',class:'atl-chip','aria-pressed':String(state.wrong),onclick:function(){state.wrong=!state.wrong;state.pos=0;window.__qin=true;render()}},['My mistakes only ('+set.items.filter(wrong).length+')'])]))}
+ var gtr=h('div',{class:'atl-chips atl-gtrow'});
+ if(set.key){gtr.appendChild(h('button',{type:'button',class:'atl-chip','aria-pressed':String(state.wrong),onclick:function(){state.wrong=!state.wrong;state.pos=0;window.__qin=true;render()}},['My mistakes only ('+set.items.filter(wrong).length+')']))}
+ var gtw=h('div',{class:'atl-gt'});
+ var gtb=h('button',{type:'button',class:'atl-gtb'},['\u21b5 \u0627\u0630\u0647\u0628 \u0644\u0633\u0624\u0627\u0644']);
+ var gtf=h('form',{class:'atl-gtf',style:'display:none'});
+ var gti=h('input',{type:'text',inputmode:'numeric',pattern:'[0-9]*',class:'atl-gti',placeholder:'#','aria-label':'\u0631\u0642\u0645 \u0627\u0644\u0633\u0624\u0627\u0644'});
+ var gtg=h('button',{type:'submit',class:'atl-gtg'},['\u0627\u0646\u062a\u0642\u0627\u0644']);
+ var gtx=h('button',{type:'button',class:'atl-gtx','aria-label':'close'},['\u2715']);
+ gtf.appendChild(gtx);gtf.appendChild(gtg);gtf.appendChild(gti);
+ gtb.onclick=function(){gtb.style.display='none';gtf.style.display='flex';gti.focus()};
+ gtx.onclick=function(){gtf.style.display='none';gtb.style.display='';gti.value='';gti.classList.remove('bad')};
+ gti.oninput=function(){gti.value=gti.value.replace(/[^0-9\u0660-\u0669]/g,'').replace(/[\u0660-\u0669]/g,function(d){return d.charCodeAt(0)-1632});gti.classList.remove('bad')};
+ gtf.onsubmit=function(e){e.preventDefault();var v=parseInt(gti.value,10),j=-1;list.forEach(function(q,i2){if(j<0&&q.n===v)j=i2});if(j<0){gti.classList.add('bad');return}state.pos=j;window.__qin=true;render()};
+ gtw.appendChild(gtb);gtw.appendChild(gtf);gtr.appendChild(gtw);w.appendChild(gtr);
  var g=h('div',{class:'atl-grid'});
  list.forEach(function(q,i){var sl=p[q.n],cls='atl-g'+(i===idx?' cur':'')+(sl?(set.key?(sl===q.a?' ok':' bad'):' pk'):'');g.appendChild(h('button',{type:'button',class:cls,onclick:function(){state.pos=i;window.__qin=true;render()}},[String(q.n)]))});
  w.appendChild(g);
