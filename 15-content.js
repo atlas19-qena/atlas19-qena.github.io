@@ -158,7 +158,10 @@ function apply(SUBJECTS,SETS,d){
  src=src.filter(function(s){var r=byId[s.id];return !(r&&r.hidden)});
  src.sort(function(a,b){var A=typeof a.sort==='number'?a.sort:1000,B=typeof b.sort==='number'?b.sort:1000;return A-B});
  /* Mid / Final sections are kept out of the Practical subject list */
- var PP=['hm-mid','hm-fin','v3-fin'],part={};
+ var MODS=Array.isArray(d.modules)?d.modules.filter(function(m){return m&&m.id}):[];
+ window.__ATLMODS=MODS;
+ var PP=['hm-mid','hm-fin','v3-fin'].concat(MODS.map(function(m){return 'bm-'+m.id})),part={};
+ try{rebuildGroups(MODS)}catch(e){}
  src=src.filter(function(s){var m=null;PP.forEach(function(p){if(String(s.id).indexOf(p+'-')===0)m=p});if(!m)return true;(part[m]=part[m]||[]).push(s);return false});
  window.__ATLPART=part;
  SUBJECTS.length=0;src.forEach(function(s){SUBJECTS.push(s)});
@@ -208,6 +211,11 @@ var GROUPS=[
    {id:'prac',name:'Practical',ar:'العملي',kind:'subjects'},
    {id:'fin',name:'Final',ar:'النهائي',kind:'prefix',pfx:'v3-fin'}]}
 ];
+var BASEG=GROUPS.slice();
+function rebuildGroups(mods){
+ GROUPS.length=0;BASEG.forEach(function(g){GROUPS.push(g)});
+ (mods||[]).slice().sort(rowSort).forEach(function(m){
+  GROUPS.push({id:'bm-'+m.id,mod:m,name:m.name,ar:m.name,emoji:'',logo:m.logo||'',lbl:m.name,tracks:[{id:'all',name:'الأقسام',ar:'الأقسام',kind:'prefix',pfx:'bm-'+m.id}]})})}
 var OTHER={id:'other',name:'أقسام مستقلة',ar:'مستقلة',emoji:'📚',lbl:'أقسام مستقلة',tracks:[{id:'all',name:'الكل',ar:'الكل',kind:'other'}]};
 function allRows(c){try{return (c.sections?c.sections():[]).slice()}catch(e){return []}}
 function rowSort(a,b){var A=typeof a.sort==='number'?a.sort:1000,B=typeof b.sort==='number'?b.sort:1000;return A-B}
@@ -291,17 +299,95 @@ function sectionsView(c){
    else b.appendChild(h('b',{style:'color:var(--ink)'},[p[0]]))});
   return b}
 
+
+ /* ---------- big sections (modules) editor ---------- */
+ var mEd=null,mLogo='';
+ var mNm=h('input',{class:'atl-in',type:'text',maxlength:'40',placeholder:'اسم القسم الكبير زي ما هيظهر للطلبة'});
+ var mSoon=h('input',{type:'checkbox'}),mHid=h('input',{type:'checkbox'});
+ var mImg=h('img',{alt:'',style:'width:64px;height:64px;object-fit:cover;border-radius:14px;background:#e8efff;display:none'});
+ var mFile=h('input',{type:'file',accept:'image/*',style:'display:none'});
+ var mFB=h('button',{type:'button',class:'ct-b'},['اختار لوجو من الموبايل']);
+ var mClr=h('button',{type:'button',class:'ct-b'},['شيل اللوجو']);
+ var mSave=h('button',{type:'button',class:'ct-b p',style:'min-height:44px'},['إنشاء القسم الكبير']);
+ var mTitle=h('b',{style:'font-size:14px;color:var(--ink)'},['قسم كبير جديد']);
+ var mForm=h('div',{class:'ct-f',style:'display:none'});
+ function showLogo(){mImg.style.display=mLogo?'block':'none';if(mLogo)mImg.src=mLogo}
+ function fitLogo(file){return new Promise(function(res,rej){
+  var fr=new FileReader();fr.onerror=function(){rej()};
+  fr.onload=function(){var im=new Image();im.onerror=function(){rej()};
+   im.onload=function(){var S=128,cv=document.createElement('canvas');cv.width=cv.height=S;var cx=cv.getContext('2d');
+    var sd=Math.min(im.width,im.height),sx=(im.width-sd)/2,sy=(im.height-sd)/2;
+    cx.drawImage(im,sx,sy,sd,sd,0,0,S,S);
+    var out=cv.toDataURL('image/webp',.85);if(out.indexOf('data:image/webp')!==0)out=cv.toDataURL('image/jpeg',.85);
+    res(out)};
+   im.src=fr.result};
+  fr.readAsDataURL(file)})}
+ mFB.addEventListener('click',function(){mFile.click()});
+ mFile.addEventListener('change',function(){var f=mFile.files&&mFile.files[0];if(!f)return;
+  fitLogo(f).then(function(u){mLogo=u;showLogo()}).catch(function(){say('الصورة مش مفهومة، جرّب صورة تانية.',1)});mFile.value=''});
+ mClr.addEventListener('click',function(){mLogo='';showLogo()});
+ mForm.appendChild(mTitle);
+ mForm.appendChild(h('label',{},['الاسم']));mForm.appendChild(mNm);
+ mForm.appendChild(h('label',{},['اللوجو (صورة من الموبايل)']));
+ mForm.appendChild(mImg);
+ mForm.appendChild(h('div',{class:'ct-acts'},[mFB,mClr]));mForm.appendChild(mFile);
+ mForm.appendChild(h('label',{class:'ct-ck'},[mSoon,h('span',{},['قريبًا (يظهر للطلبة كقسم جاي)'])]));
+ mForm.appendChild(h('label',{class:'ct-ck'},[mHid,h('span',{},['مخفي عن الطلبة'])]));
+ mForm.appendChild(h('div',{class:'ct-acts'},[mSave,h('button',{type:'button',class:'ct-b',onclick:function(){mForm.style.display='none';mEd=null}},['إلغاء'])]));
+ function modForm(){return mForm}
+ function openMod(m){
+  mEd=m?m.id:null;mTitle.textContent=m?('تعديل "'+m.name+'"'):'قسم كبير جديد';
+  mNm.value=m?m.name:'';mLogo=m?(m.logo||''):'';mSoon.checked=m?!!m.soon:false;mHid.checked=m?!!m.hidden:false;
+  mSave.textContent=m?'حفظ التعديل':'إنشاء القسم الكبير';showLogo();
+  mForm.style.display='flex';mNm.focus();mForm.scrollIntoView({block:'nearest'})}
+ mSave.addEventListener('click',function(){
+  var n=mNm.value.trim();if(n.length<2){say('اكتب اسم القسم الكبير',1);return}
+  var id=mEd||('m'+Date.now().toString(36));
+  var cur=null;(window.__ATLMODS||[]).forEach(function(x){if(x.id===id)cur=x});
+  mSave.disabled=true;say('جاري الحفظ...');
+  c.rpc('atlas_module_save',{p_name:pr.name,p_pin:pr.dh,p_id:id,p_title:n,p_logo:mLogo,p_soon:mSoon.checked,p_hidden:mHid.checked,p_new:!mEd})
+   .then(function(r){mSave.disabled=false;
+    if(r&&r.status==='ok'){say(mEd?'اتحفظ التعديل.':'اتعمل القسم الكبير "'+n+'". ادخل عليه وضيف له أقسام.');mForm.style.display='none';mEd=null;reload()}
+    else if(r&&r.status==='denied')say('مفيش صلاحية.',1);
+    else say('ماتحفظش، جرّب تاني.',1)})
+   .catch(function(){mSave.disabled=false;say('مفيش اتصال.',1)})});
+ function modBar(m){
+  var acts=h('div',{class:'ct-acts'});
+  var eb=h('button',{type:'button',class:'ct-b'},['تعديل الاسم واللوجو']);
+  eb.addEventListener('click',function(){openMod(m);window.scrollTo(0,0)});
+  var list=(window.__ATLMODS||[]).slice().sort(rowSort);
+  function mv(delta){var ids=list.map(function(x){return x.id}),i=ids.indexOf(m.id),j=i+delta;if(i<0||j<0||j>=ids.length)return;
+   var t=ids[i];ids[i]=ids[j];ids[j]=t;say('جاري الترتيب...');
+   c.rpc('atlas_modules_order',{p_name:pr.name,p_pin:pr.dh,p_ids:ids}).then(function(r){if(r&&r.status==='ok'){say('اتغير الترتيب.');reload()}else say('ماتحفظش، جرّب تاني.',1)}).catch(function(){say('مفيش اتصال.',1)})}
+  var up=h('button',{type:'button',class:'ct-b','aria-label':'قبل'},['↑']),dn=h('button',{type:'button',class:'ct-b','aria-label':'بعد'},['↓']);
+  up.addEventListener('click',function(){mv(-1)});dn.addEventListener('click',function(){mv(1)});
+  var db=h('button',{type:'button',class:'ct-b d'},['حذف القسم الكبير']);
+  db.addEventListener('click',function(){
+   if(!db.dataset.arm){db.dataset.arm='1';db.textContent='متأكد؟';setTimeout(function(){delete db.dataset.arm;db.textContent='حذف القسم الكبير'},4000);return}
+   db.disabled=true;say('جاري الحذف...');
+   c.rpc('atlas_module_delete',{p_name:pr.name,p_pin:pr.dh,p_id:m.id}).then(function(r){
+    if(r&&r.status==='ok'){say('اتحذف القسم الكبير.');SECP.g=null;SECP.t=null;reload()}
+    else{db.disabled=false;say(r&&r.status==='notempty'?'القسم فيه أقسام. امسحها أو اخفيه بدل الحذف.':'ماتحذفش، جرّب تاني.',1)}})
+    .catch(function(){db.disabled=false;say('مفيش اتصال.',1)})});
+  acts.appendChild(eb);acts.appendChild(up);acts.appendChild(dn);acts.appendChild(db);
+  var box=h('div',{class:'ct-row'},[h('div',{class:'ct-nm'},[h('b',{},['القسم الكبير ده']),h('span',{},[(m.soon?'قريبًا · ':'')+(m.hidden?'مخفي · ':'')+'تقدر تغير الاسم واللوجو والترتيب'])]),acts]);
+  return h('div',{},[mForm,box])}
+
  function drawGroups(){
   w.appendChild(crumb([['كل الأقسام الكبيرة',null]]));
+  var addM=h('button',{type:'button',class:'ct-b p',style:'min-height:44px'},['+ قسم كبير جديد']);
+  addM.addEventListener('click',function(){openMod(null)});
+  w.appendChild(addM);
   var list=h('div',{style:'display:flex;flex-direction:column;gap:10px'});
   GROUPS.concat(otherUnits(c).length?[OTHER]:[]).forEach(function(gg){
    var n=groupTotal(c,gg),parts=gg.tracks.length;
    var card=h('button',{type:'button',class:'ct-big',onclick:function(){SECP.g=gg.id;SECP.t=null;c.render()}},[
-    h('span',{class:'ct-em'},[gg.emoji]),
+    h('span',{class:'ct-em'},[gg.logo?h('img',{src:gg.logo,alt:'',style:'width:100%;height:100%;object-fit:cover;border-radius:12px'}):(gg.emoji||'📘')]),
     h('span',{class:'bx'},[h('b',{},[gg.lbl]),h('span',{class:'s'},[(parts>1?AR(parts)+' أجزاء · ':'')+(n?AR(n)+' سؤال':'من غير أسئلة')])]),
     h('span',{class:'ar'},['‹'])]);
    list.appendChild(card)});
   w.appendChild(list);
+  w.appendChild(modForm());
   w.appendChild(h('div',{class:'ct-lg'},['التعديل بيمشي من الأكبر للأصغر: القسم الكبير (هيماتولوجي أو فيرتيكال) → الجزء اللي جواه (عملي / ميد / فاينل) → الأقسام اللي جوه الجزء.']));
  }
 
@@ -317,6 +403,7 @@ function sectionsView(c){
    card.appendChild(h('span',{class:'ar'},['‹']));
    list.appendChild(card)});
   w.appendChild(list);
+  if(g.mod)w.appendChild(modBar(g.mod));
   w.appendChild(h('div',{class:'ct-lg'},['"العملي" فيه مواد العملي (Patho وMicro وPara…) وبتظهر في الموديولين. "الميد" و"الفاينل" بتتحط فيهم أقسام خاصة بيهم.']));
  }
 
