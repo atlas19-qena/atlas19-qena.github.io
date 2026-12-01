@@ -1606,7 +1606,7 @@ function quiz(set){var p=load(set.id),s=null;SUBJECTS.forEach(function(x){if(x.q
    if(set.key&&pk){if(l===cur.a)cls+=' ok';else if(l===pk)cls+=' bad'}else if(pk===l)cls+=' pk';
    card.appendChild(h('button',{type:'button',class:cls,onclick:function(){if(p[cur.n])return;p[cur.n]=l;save(set.id,p);if(set.key){srAns(set.id,cur.n,l===cur.a);setFx(l===cur.a);if(l===cur.a&&window.__rt===set.id+'|'+cur.n){window.__rt=null;if(bdOn()){var gx=bdGet();gx.fx=(gx.fx||0)+1;bdSet(gx);bdCheck(gx,false)}}}render()}},[h('span',{class:'l'},[l]),h('span',{},[o])]))});
   if(set.key&&pk)card.appendChild(pk===cur.a?h('div',{class:'atl-note ok'},['إجابة صحيحة ('+cur.a+')']):h('div',{class:'atl-note bad'},['غلط. الإجابة الصحيحة: '+cur.a]));
-  if(set.key&&pk&&cur.x)card.appendChild(h('div',{class:'atl-note'},[h('b',{},['التفسير: ']),h('span',{dir:'ltr',style:'display:inline-block;text-align:left;unicode-bidi:isolate'},[cur.x])]));
+  if(set.key&&pk&&(cur.x||cur.e))card.appendChild(h('div',{class:'atl-note'},[h('b',{},['التفسير: ']),h('span',{dir:'ltr',style:'display:inline-block;text-align:left;unicode-bidi:isolate'},[cur.x||cur.e])]));
   if(set.key&&pk){var ax=aiExplain(set.id,cur);if(ax)card.appendChild(ax)}
   card.appendChild(favBtn(set.id,cur.n));
   card.appendChild(reportBtn(set.id,cur.n));
