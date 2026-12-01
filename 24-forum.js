@@ -85,9 +85,7 @@ function feed(host,opts){
   if(!authed)c.style.display='none';chipRow.appendChild(c)});
  host.appendChild(chipRow);host.appendChild(list);
  if(!authed){guestNote(list)}
- if(authed){var ps=el('button','fr-fp');ps.type='button';ps.appendChild(ico('trophy','fr-fpi'));
-  var pt=el('span','fr-fpt');pt.appendChild(el('b','','ATLAS Points'));pt.appendChild(el('small','','شارك في المنتدى، واحصل على'));ps.appendChild(pt);ps.appendChild(ico('chev','fr-fpv'));
-  ps.onclick=function(){var h=H();close();if(h&&h.go)h.go('lb')};host.appendChild(ps)}
+ 
  function draw(){list.innerHTML='';if(!DATA){list.appendChild(el('div','fr-note','جاري التحميل...'));return}
   var q=(srch&&srch.value||'').trim().toLowerCase();
   var ts=DATA.slice();
