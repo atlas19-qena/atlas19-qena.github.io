@@ -1273,8 +1273,8 @@ function qedView(v){var p=v.split(':'),k=p[1],pr=profs()[CUR];var w=h('div',{cla
   w.appendChild(h('button',{type:'button',class:'atl-btn p',style:'width:100%;margin-bottom:10px',onclick:function(){go('qed:'+k+':new')}},['+ إضافة سؤال جديد']));
   var all=(ORIGIT[k]||[]).map(function(it){return {n:it.n,it:it}});
   QE.forEach(function(e){if(e.set_id===k&&e.op==='add'&&qeOk(e))all.push({n:e.n,it:mergeIt({n:e.n},e),added:true})});
-  QE.forEach(function(e){if(e.set_id===k&&e.op==='hide'&&!(ORIGIT[k]||[]).some(function(i){return i.n===e.n}))all.push({n:e.n,it:{q:'(سؤال مضاف مخفي)'},hid:true})});
-  all.sort(function(a,b){return a.n-b.n}).forEach(function(x){var e=qeRow(k,x.n),hid=x.hid||(e&&e.op==='hide'),tag=hid?'مخفي':x.added?'مضاف':(e&&e.op==='edit'?'معدّل':'');
+  QE.forEach(function(e){if(e.set_id===k&&e.op==='hide'&&!(ORIGIT[k]||[]).some(function(i){return i.n===e.n}))all.push({n:e.n,it:{q:'(سؤال مضاف محذوف)'},hid:true})});
+  all.sort(function(a,b){return a.n-b.n}).forEach(function(x){var e=qeRow(k,x.n),hid=x.hid||(e&&e.op==='hide'),tag=hid?'محذوف':x.added?'مضاف':(e&&e.op==='edit'?'معدّل':'');
    var it=hid&&!x.hid?ORIGIT[k].filter(function(i){return i.n===x.n})[0]:x.it;
    w.appendChild(h('button',{type:'button',class:'atl-card',onclick:function(){go('qed:'+k+':'+x.n)}},[ico(String(x.n)),h('span',{style:'flex:1;direction:ltr;text-align:start'},[h('div',{class:'t',style:'font-size:14px'},[String((x.added?e.q:it.q)||'').slice(0,90)]),h('div',{class:'s'},[tag||' '])])]))});
   return d}
@@ -1286,7 +1286,7 @@ function qedView(v){var p=v.split(':'),k=p[1],pr=profs()[CUR];var w=h('div',{cla
  if(hidden&&base)cur=base;
  T(set.title,(isNew?'سؤال جديد':'سؤال '+n),'qed:'+k);
  var hasS=(ORIGIT[k]||[]).some(function(i){return i.s});
- if(hidden)w.appendChild(h('div',{class:'atl-note warn'},['السؤال ده مخفي حاليًا عن الطلبة.']));
+ if(hidden)w.appendChild(h('div',{class:'atl-note warn'},['السؤال ده محذوف حاليًا ومش ظاهر للطلبة. تقدر تدوس استرجاع.']));
  if(set.images&&(isAdd||hidden&&!base))w.appendChild(h('div',{class:'atl-note warn'},['السؤال المضاف مفيهوش صورة.']));
  var msg=h('div',{class:'atl-note',style:'display:none'},[]);function say(t,b){msg.textContent=t;msg.className='atl-note '+(b?'bad':'ok');msg.style.display='block'}
  var q=h('textarea',{class:'atl-in',rows:'4',maxlength:'1000',style:'direction:ltr;text-align:start'});q.value=cur.q||'';
@@ -1299,16 +1299,16 @@ function qedView(v){var p=v.split(':'),k=p[1],pr=profs()[CUR];var w=h('div',{cla
  w.appendChild(h('div',{class:'atl-nav'},[h('button',{type:'button',class:'atl-btn',onclick:function(){if(opts.length<5){opts.push('');drawOpts()}}},['+ خيار']),h('button',{type:'button',class:'atl-btn',onclick:function(){if(opts.length>2){opts.pop();if(chosen.charCodeAt(0)-64>opts.length)chosen='A';drawOpts()}}},['- خيار'])]));
  w.appendChild(sel);if(hasS||cur.s)w.appendChild(sec);w.appendChild(msg);
  function busy(b){[].forEach.call(w.querySelectorAll('button'),function(x){x.disabled=b})}
- function done(r,okTxt){busy(false);if(r&&r.status==='ok'){say(okTxt);refreshQE(true).then(function(){setTimeout(function(){go('qed:'+k)},700)})}else say(r&&r.status==='nothing'?'مفيش تعديل سابق للتراجع عنه':'ماتحفظش، راجع البيانات وجرب تاني',true)}
- function fail(){busy(false);say('مفيش اتصال، جرب تاني',true)}
+ function done(r,okTxt){busy(false);if(r&&r.status==='ok'){say(okTxt);refreshQE(true).then(function(){setTimeout(function(){go('qed:'+k)},700)})}else say(r&&r.status==='nothing'?'مفيش تعديل سابق للتراجع عنه':'ماتحفظش، راجع البيانات وجرب تاني ('+((r&&r.status)||'?')+')',true)}
+ function fail(e){busy(false);say('مفيش اتصال، جرب تاني'+(e&&e.message?' ('+e.message+')':''),true)}
  w.appendChild(h('button',{type:'button',class:'atl-btn p',style:'width:100%;margin-top:10px',onclick:function(){
   var o=opts.map(function(x){return String(x).trim()}),qt=q.value.trim();
   if(qt.length<3){say('اكتب نص السؤال',true);return}if(o.length<2||o.some(function(x){return !x})){say('كل الخيارات لازم تتكتب (2 على الأقل)',true);return}
   busy(true);say('جاري الحفظ...');
   rpc('atlas_q_edit_save',{p_name:pr.name,p_pin:pr.dh,p_set:k,p_n:n,p_op:isAdd?'add':'edit',p_q:qt,p_o:o,p_a:chosen,p_s:(sec.value||'').trim()}).then(function(r){done(r,'اتحفظ')}).catch(fail)}},['حفظ']));
  if(!isNew){var row2=h('div',{class:'atl-nav'},[]);
-  if(!hidden)row2.appendChild(h('button',{type:'button',class:'atl-btn',onclick:function(){askYes('تخفي السؤال ده عن الطلبة؟',function(){busy(true);rpc('atlas_q_edit_save',{p_name:pr.name,p_pin:pr.dh,p_set:k,p_n:n,p_op:'hide'}).then(function(r){done(r,'اتخفى')}).catch(fail)})}},['إخفاء']));
-  else row2.appendChild(h('button',{type:'button',class:'atl-btn',onclick:function(){busy(true);rpc('atlas_q_edit_revert',{p_name:pr.name,p_pin:pr.dh,p_set:k,p_n:n,p_mode:'undo'}).then(function(r){done(r,'اتظهر')}).catch(fail)}},['إظهار']));
+  if(!hidden)row2.appendChild(h('button',{type:'button',class:'atl-btn',onclick:function(){askYes('تحذف السؤال ده؟ هيختفي من عند الطلبة، وتقدر ترجعه من المحرر.',function(){busy(true);rpc('atlas_q_edit_save',{p_name:pr.name,p_pin:pr.dh,p_set:k,p_n:n,p_op:'hide'}).then(function(r){done(r,'اتحذف')}).catch(fail)},'نعم، احذف')}},['حذف']));
+  else row2.appendChild(h('button',{type:'button',class:'atl-btn',onclick:function(){busy(true);rpc('atlas_q_edit_revert',{p_name:pr.name,p_pin:pr.dh,p_set:k,p_n:n,p_mode:'undo'}).then(function(r){done(r,'اترجع')}).catch(fail)}},['استرجاع']));
   if(row)row2.appendChild(h('button',{type:'button',class:'atl-btn',onclick:function(){busy(true);rpc('atlas_q_edit_revert',{p_name:pr.name,p_pin:pr.dh,p_set:k,p_n:n,p_mode:'undo'}).then(function(r){done(r,'اتراجع عن آخر تعديل')}).catch(fail)}},['تراجع عن آخر تعديل']));
   if(row)row2.appendChild(h('button',{type:'button',class:'atl-btn',onclick:function(){askYes(isAdd?'تحذف السؤال المضاف ده؟':'ترجّع السؤال للأصل؟',function(){busy(true);rpc('atlas_q_edit_revert',{p_name:pr.name,p_pin:pr.dh,p_set:k,p_n:n,p_mode:'original'}).then(function(r){done(r,isAdd?'اتحذف':'رجع للأصل')}).catch(fail)})}},[isAdd?'حذف السؤال المضاف':'رجوع للأصلي']));
   w.appendChild(row2)}
