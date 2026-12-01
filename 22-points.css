@@ -14,3 +14,7 @@ html[data-theme="dark"] .pts-big b,.pm-dark .pts-big b{color:#8fb0f0}
 .pts-ul{max-height:170px;overflow:auto;border:1px solid var(--ln,var(--line,#d8dfec));border-radius:12px}
 .pts-ur{display:flex;width:100%;justify-content:space-between;padding:9px 12px;border:0;border-bottom:1px solid var(--ln,var(--line,#d8dfec));background:transparent;color:inherit;font:inherit;cursor:pointer}
 .pts-sel{margin:8px 0;font-weight:700}
+
+.pts-pill{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border-radius:999px;background:#ffffff1c;border:1px solid #e6c88f90;color:#e6c88f;font-family:inherit;font-weight:800;font-size:13px;line-height:1}
+.pts-pill .pts-bal{font-size:14px;font-weight:800;color:#f3e2bd}
+.pts-pill-s{font-size:12px}
