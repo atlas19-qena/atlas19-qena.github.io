@@ -1,7 +1,7 @@
 /* ATLAS 19: anonymous questions forum. DB functions: atlas_forum_list / _post / _del / _recent (db/atlas_forum.sql). Students never receive author identity; only admins get real names from the server. */
 (function(){
 var H=function(){return window.AtlLbHost||null};
-var OPEN=false; // reveal switch: set true to show the forum to all students
+var OPEN=true; // reveal switch: set true to show the forum to all students
 function canSee(){if(OPEN)return true;var h=H();return !!(h&&h.isAdm&&h.isAdm())}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function ok(){var h=H();if(!h)return null;var p=h.pr();if(!p||!p.dh||h.guest())return null;return p}
