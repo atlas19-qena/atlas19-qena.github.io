@@ -3,7 +3,7 @@
      sections — تعديل الأقسام وترتيبها وإنشاء قسم جديد
      files    — رفع ملف أسئلة واستخراج أسئلته وإضافتها
    Text, JSON and DOCX files are read and parsed in the browser (nothing leaves the device).
-   No external service and no AI: PDF files are refused and the admin is asked to convert. */
+   PDF is read on the device by a bundled pdf.js (21-pdf.js). No external service and no AI. */
 (function(){
 'use strict';
 var CSS=[
@@ -132,6 +132,11 @@ function parseQuestions(text){
  flush();
  entries.forEach(function(en){
   if(!en.a&&en.n!=null&&keyAns[en.n]){en.a=keyAns[en.n];delete keyAns[en.n]}
+  /* PDF: the highlighted option (marked by 21-pdf.js) is the correct answer */
+  var hls=[];en.o.forEach(function(v,k){if(String(v).indexOf('\uE000')>=0)hls.push(k)});
+  en.o=en.o.map(function(v){return String(v).replace(/\uE000/g,'').trim()});en.q=String(en.q).replace(/\uE000/g,'');
+  if(hls.length===1){var hl=LETTERS.charAt(hls[0]);if(en.a&&en.a!==hl)issues.push('سؤال '+(en.n||'')+': الإجابة المكتوبة غير الإجابة المظللة، اتاخدت المظللة');en.a=hl}
+  else if(hls.length>1)issues.push('سؤال '+(en.n||'')+': أكتر من إجابة مظللة'+(en.a?'':'، راجعه'));
   var it=toItem({q:en.q,o:en.o,a:en.a,e:en.e});
   if(it)out.push(it);
   else if(norm(en.q).length>=3)issues.push('سؤال "'+norm(en.q).slice(0,42)+'…" ناقص (خيارات '+en.o.length+'، إجابة '+(en.a||'؟')+')')});
@@ -407,8 +412,8 @@ function filesView(c){
   paneFile.style.display=t==='file'?'':'none';panePaste.style.display=t==='paste'?'':'none'}
  tabFile.addEventListener('click',function(){setTab('file')});tabPaste.addEventListener('click',function(){setTab('paste')});
  /* file picker */
- var fi=h('input',{type:'file',accept:'.docx,.txt,.json,text/plain,application/json',style:'display:none'});
- var drop=h('label',{class:'ct-file'},[h('b',{},['اختار ملف الأسئلة']),h('span',{},['DOCX أو TXT أو JSON · لحد 10 ميجا'])]);
+ var fi=h('input',{type:'file',accept:'.pdf,.docx,.txt,.json,application/pdf,text/plain,application/json',style:'display:none'});
+ var drop=h('label',{class:'ct-file'},[h('b',{},['اختار ملف الأسئلة']),h('span',{},['PDF أو DOCX أو TXT أو JSON · لحد 10 ميجا'])]);
  drop.addEventListener('click',function(e){e.preventDefault();fi.click()});
  fi.addEventListener('change',function(){var f=fi.files&&fi.files[0];if(f)handle(f)});
  paneFile.appendChild(drop);paneFile.appendChild(fi);
@@ -480,7 +485,11 @@ function filesView(c){
   if(/\.docx$/.test(nm)){
    f.arrayBuffer().then(docxText).then(function(t){showResult(parseQuestions(t),f.name)})
     .catch(function(){say('معرفتش أفتح الـ DOCX. جرّب تحفظه TXT أو الصق الأسئلة في التاب التاني.',1)});return}
-  if(/\.pdf$/.test(nm)){say('ملفات PDF مش مدعومة دلوقتي. حوّل الملف لـ DOCX أو TXT، أو الصق الأسئلة في التاب التاني.',1);return}
+  if(/\.pdf$/.test(nm)||f.type==='application/pdf'){
+   if(!window.AtlPdf){say('قارئ الـ PDF مش متاح. حدّث الصفحة وجرّب تاني.',1);return}
+   f.arrayBuffer().then(function(b){return window.AtlPdf.extract(b,function(p,n){say('جاري قراءة الـ PDF: صفحة '+AR(p)+' من '+AR(n)+'...')})})
+    .then(function(t){var r=parseQuestions(t);if(!r.items.length&&!r.issues.length)r.issues.push('مفيش أسئلة مفهومة في الـ PDF');showResult(r,f.name)})
+    .catch(function(){say('معرفتش أقرأ الـ PDF. ممكن يكون ملف صور أو محمي. جرّب DOCX أو TXT.',1)});return}
   say('نوع الملف ده مش مدعوم. استخدم DOCX أو TXT أو JSON، أو الصق الأسئلة في التاب التاني.',1)}
  /* history */
  var hist=h('div',{style:'display:flex;flex-direction:column;gap:8px'});
@@ -505,7 +514,7 @@ function filesView(c){
  w.appendChild(paneFile);w.appendChild(panePaste);
  w.appendChild(res);
  w.appendChild(hist);
- w.appendChild(h('div',{class:'ct-lg'},['TXT وJSON وDOCX بيتقروا على جهازك من غير إنترنت ومن غير أي خدمة خارجية. ملفات PDF لسه مش مدعومة، حوّلها DOCX أو TXT. الأسئلة بتظهر للمراجعة قبل ما تتضاف، وتقدر تشيل أي سؤال مش عاجبك.']));
+ w.appendChild(h('div',{class:'ct-lg'},['PDF وTXT وJSON وDOCX بيتقروا على جهازك من غير إنترنت ومن غير أي خدمة خارجية. في الـ PDF الإجابة الصح هي الخيار المظلل (أو سطر Answer). الأسئلة بتظهر للمراجعة قبل ما تتضاف، وتقدر تشيل أي سؤال مش عاجبك.']));
  drawHistory();return d}
 
 window.AtlContent={apply:apply,view:view,parseQuestions:parseQuestions,docxText:docxText};
