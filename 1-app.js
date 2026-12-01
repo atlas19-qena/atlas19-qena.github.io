@@ -957,6 +957,7 @@ var bcap=h('div',{class:'dk-bcap'},[cb,rs,fi]);
  var tiles=h('div',{class:'dk-tiles'},[tl('on','e','المذاكرة','ابدأ المذاكرة الآن',function(){go('study')}),tl('','q','الاختبارات','حل اختبارات مخصصة',function(){go('exams')}),tl('','x','أخطائي','مراجعة الأسئلة الخاطئة',function(){go('mist')}),tl('','d','الاختبار العشوائي','اختبار سريع ومتنوع',function(){go('rcfg')})]);
  var xv=examGet(),xd=xv?examDays(xv):null,xs=xd===null?'لا يوجد موعد محدد':xd<0?'الامتحان خلص':xd===0?'النهاردة':'بعد '+xd+' يوم',xsub=xd===null?'اضغط لتحديد موعد الامتحان':'موعد الامتحان: '+xv;
  var ex=h('button',{type:'button',class:'dk-card dk-exc',onclick:examDlg},[h('div',{class:'dk-ch'},[h('span',{class:'dk-chi'}),h('b',{},['الامتحانات القادمة'])]),h('div',{class:'dk-exb'},[h('div',{},[h('b',{},[xd===null?xs:'امتحانك']),h('small',{},[xsub]),xd===null?null:h('em',{},[xs])]),h('i',{class:'dk-arr'},['\u2190'])])]);ex.querySelector('.dk-chi').innerHTML=dkSvg('cal',26);
+ if(window.AtlForum&&AtlForum.canSee&&AtlForum.canSee()){ex=h('button',{type:'button',class:'fr-fb fr-dkb',onclick:function(){window.AtlForum.open()}});ex.innerHTML='<span class="fr-fba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10h8M8 14h5"/><path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1L3 21l1.6-4.3A8.5 8.5 0 1 1 21 12z"/></svg></span><span class="fr-fbt"><b>منتدى الأسئلة</b><span class="fr-fben">Questions Forum</span><small>اسأل وناقش أسئلة المحاضرات مع زمايلك، من غير ما حد يعرف اسمك</small></span>'}
 var sgS=null;try{sgS=sugScan().S}catch(e){}
  var sgT,sgB,sgGo=sugGo;
  if(!sgS||!sgS.a){sgT=h('p',{},['ابدأ كويز وأنا هتعلّم نقاط ضعفك وأقترح عليك تذاكر إيه']);sgB='ابدأ الآن';sgGo=function(){go('study')}}
@@ -1214,7 +1215,7 @@ function sectionRows(){var rows=(window.__ATLSEC||[]).slice(),seen={},out=[];
  SUBJECTS.forEach(function(x){if(seen[x.id])return;
   out.push({id:x.id,name:x.name,emoji:x.emoji||'',sort:(typeof x.sort==='number')?x.sort:null,soon:!!x.soon,hidden:false,base:true,dyn:false,set_id:x.quizzes[0]||null,q:x.quizzes.slice(),pages:(x.pages||[]).length})});
  return out}
-window.AtlLbHost={rpc:function(f,b){return rpc(f,b)},pr:function(){return profs()[CUR]},guest:function(){return !CUR||CUR==='~guest'},cur:function(){return CUR||''},go:function(v){go(v)},lsget:function(k){return lsget(k)},lsset:function(k,v){lsset(k,v)},dispName:function(){return dispName()},
+window.AtlLbHost={rpc:function(f,b){return rpc(f,b)},pr:function(){return profs()[CUR]},guest:function(){return !CUR||CUR==='~guest'},cur:function(){return CUR||''},go:function(v){go(v)},isAdm:function(){return ISADM},lsget:function(k){return lsget(k)},lsset:function(k,v){lsset(k,v)},dispName:function(){return dispName()},sets:function(){return SETS},setNm:function(k){return setNm(k)},
  stats:function(){var ans=0,cor=0;Object.keys(SETS).forEach(function(k){var q=SETS[k],p=load(k);q.items.forEach(function(it){if(p[it.n]){ans++;if(q.key&&p[it.n]===it.a)cor++}})});var g=bdGet(),st=0;try{st=Math.max((g.m&&g.m.st)|0,streakNow())}catch(e){}return {ans:Math.min(ans,3000),cor:Math.min(cor,ans),gd:Math.min(g.gd|0,400),st:Math.min(st,400)}}};
 window.AtlPtsHost={rpc:function(f,b){return rpc(f,b)},pr:function(){return profs()[CUR]},guest:function(){return !CUR||CUR==='~guest'},cur:function(){return CUR||''},lsget:function(k){return lsget(k)},lsset:function(k,v){lsset(k,v)},perm:function(q){return hasPerm(q)}};
 function lbDesk(){var d=h('div',{class:'atl-acct'}),w=h('div',{class:'atl-wrap atl-tw',style:'padding-top:14px'}),m=h('div');w.appendChild(m);d.appendChild(top('الترتيب','النقاط والترتيب',function(){go('acct')}));d.appendChild(w);d.appendChild(tabs('acct'));if(window.AtlLb)window.AtlLb.mount(m);return d}
@@ -1572,7 +1573,9 @@ function rndView(){if(!RQ)RQ=rqLoad()||buildRnd();var R=RQ,w=h('div',{class:'atl
  it.o.forEach(function(o,i){var l=L[i],cls='atl-o';if(x.pick){if(l===it.a)cls+=' ok';else if(l===x.pick)cls+=' bad'}
   card.appendChild(h('button',{type:'button',class:cls,onclick:function(){if(x.pick)return;x.pick=l;if(SETS[x.k]&&SETS[x.k].key){srAns(x.k,it.n,l===it.a);var pr2=load(x.k);pr2[it.n]=l;save(x.k,pr2,1)}setFx(l===it.a);render()}},[h('span',{class:'l'},[l]),h('span',{},[o])]))});
  if(x.pick)card.appendChild(x.pick===it.a?h('div',{class:'atl-note ok'},['إجابة صحيحة ('+it.a+')']):h('div',{class:'atl-note bad'},['غلط. الإجابة الصحيحة: '+it.a]));
+ if(window.AtlForum){var fmk2=window.AtlForum.mark(x.k,it.n);if(fmk2){var qmk2=card.querySelector('.atl-qm');if(qmk2)qmk2.appendChild(fmk2)}}
  card.appendChild(favBtn(x.k,it.n));
+ if(x.pick&&window.AtlForum){var fb2=window.AtlForum.btn(x.k,it.n);if(fb2)card.appendChild(fb2)}
  card.appendChild(reportBtn(x.k,it.n));
  w.appendChild(card);
  var last=R.i>=R.list.length-1;
@@ -1638,7 +1641,9 @@ function quiz(set){var p=load(set.id),s=null;SUBJECTS.forEach(function(x){if(x.q
   if(set.key&&pk)card.appendChild(pk===cur.a?h('div',{class:'atl-note ok'},['إجابة صحيحة ('+cur.a+')']):h('div',{class:'atl-note bad'},['غلط. الإجابة الصحيحة: '+cur.a]));
   if(set.key&&pk&&(cur.x||cur.e))card.appendChild(h('div',{class:'atl-note'},[h('b',{},['التفسير: ']),h('span',{dir:'ltr',style:'display:inline-block;text-align:left;unicode-bidi:isolate'},[cur.x||cur.e])]));
   if(set.key&&pk){var ax=aiExplain(set.id,cur);if(ax)card.appendChild(ax)}
+  if(set.key&&window.AtlForum){var fmk=window.AtlForum.mark(set.id,cur.n);if(fmk){var qmk=card.querySelector('.atl-qm');if(qmk)qmk.appendChild(fmk)}}
   card.appendChild(favBtn(set.id,cur.n));
+  if(set.key&&pk&&window.AtlForum){var fb=window.AtlForum.btn(set.id,cur.n);if(fb)card.appendChild(fb)}
   card.appendChild(reportBtn(set.id,cur.n));
   w.appendChild(card);
   w.appendChild(h('div',{class:'atl-nav atl-pn'},[h('button',{type:'button',class:'atl-btn',disabled:idx===0?'':false,onclick:function(){window.__qin=true;window.__qd='p';state.pos=idx-1;window.__qin=true;render();qTop()}},['← Previous']),h('button',{type:'button',class:'atl-btn p','data-done':idx>=list.length-1?'1':null,onclick:function(){if(idx>=list.length-1){var un=list.filter(function(q){return !p[q.n]}).length,go2=function(){state.res=true;window.__qin=true;render();window.scrollTo(0,0)};if(un>0){askYes('لسه فاضل '+un+' سؤال من غير إجابة. تعرض النتيجة؟',go2,'نعم، اعرض النتيجة');return}go2();return}window.__qin=true;window.__qd='n';state.pos=idx+1;window.__qin=true;render();qTop()}},[idx>=list.length-1?'Done ✓':'Next →'])]))}
