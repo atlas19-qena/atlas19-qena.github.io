@@ -155,7 +155,7 @@ function apply(SUBJECTS,SETS,d){
  rows.forEach(function(r){
   if(!r||!r.id||src.some(function(s){return s.id===r.id}))return;
   src.push({id:r.id,name:r.name||r.id,emoji:r.emoji||'📘',quizzes:r.set_id?[r.set_id]:[],pages:[],soon:!!r.soon,sort:(typeof r.sort==='number'?r.sort:null),dyn:true})});
- src=src.filter(function(s){var r=byId[s.id];return !(r&&r.hidden)});
+ src=src.filter(function(s){var r=byId[s.id];if(r&&r.hidden&&window.__ATLADM&&window.__ATLADM()){s.name=s.name+' · مخفي عن الطلبة';return true}return !(r&&r.hidden)});
  src.sort(function(a,b){var A=typeof a.sort==='number'?a.sort:1000,B=typeof b.sort==='number'?b.sort:1000;return A-B});
  /* Mid / Final sections are kept out of the Practical subject list */
  var MODS=Array.isArray(d.modules)?d.modules.filter(function(m){return m&&m.id}):[];
