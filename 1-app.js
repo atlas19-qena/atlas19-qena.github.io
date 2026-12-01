@@ -175,7 +175,10 @@ function spawnFx(){if(!window.__fx)return;var t=app.querySelector('.atl-o.bad')|
 var QT=0,QS='';
 function qtTrack(){try{var e=document.querySelector('.atl-qt'),t=e?(e.textContent||'').slice(0,80):'';if(t!==QS){QS=t;QT=t?Date.now():0}}catch(x){}}
 try{new MutationObserver(qtTrack).observe(document.getElementById('app'),{childList:true,subtree:true})}catch(e){}
-function render(){var y=window.scrollY||0;renderCore();window.scrollTo(0,y);spawnFx();try{window.AtlPts&&window.AtlPts.after()}catch(e){}
+/* phone question strip: center current question, no jump on re-render */
+(function(){if(!document.getElementById('atl-strip-css')){var st=document.createElement('style');st.id='atl-strip-css';st.textContent='.pmq .atl-grid{scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scroll-behavior:auto;padding:10px 12px;gap:8px}.pmq .atl-grid .atl-g{width:44px;height:44px;scroll-snap-align:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:none}.pmq .qcon.gopen .atl-grid .atl-g{scroll-snap-align:none}';document.head.appendChild(st)}})();
+function atlStrip(){var gs=document.querySelectorAll('.pmq .atl-grid');for(var i=0;i<gs.length;i++){var g=gs[i];if(g.scrollWidth<=g.clientWidth+2)continue;var c=g.querySelector('.atl-g.cur');if(!c)continue;var a=g.getBoundingClientRect(),b=c.getBoundingClientRect();g.scrollLeft=Math.max(0,g.scrollLeft+(b.left+b.width/2)-(a.left+a.width/2))}}
+function render(){var y=window.scrollY||0;renderCore();window.scrollTo(0,y);try{atlStrip()}catch(e){}spawnFx();try{window.AtlPts&&window.AtlPts.after()}catch(e){}
  if(window.__qin){window.__qin=false;if(!RM.matches){var c=app.querySelector('.atl-q');if(c)c.classList.add(window.__qd==='n'?'atl-qn':window.__qd==='p'?'atl-qp':'atl-qin');window.__qd=''}}}
 function dkInd(){try{var o=document.querySelector('body > .atl-tabs');if(!o||!DKM.matches)return;var on=o.querySelector('.atl-tab.on');if(!on)return;var i=o.querySelector('.dk-ind'),fresh=false;if(!i){i=document.createElement('i');i.className='dk-ind';o.insertBefore(i,o.firstChild);fresh=true}var a=o.getBoundingClientRect(),b=on.getBoundingClientRect();i.style.width=b.width+'px';i.style.height=b.height+'px';i.style.transform='translate3d('+(b.left-a.left)+'px,'+(b.top-a.top)+'px,0)';if(fresh){i.style.transition='none';requestAnimationFrame(function(){requestAnimationFrame(function(){i.style.transition=''})})}}catch(e){}}
 window.addEventListener('resize',function(){dkInd()});
@@ -1651,7 +1654,7 @@ function quiz(set){var p=load(set.id),s=null;SUBJECTS.forEach(function(x){if(x.q
  var d=h('div');d.appendChild(top(set.title,answered+' / '+set.items.length+' answered'+(set.key?' · '+correct+' correct':''),function(){go(bk)}));d.appendChild(w);return d}
 applyContent(contentCache());snapIt();applyQE(qeCache());applyTheme();render();bgPull();refreshQE();refreshContent();newsPull();
 /* swipe: left = next, right = previous (nav is ltr) */
-(function(){var x0=null,y0=0;app.addEventListener('touchstart',function(e){var t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
+(function(){var x0=null,y0=0;app.addEventListener('touchstart',function(e){var t=e.touches[0];x0=t.clientX;y0=t.clientY;if(e.target&&e.target.closest&&e.target.closest('.atl-grid'))x0=null},{passive:true});
 app.addEventListener('touchend',function(e){if(x0===null)return;var t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.5)return;if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;var b=app.querySelector('.atl-pn');if(!b)return;var bt=b.querySelectorAll('.atl-btn');if(bt.length<2)return;var tgt=dx<0?bt[1]:bt[0];if(tgt.getAttribute('data-done'))return;if(!tgt.disabled)tgt.click()},{passive:true})})();
 /* v7: swipe between tabs (passive listeners, horizontal intent only, RTL order: tab bar runs right to left, content follows the finger, so swipe right = tab on the left) */
 (function(){var sx=0,sy=0,st=0,ok=false;
