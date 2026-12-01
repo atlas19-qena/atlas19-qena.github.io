@@ -116,6 +116,6 @@ function open(){
  var host=el('div');s.body.appendChild(host);feed(host,{noBanner:true})}
 function btn(k,n){if(!ok()||!canSee())return null;var b=el('button','fr-btn');b.type='button';b.appendChild(ico('chat','fr-bi'));b.appendChild(el('span','','نقاش السؤال'));b.onclick=function(){thread(k+'|'+n)};return b}
 function recent(){if(!ok()||!canSee())return Promise.reject(0);return call('atlas_forum_recent',{})}
-function mark(k,n){if(!ok()||!canSee())return null;var b=el('button','fr-mk');b.type='button';b.title='نقاش السؤال';b.setAttribute('aria-label','نقاش السؤال في المنتدى');b.appendChild(ico('chat','fr-mki'));b.onclick=function(e){e.stopPropagation();thread(k+'|'+n)};return b}
+function mark(k,n){if(!ok()||!canSee())return null;var b=el('button','fr-mk');b.type='button';b.title='نقاش السؤال';b.setAttribute('aria-label','نقاش السؤال في المنتدى');b.appendChild(ico('chat','fr-mki'));b.appendChild(el('span','fr-mkt','نقاش'));b.onclick=function(e){e.stopPropagation();thread(k+'|'+n)};return b}
 window.AtlForum={open:open,feed:feed,ask:ask,thread:thread,btn:btn,mark:mark,close:close,recent:recent,canSee:canSee};
 })();
