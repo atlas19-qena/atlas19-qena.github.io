@@ -64,6 +64,8 @@ function after(){try{var h=H();if(!h)return;ens();
  var mc=document.querySelector('.ad-mc');var oc=document.querySelector('.pts-card');
  if(oc&&(!h.perm('points')||!mc||oc.parentNode!==mc.parentNode))oc.remove();
  if(mc&&who()&&h.perm('points')&&!document.querySelector('.pts-card')){var c=card();mc.parentNode.insertBefore(c,mc);get()}
+ var zn=document.querySelector('.zh .zn');
+ if(zn&&who()&&!zn.querySelector('.pts-pill')){var q=el('span','pts-pill pts-pill-prof');q.setAttribute('aria-label','رصيد النقاط');q.style.marginTop='8px';q.style.display='inline-flex';q.appendChild(el('span','pts-pill-s',''));q.appendChild(el('b','pts-bal',String(shown())));zn.appendChild(q);get()}
  var tp=document.querySelector('.top');
  if(tp&&who()&&!tp.querySelector('.pts-pill')){var bl=tp.querySelector('.bell');var pl=el('span','pts-pill');pl.setAttribute('aria-label','رصيد النقاط');pl.appendChild(el('span','pts-pill-s',''));pl.appendChild(el('b','pts-bal',String(shown())));if(bl)tp.insertBefore(pl,bl);else tp.appendChild(pl)}
 }catch(e){}}
