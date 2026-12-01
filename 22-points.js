@@ -54,6 +54,8 @@ function dlg(){var p=who();if(!p)return;var ov=el('div','atl-ov'),bx=el('div','a
 function after(){try{var h=H();if(!h)return;ens();
  var host=document.querySelector('.pm-acct .pm-bd'),dk=document.querySelector('.dk-ac');
  if((host||dk)&&who()&&!document.querySelector('.pts-card')){var c=card();if(host)host.parentNode.insertBefore(c,host);else dk.appendChild(c);get()}
+ var tp=document.querySelector('.top');
+ if(tp&&who()&&!tp.querySelector('.pts-pill')){var bl=tp.querySelector('.bell');var pl=el('span','pts-pill');pl.setAttribute('aria-label','رصيد النقاط');pl.appendChild(el('span','pts-pill-s','★'));pl.appendChild(el('b','pts-bal',String(shown())));if(bl)tp.insertBefore(pl,bl);else tp.appendChild(pl)}
  var mc=document.querySelector('.ad-mc');
  if(mc&&h.perm('points')&&!document.querySelector('.pts-adm')){var b=el('button','atl-card ad-mc pts-adm');b.type='button';var s=el('span','');s.style.flex='1';s.appendChild(el('div','t','إضافة نقاط'));s.appendChild(el('div','s','زوّد نقاط لأي طالب'));b.appendChild(s);b.onclick=dlg;mc.parentNode.appendChild(b)}
 }catch(e){}}
