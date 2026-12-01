@@ -132,7 +132,7 @@ function enhance(){
  var use=rs.slice(0,n);
  var same=hero&&hero.parentNode&&used.length===use.length&&used.every(function(r,i){return r===use[i].el});
  if(!same){build(con,use);used=use.map(function(x){return x.el})}
- if(fl&&hero)hero.style.visibility='hidden';
+ /* the card stays in place while the flash shows, so no empty gap */
  var hide={};use.forEach(function(x){hide[x.t]=1});
  rs.forEach(function(x){var w=hide[x.t]?'none':'';if(x.el.style.display!==w)x.el.style.display=w});
  ticker(rs);
