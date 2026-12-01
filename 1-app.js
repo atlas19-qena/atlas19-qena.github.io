@@ -1175,9 +1175,10 @@ function applyQE(list){QE=Array.isArray(list)?list.filter(function(e){return e&&
 function qeCache(){try{return JSON.parse(lsget('atlas.qe')||'[]')}catch(e){return []}}
 function cpr(){var p=profs()[CUR];return(p&&p.dh&&CUR&&CUR!=='~guest')?p:null}
 function refreshQE(force){var cp=cpr();if(!cp)return Promise.resolve();return rpc('atlas_q_edits_get',{p_name:cp.name,p_pin:cp.dh}).then(function(r){if(!Array.isArray(r))return;var s=JSON.stringify(r);if(force||s!==(lsget('atlas.qe')||'[]')){lsset('atlas.qe',s);applyQE(r);render()}}).catch(function(){})}
-function contentCache(){try{var o=JSON.parse(lsget('atlas.content')||'null');return o&&typeof o==='object'?o:null}catch(e){return null}}
+function scrubC(o){if(o&&typeof o==='object'&&!ISADM&&o.imports&&o.imports.length)o.imports=[];return o}
+function contentCache(){try{var o=JSON.parse(lsget('atlas.content')||'null');if(o&&typeof o==='object'){if(!ISADM&&o.imports&&o.imports.length){scrubC(o);lsset('atlas.content',JSON.stringify(o))}return o}return null}catch(e){return null}}
 function applyContent(d){if(!d)return;try{if(window.AtlContent)window.AtlContent.apply(SUBJECTS,SETS,d)}catch(e){}}
-function refreshContent(force){var cp=cpr();if(!cp)return Promise.resolve();return rpc('atlas_content_get',{p_name:cp.name,p_pin:cp.dh}).then(function(r){if(!r||typeof r!=='object'||r.status)return;var s=JSON.stringify(r);if(force||s!==(lsget('atlas.content')||'')){lsset('atlas.content',s);applyContent(r);snapIt();applyQE(qeCache());render()}}).catch(function(){})}
+function refreshContent(force){var cp=cpr();if(!cp)return Promise.resolve();return rpc('atlas_content_get',{p_name:cp.name,p_pin:cp.dh}).then(function(r){if(!r||typeof r!=='object'||r.status)return;scrubC(r);var s=JSON.stringify(r);if(force||s!==(lsget('atlas.content')||'')){lsset('atlas.content',s);applyContent(r);snapIt();applyQE(qeCache());render()}}).catch(function(){})}
 function sectionRows(){var rows=(window.__ATLSEC||[]).slice(),seen={},out=[];
  rows.forEach(function(r){if(!r||!r.id)return;seen[r.id]=1;var x=null;SUBJECTS.forEach(function(y){if(y.id===r.id)x=y});
   out.push({id:r.id,name:(x&&x.name)||r.name||r.id,emoji:(x&&x.emoji)||r.emoji||'',sort:(typeof r.sort==='number')?r.sort:(x&&typeof x.sort==='number'?x.sort:null),soon:x?!!x.soon:!!r.soon,hidden:!!r.hidden,base:!!r.base,dyn:!r.base,set_id:r.set_id||null,q:x?x.quizzes.slice():(r.set_id?[r.set_id]:[]),pages:x?((x.pages||[]).length):0})});
@@ -1234,7 +1235,7 @@ function admgrView(){var pr=profs()[CUR];var w=h('div',{class:'atl-wrap',style:'
   admins.forEach(function(u){
    var permsAr=(u.perms||[]).map(function(k){var f=PLBL.filter(function(p){return p[0]===k})[0];return f?f[1]:k});
    var row=h('div',{style:'padding:10px 0;border-top:1px solid var(--line)'},[h('div',{style:'font-weight:700'},[u.name]),h('div',{class:'atl-sm'},[permsAr.length?permsAr.join(' · '):'من غير صلاحيات محددة'])]);
-   if(u.name!==pr.name&&u.name!=='احمد كرم'){
+   if(u.name!==pr.name&&!u.protected&&!u.owner){
     var eb=h('button',{type:'button',class:'atl-btn',style:'padding:5px 12px;font-size:13px;margin:6px 0 0 6px'},['تعديل']);
     eb.addEventListener('click',function(){nm.value=u.name;cbs.forEach(function(x){x.cb.checked=(u.perms||[]).indexOf(x.cb.value)>=0});window.scrollTo(0,0);sayN('اتحمّلت بيانات "'+u.name+'" في الفورم فوق، عدّل ودوس حفظ.',true)});
     var rb=h('button',{type:'button',class:'atl-btn',style:'padding:5px 12px;font-size:13px;margin-top:6px'},['إزالة الأدمن']);
