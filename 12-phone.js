@@ -66,8 +66,11 @@ window.__PMX=function(A){
   var lg=A.lastGet(),lfn=function(){A.go('study')};
   if(lg){lfn=function(){A.setGoPos(lg.p);A.go(lg.v)}}
   var gtxt=gn>=GOAL?'خلصت هدف النهارده 👏':(gn?'فاضل '+(GOAL-gn)+' سؤال':'لسه ما حليتش أسئلة النهارده');
+  var fcard=(window.AtlForum&&AtlForum.canSee&&AtlForum.canSee())?('<button type="button" class="fr-fb fr-hb" data-a="forum">'
+  +'<span class="fr-fba">'+ti('message-report',38,1.6)+'</span>'
+  +'<span class="fr-fbt"><b>منتدى الأسئلة</b><span class="fr-fben">Questions Forum</span><small class="fr-hmsub">اسأل وناقش أسئلة المحاضرات مع زمايلك، من غير ما حد يعرف اسمك</small></span></button>'):'';
   var html='<div class="card ban"><div class="art"></div><div class="tx"><h1>مع <em>أطلس</em> .. طريقك للنجاح</h1><button type="button" class="go" data-a="last">'+ti('player-play',13)+' أكمل من حيث وقفت</button></div></div>'
-  +'<div class="card goal">'+tile('target-arrow',44,26)+'<div class="t"><b>هدفك اليومي</b><small>'+esc(gtxt)+'</small></div><div class="ring" style="margin-right:auto;background:conic-gradient(var(--gd) 0 '+gp+'%,var(--chip) 0)"><span>'+Math.min(gn,GOAL)+'/'+GOAL+'</span></div></div>'
+  +fcard
   +'<div class="mini"><div class="card">'+tile('circle-check',38,22)+'<div><b>'+esc(acc)+'</b><small>نسبة الصح · '+a+' سؤال</small></div></div><button type="button" class="card" data-a="fav" style="text-align:inherit;font:inherit;color:inherit;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 12px">'+tile('star',38,22)+'<div><b>'+A.favItems().length+'</b><small>المفضلة</small></div></button></div>'
   +'<div class="g2">'
   +'<button type="button" class="card hc on" data-a="study"><span class="ct c7">'+ti('books',28)+'</span><h3>المذاكرة</h3><p>ابدأ المذاكرة الآن</p></button>'
@@ -80,7 +83,8 @@ window.__PMX=function(A){
   if(news.length){html+='<div class="sec">News</div><div class="card list pm-news">'+news.map(function(x,i){return '<div class="row pm-nr" data-i="'+i+'" style="height:auto;min-height:54px;padding:10px 12px"><div class="t"><b style="font-size:13.5px;line-height:1.6">'+esc(x.t)+'</b><small>'+esc(x.d)+'</small></div>'+((x.v||x.rp)?'<span class="chev">'+ti('chevron-left',20)+'</span>':'')+'</div>'}).join('')+'</div>'}
   var pg=page(0,html,{cls:'h'});
   var con=pg.con;
-  var map={last:lfn,fav:function(){A.go('fav')},study:function(){A.go('study')},prog:function(){A.go('prog')},mist:function(){A.go('mist')},rcfg:function(){A.go('rcfg')},sug:function(){A.go('sug')}};
+  var map={last:lfn,fav:function(){A.go('fav')},study:function(){A.go('study')},prog:function(){A.go('prog')},mist:function(){A.go('mist')},rcfg:function(){A.go('rcfg')},sug:function(){A.go('sug')},forum:function(){A.go('forum')}};
+  
   [].forEach.call(con.querySelectorAll('[data-a]'),function(b){b.addEventListener('click',function(e){e.stopPropagation();map[b.getAttribute('data-a')]()})});
   [].forEach.call(con.querySelectorAll('.pm-nr'),function(r){var x=news[+r.getAttribute('data-i')];if(x&&(x.v||x.rp)){r.style.cursor='pointer';r.addEventListener('click',function(){A.newsOpen(x)})}});
   return pg.root};
@@ -243,18 +247,20 @@ window.__PMX=function(A){
    +r('target','الهدف اليومي','كام سؤال كل يوم',stp(GOAL,'g-','g+'))
    +r('moon','الوضع الليلي','فاتح / ليلي','<span class="tog'+(dk?' on':'')+'" data-a="thm" role="switch" aria-checked="'+dk+'" tabindex="0" aria-label="الوضع الليلي"><i></i></span>')
    +r('photo-edit','تعديل صورة الخلفية','اضغط هنا لوضع صورة في الشاشة الرئيسية',ch,'av')
+   +(window.AtlForum&&AtlForum.canSee&&AtlForum.canSee()?r('message-report','منتدى الأسئلة','نقاش مجهول على الأسئلة',ch,'forum'):'')
    +(X.isAdm()?r('user','لوحة الأدمن','دخول، بلاغات، محرر الأسئلة',ch,'admin'):'')
    +r('logout','تسجيل الخروج','تبديل الحساب',ch,'logout');
   var hb='<div class="card hbtn" data-a="help" role="button" tabindex="0" style="cursor:pointer">'+tile('help-circle',40,24)+'<div class="t"><b>المساعدة</b><small>أسئلة شائعة · اقتراح أو شكوى</small></div><span class="chev">'+ti('chevron-left',20)+'</span></div>';
   var pg=page(2,hd2('حسابي','بياناتك وإعدادات التطبيق في صفحة واحدة')+prof+kp+'<div class="card list">'+rows+'</div><div class="pm-bd"></div>'+hb);
   pg.root.classList.add('pm-acct');
   try{var bs=X.bdSummary();if(bs)pg.con.querySelector('.pm-bd').appendChild(bs)}catch(e){}
-  wire(pg.con,{soon:function(){A.soon()},xfer:function(){A.go('xfer')},av:function(){X.avDlg()},exam:function(){A.examDlg()},fav:function(){A.go('fav')},help:function(){A.go('help')},admin:function(){A.go('admin')},
+  wire(pg.con,{soon:function(){A.soon()},xfer:function(){A.go('xfer')},av:function(){X.avDlg()},exam:function(){A.examDlg()},forum:function(){A.go('forum')},fav:function(){A.go('fav')},help:function(){A.go('help')},admin:function(){A.go('admin')},
    'g-':function(){X.goalSet(A.goalTarget()-5)},'g+':function(){X.goalSet(A.goalTarget()+5)},
    thm:function(b){if(b&&b.classList){b.classList.toggle('on');b.setAttribute('aria-checked',String(b.classList.contains('on')))}setTimeout(function(){themeGo(b)},260)},
    forget:function(){X.forget()},logout:function(){X.logout()}});
   return pg.root};
  P.lb=function(){var pg=page(2,hd2('الترتيب','النقاط والترتيب في ATLAS 19',[['حسابي','acct'],['الترتيب']])+'<div class="lb-host"></div>');wire(pg.con,{});if(window.AtlLb)window.AtlLb.mount(pg.con.querySelector('.lb-host'));return pg.root};
+ P.forum=function(){if(!(window.AtlForum&&AtlForum.canSee&&AtlForum.canSee()))return P.home();var pg=page(0,hd2('منتدى الأسئلة','اسأل وناقش أسئلة المحاضرات مع زمايلك، من غير ما حد يعرف اسمك',[['الرئيسية','home'],['المنتدى']])+'<div class="fr-feedhost"></div>');wire(pg.con,{});try{if(window.AtlForum&&AtlForum.feed)AtlForum.feed(pg.con.querySelector('.fr-feedhost'))}catch(e){}return pg.root};
  P.mist=function(v){
   var X=A.X,sid=v.length>5?v.slice(5):'';if(['mod','prac'].indexOf(sid)>=0)sid='';if(sid&&!A.subj(sid))sid='';
   var F=X.DKMF;if(sid!==F.last){F.s=sid;F.last=sid;F.n=30}
