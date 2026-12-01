@@ -26,13 +26,14 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 window.addEventListener('online',function(){sched(1500)});
 function get(){ens();var p=who();if(!p)return;H().rpc('atlas_pts_get',{p_name:p.name,p_pin:p.dh}).then(function(r){if(r&&r.status==='ok')setBal(r)}).catch(function(){})}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-function card(){var c=el('div','pts-card');var hd=el('div','pts-hd');hd.appendChild(el('b','','نقاطي'));hd.appendChild(el('span','pts-chip','ATLAS'));c.appendChild(hd);
+function card(){var c=el('div','pts-card');var hd=el('div','pts-hd');var cn=el('span','pts-coin');hd.appendChild(cn);hd.appendChild(el('b','pts-ttl','نقاطي'));hd.appendChild(el('span','pts-chip','ATLAS'));c.appendChild(hd);
  var big=el('div','pts-big');big.appendChild(el('b','pts-bal',String(shown())));big.appendChild(el('small','','نقطة'));c.appendChild(big);
  var sm=el('div','pts-sm');sm.appendChild(document.createTextNode('دقايق المذاكرة المحسوبة النهاردة: '));sm.appendChild(el('b','pts-mn',String((BAL&&BAL.m)|0)));sm.appendChild(document.createTextNode(' من 240'));c.appendChild(sm);
  var bt=el('button','pts-bt','إزاي أكسب نقاط؟');bt.type='button';var ls=el('div','pts-ls');ls.style.display='none';
  [['إجابة صح (أول مرة للسؤال)','+2'],['إجابة غلط (أول مرة للسؤال)','+1'],['مراجعة سؤال غلط','+1'],['كل دقيقة مذاكرة على المنصة','+1'],['إنهاء اختبار كامل بكل أسئلته','+5'],['تسليم الاختبار','+10'],['شارة جديدة','+10']].forEach(function(x){var r=el('div','pts-r');r.appendChild(el('span','',x[0]));r.appendChild(el('b','',x[1]));ls.appendChild(r)});
  ls.appendChild(el('div','pts-sm','كل سؤال ياخد نقاطه مرة واحدة. نقاط المذاكرة بتتحسب وانت شغال على الموقع بس، وحدها الأقصى 240 دقيقة في اليوم.'));
- bt.onclick=function(){ls.style.display=ls.style.display==='none'?'block':'none'};c.appendChild(bt);c.appendChild(ls);return c}
+ bt.onclick=function(){ls.style.display=ls.style.display==='none'?'block':'none'};c.appendChild(bt);c.appendChild(ls);
+ var ad=el('div','pts-adtools');var ab=el('button','pts-ab','إضافة نقاط لطالب');ab.type='button';ab.onclick=dlg;ad.appendChild(ab);c.appendChild(ad);return c}
 function dlg(){var p=who();if(!p)return;var ov=el('div','atl-ov'),bx=el('div','atl-dlg pts-dlg');ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
  bx.appendChild(el('div','atl-dt','إضافة نقاط لطالب'));
  var q=el('input','pts-in');q.placeholder='دوّر على الاسم';var lst=el('div','pts-ul');var sel=el('div','pts-sel','اختار طالب من القايمة');var n=el('input','pts-in');n.type='number';n.placeholder='عدد النقاط';n.inputMode='numeric';var nt=el('input','pts-in');nt.placeholder='ملاحظة (اختياري)';nt.maxLength=120;var msg=el('div','pts-sm','');
@@ -53,13 +54,15 @@ function dlg(){var p=who();if(!p)return;var ov=el('div','atl-ov'),bx=el('div','a
  H().rpc('atlas_pts_admin_users',{p_name:p.name,p_pin:p.dh}).then(function(r){if(r&&r.status==='ok'){users=r.users||[];draw()}else msg.textContent='مفيش صلاحية.'}).catch(function(){msg.textContent='مفيش اتصال.'})}
 function after(){try{var h=H();if(!h)return;ens();
  var host=document.querySelector('.pm-acct .pm-bd'),dk=document.querySelector('.dk-ac');
- if((host||dk)&&who()&&!document.querySelector('.pts-card')){var c=card();if(host)host.parentNode.insertBefore(c,host);else dk.appendChild(c);get()}
+ var oc=document.querySelector('.pts-card');if(oc&&!h.perm('points'))oc.remove();
+ if((host||dk)&&who()&&h.perm('points')&&!document.querySelector('.pts-card')){var c=card();if(host)host.parentNode.insertBefore(c,host);else dk.appendChild(c);get()}
  var tp=document.querySelector('.top');
- if(tp&&who()&&!tp.querySelector('.pts-pill')){var bl=tp.querySelector('.bell');var pl=el('span','pts-pill');pl.setAttribute('aria-label','رصيد النقاط');pl.appendChild(el('span','pts-pill-s','★'));pl.appendChild(el('b','pts-bal',String(shown())));if(bl)tp.insertBefore(pl,bl);else tp.appendChild(pl)}
+ if(tp&&who()&&!tp.querySelector('.pts-pill')){var bl=tp.querySelector('.bell');var pl=el('span','pts-pill');pl.setAttribute('aria-label','رصيد النقاط');pl.appendChild(el('span','pts-pill-s',''));pl.appendChild(el('b','pts-bal',String(shown())));if(bl)tp.insertBefore(pl,bl);else tp.appendChild(pl)}
  var mc=document.querySelector('.ad-mc');
  if(mc&&h.perm('points')&&!document.querySelector('.pts-adm')){var b=el('button','atl-card ad-mc pts-adm');b.type='button';var s=el('span','');s.style.flex='1';s.appendChild(el('div','t','إضافة نقاط'));s.appendChild(el('div','s','زوّد نقاط لأي طالب'));b.appendChild(s);b.onclick=dlg;mc.parentNode.appendChild(b)}
 }catch(e){}}
 setTimeout(function(){ens();flush();get()},4000);
+try{var _t=0;new MutationObserver(function(){if(_t)return;_t=setTimeout(function(){_t=0;after()},120)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 window.AtlPts={after:after,
  q:function(id,n,ok){add({k:'q',r:String(id)+'|'+n,c:ok?1:0})},
  rv:function(id,n){add({k:'rv',r:String(id)+'|'+n+'|'+day()})},
