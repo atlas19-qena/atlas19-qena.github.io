@@ -8,7 +8,7 @@ function sq(){try{H().lsset('atlas.ptq.'+CU,JSON.stringify(Q.slice(-500)))}catch
 function ev(x){return x.k==='q'?(x.c?2:1):x.k==='rv'?1:x.k==='fx'?5:x.k==='cl'?10:x.k==='bd'?10:x.k==='mn'?1:x.k==='fp'?2:0}
 function pend(){var n=0;Q.forEach(function(x){n+=ev(x)});return n}
 function shown(){return Math.max(0,((BAL&&BAL.b)|0)+pend())}
-function paint(){[].forEach.call(document.querySelectorAll('.pts-bal'),function(e){e.textContent=String(shown())});[].forEach.call(document.querySelectorAll('.pts-mn'),function(e){e.textContent=String((BAL&&BAL.m)|0)})}
+function paint(){var ok=!!BAL||Q.length>0;[].forEach.call(document.querySelectorAll('.pts-bal'),function(e){e.textContent=ok?String(shown()):''});[].forEach.call(document.querySelectorAll('.pts-mn'),function(e){e.textContent=String((BAL&&BAL.m)|0)})}
 function setBal(r){BAL={e:r.earned|0,s:r.spent|0,b:r.balance|0,m:r.mn_today|0};try{H().lsset('atlas.ptb.'+CU,JSON.stringify(BAL))}catch(e){}paint()}
 function sched(ms){clearTimeout(TM);TM=setTimeout(flush,ms||5000)}
 function flush(){ens();var p=who();if(!p||BUSY)return;if(!Q.length)return;var b=Q.slice(0,100),me=CU;BUSY=true;
@@ -27,7 +27,7 @@ window.addEventListener('online',function(){sched(1500)});
 function get(){ens();var p=who();if(!p)return;H().rpc('atlas_pts_get',{p_name:p.name,p_pin:p.dh}).then(function(r){if(r&&r.status==='ok')setBal(r)}).catch(function(){})}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function card(){var c=el('div','pts-card');var hd=el('div','pts-hd');var cn=el('span','pts-coin');hd.appendChild(cn);hd.appendChild(el('b','pts-ttl','نقاطي'));hd.appendChild(el('span','pts-chip','ATLAS'));c.appendChild(hd);
- var big=el('div','pts-big');big.appendChild(el('b','pts-bal',String(shown())));big.appendChild(el('small','','نقطة'));c.appendChild(big);
+ var big=el('div','pts-big');big.appendChild(el('b','pts-bal',BAL?String(shown()):''));big.appendChild(el('small','','نقطة'));c.appendChild(big);
  var sm=el('div','pts-sm');sm.appendChild(document.createTextNode('دقايق المذاكرة المحسوبة النهاردة: '));sm.appendChild(el('b','pts-mn',String((BAL&&BAL.m)|0)));sm.appendChild(document.createTextNode(' من 240'));c.appendChild(sm);
  var bt=el('button','pts-bt','إزاي أكسب نقاط؟');bt.type='button';var ls=el('div','pts-ls');ls.style.display='none';
  [['إجابة صح (أول مرة للسؤال)','+2'],['إجابة غلط (أول مرة للسؤال)','+1'],['مراجعة سؤال غلط','+1'],['كل دقيقة مذاكرة على المنصة','+1'],['إنهاء اختبار كامل بكل أسئلته','+5'],['تسليم الاختبار','+10'],['شارة جديدة','+10']].forEach(function(x){var r=el('div','pts-r');r.appendChild(el('span','',x[0]));r.appendChild(el('b','',x[1]));ls.appendChild(r)});
@@ -65,11 +65,11 @@ function after(){try{var h=H();if(!h)return;ens();
  if(oc&&(!h.perm('points')||!mc||oc.parentNode!==mc.parentNode))oc.remove();
  if(mc&&who()&&h.perm('points')&&!document.querySelector('.pts-card')){var c=card();mc.parentNode.insertBefore(c,mc);get()}
  var zn=document.querySelector('.zh .zn');
- if(zn&&who()&&!zn.querySelector('.pts-pill')){var q=el('span','pts-pill pts-pill-prof');q.setAttribute('aria-label','رصيد النقاط');q.style.marginTop='8px';q.style.display='inline-flex';q.appendChild(el('span','pts-pill-s',''));q.appendChild(el('b','pts-bal',String(shown())));zn.appendChild(q);get()}
+ if(zn&&who()&&!zn.querySelector('.pts-pill')){var q=el('span','pts-pill pts-pill-prof');q.setAttribute('aria-label','رصيد النقاط');q.style.marginTop='8px';q.style.display='inline-flex';q.appendChild(el('span','pts-pill-s',''));q.appendChild(el('b','pts-bal',BAL?String(shown()):''));zn.appendChild(q);get()}
  var tp=document.querySelector('.top');
- if(tp&&who()&&!tp.querySelector('.pts-pill')){var bl=tp.querySelector('.bell');var pl=el('span','pts-pill');pl.setAttribute('aria-label','رصيد النقاط');pl.appendChild(el('span','pts-pill-s',''));pl.appendChild(el('b','pts-bal',String(shown())));if(bl)tp.insertBefore(pl,bl);else tp.appendChild(pl)}
+ if(tp&&who()&&!tp.querySelector('.pts-pill')){var bl=tp.querySelector('.bell');var pl=el('span','pts-pill');pl.setAttribute('aria-label','رصيد النقاط');pl.appendChild(el('span','pts-pill-s',''));pl.appendChild(el('b','pts-bal',BAL?String(shown()):''));if(bl)tp.insertBefore(pl,bl);else tp.appendChild(pl)}
  var dk=document.querySelector('.dk-top');
- if(dk&&who()&&!dk.querySelector('.pts-pill')){var sp=dk.querySelector('.dk-sp');var pl2=el('span','pts-pill');pl2.setAttribute('aria-label','رصيد النقاط');pl2.appendChild(el('span','pts-pill-s',''));pl2.appendChild(el('b','pts-bal',String(shown())));if(sp)dk.insertBefore(pl2,sp);else dk.appendChild(pl2);get()}
+ if(dk&&who()&&!dk.querySelector('.pts-pill')){var sp=dk.querySelector('.dk-sp');var pl2=el('span','pts-pill');pl2.setAttribute('aria-label','رصيد النقاط');pl2.appendChild(el('span','pts-pill-s',''));pl2.appendChild(el('b','pts-bal',BAL?String(shown()):''));if(sp)dk.insertBefore(pl2,sp);else dk.appendChild(pl2);get()}
 }catch(e){}}
 setTimeout(function(){ens();flush();get()},4000);
 try{var _t=0;new MutationObserver(function(){if(_t)return;_t=setTimeout(function(){_t=0;after()},120)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
