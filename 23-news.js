@@ -3,6 +3,7 @@
    the app already rendered, no server calls. */
 (function(){
 var CSS=`
+.pm-news,.sec:has(+.pm-news),.nwt{display:none!important}
 .nwc{position:relative;margin-bottom:12px;animation:nwin .55s cubic-bezier(.2,.9,.3,1.2) both}
 .nwv{position:relative;overflow:hidden;border-radius:18px;box-shadow:0 0 0 1.5px #ffd24a,0 10px 22px rgba(11,26,61,.45),0 0 22px rgba(255,210,74,.25)}
 .nws{display:flex;direction:ltr;align-items:stretch;transition:transform .45s cubic-bezier(.25,.85,.3,1);will-change:transform;touch-action:pan-y}
@@ -128,7 +129,7 @@ function enhance(){
  var con=document.querySelector('.con.h');if(!con)return;
  var rs=rows();if(!rs.length)return;
  /* the card carries the latest items and always leaves at least one for the list below */
- var n=rs.length===1?1:Math.min(4,Math.max(1,rs.length-1));
+ var n=Math.min(5,rs.length);
  var use=rs.slice(0,n);
  var same=hero&&hero.parentNode&&used.length===use.length&&used.every(function(r,i){return r===use[i].el});
  if(!same){build(con,use);used=use.map(function(x){return x.el})}
