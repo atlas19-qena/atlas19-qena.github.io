@@ -63,7 +63,7 @@ window.AtlNews=function(c){
    items.forEach(function(x){
     var row=h('div',{style:'padding:10px 0;border-top:1px solid var(--line)'},[
      h('div',{style:'display:flex;gap:8px;align-items:flex-start;justify-content:space-between'},[
-      h('b',{style:'font-size:14px;line-height:1.6'},[x.title]),
+      h('b',{style:'font-size:14px;line-height:1.6'},[(x.pinned?'📌 ':'')+x.title]),
       h('span',{class:'ad-chip'+(x.published?'':' amber')},[x.published?'منشور':'مسودة'])
      ]),
      h('div',{class:'atl-sm'},[fdate(x.created_at)+(x.created_by?' · '+x.created_by:'')]),
@@ -73,6 +73,10 @@ window.AtlNews=function(c){
         var nb=x.published?'إلغاء النشر':'نشر';
         rpc('atlas_admin_news_edit',{p_name:pr.name,p_pin:pr.dh,p_id:x.id,p:{title:x.title,body:x.body||'',link:x.link||'',published:!x.published}}).then(function(rr){
          if(rr&&rr.id){if(!x.published&&window.AtlPushSend){window.AtlPushSend(pr,x.title,x.body||'').then(function(y){if(y&&y.ok)say('اتنشر واتبعت إشعار لـ '+y.sent+' جهاز',true)})}load();if(window.AtlNewsPull)window.AtlNewsPull(true)}else{say('ماتحفظش، جرب تاني',false)}})}},[x.published?'إلغاء النشر':'نشر']),
+      h('button',{type:'button',class:'atl-btn',style:'flex:none;padding:6px 14px;font-size:13px',onclick:function(){
+        var bb=this;bb.disabled=true;
+        rpc('atlas_admin_news_pin',{p_name:pr.name,p_pin:pr.dh,p_id:x.id,p_pinned:!x.pinned}).then(function(rr){
+         if(rr&&rr.status==='ok'){say(x.pinned?'اتشال التثبيت ✓':'اتثبت ✓ وهيظهر الأول في كارت الأخبار',true);load();if(window.AtlNewsPull)window.AtlNewsPull(true)}else{bb.disabled=false;say('ماتثبتش، جرب تاني',false)}}).catch(function(){bb.disabled=false;say('مفيش اتصال، جرب تاني',false)})}},[x.pinned?'إلغاء التثبيت':'📌 تثبيت']),
       h('button',{type:'button',class:'atl-btn',style:'flex:none;padding:6px 14px;font-size:13px;color:#b23b3b',onclick:function(){
         var b=this;
         if(!b.dataset.arm){b.dataset.arm='1';b.textContent='متأكد؟ دوس تاني';setTimeout(function(){delete b.dataset.arm;b.textContent='حذف'},4000);return}
