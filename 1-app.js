@@ -1369,7 +1369,7 @@ function aiExplain(sid,it,sel){if(!AIX.on||!it)return null;
   .then(function(r){return r.json().catch(function(){return {status:'error'}})}).then(function(r){
    if(r.status==='ok'&&r.text){AIC[ck]=r.text;show('ok',r.text)}
    else if(r.status==='review')show('rev','الإجابة دي محتاجة مراجعة. الذكاء الاصطناعي مش متأكد منها، فمعرضتش شرح غلط. اتسجلت عشان تتراجع.');
-   else if(r.status==='busy')show('busy','الخدمة مشغولة دلوقتي. جرّب تاني بعد دقيقة.',1);
+   else if(r.status==='busy')show('busy','الشرح مش متاح دلوقتي. جرّب تاني بعد شوية.',1);
    else if(r.status==='limit')show('busy','خلصت عدد الشروحات المسموح النهارده. جرّب بكرة.');
    else if(r.status==='auth')show('err','مقدرتش أتأكد من حسابك. سجّل خروج وادخل تاني.');
    else show('err','حصلت مشكلة. جرّب تاني.',1)})
