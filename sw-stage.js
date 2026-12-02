@@ -35,3 +35,10 @@ self.addEventListener('fetch',function(e){
   });
  }));
 });
+
+/* The page sends the list of versioned files it just loaded; keep them so the next visit starts from the device cache. */
+self.addEventListener('message',function(e){
+ var d=e.data;if(!d||!d.atlCache||!Array.isArray(d.atlCache))return;
+ var list=d.atlCache.slice(0,60).filter(function(x){try{var u=new URL(x);return u.origin===self.location.origin&&u.search.indexOf('v=')>=0&&/\.(js|css|webp|jpg|jpeg|png|svg|woff2?)$/.test(u.pathname)}catch(z){return false}});
+ e.waitUntil(caches.open(AC).then(function(c){return Promise.all(list.map(function(x){return c.match(x).then(function(h){return h||c.add(x)}).catch(function(){})}))}));
+});
