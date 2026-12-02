@@ -38,7 +38,7 @@ var CSS=`
 @keyframes nwsh{0%{left:-40%}60%,100%{left:140%}}
 @keyframes nwp{50%{box-shadow:0 0 0 6px rgba(196,0,24,0)}}
 @keyframes nwtk{to{transform:translateX(-100%)}}
-@media (prefers-reduced-motion:reduce){.nwc,.nwh:before,.nwx i,.nwt span,.nwf .nwh{animation:none!important}.nws{transition:none!important}}@media (min-width:768px){.nwc{max-width:844px;margin:8px auto 18px}}@media (min-width:1100px){.nwc{max-width:1024px}}`;
+@media (prefers-reduced-motion:reduce){.nwc,.nwh:before,.nwx i,.nwt span,.nwf .nwh{animation:none!important}.nws{transition:none!important}}@media (min-width:768px){.nwc{width:calc(100% - 56px);max-width:844px;margin:14px auto 20px}}@media (min-width:1100px){.nwc{max-width:1024px}}`;
 var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
 
 function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
