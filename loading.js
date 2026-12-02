@@ -16,4 +16,7 @@
  try{var a=document.getElementById('app')||document.documentElement;mo=new MutationObserver(check);mo.observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
  tm=setInterval(function(){try{count(performance.getEntriesByType('resource'))}catch(e){}check();if(Date.now()-t0>40000){fin=true;clearInterval(tm);if(o.parentNode)o.parentNode.removeChild(o)}},400);
  set(2);
+ /* Repeat visits: register the asset cache worker once the page has loaded (so it never competes with first load). */
+ try{var sw=o.getAttribute('data-sw'),sc=o.getAttribute('data-swscope');
+  if(sw&&'serviceWorker' in navigator){window.addEventListener('load',function(){setTimeout(function(){navigator.serviceWorker.register(sw,sc?{scope:sc}:undefined).catch(function(){})},1500)})}}catch(e){}
 })();
