@@ -36,7 +36,7 @@ function card(){var c=el('div','pts-card');var hd=el('div','pts-hd');var cn=el('
  bt.onclick=function(){ls.style.display=ls.style.display==='none'?'block':'none'};c.appendChild(bt);c.appendChild(ls);
  var ad=el('div','pts-adtools');var ab=el('button','pts-ab','إضافة نقاط لطالب');ab.type='button';ab.onclick=dlg;ad.appendChild(ab);var rb=el('button','pts-ab pts-ab2','ترتيب الطلبة');rb.type='button';rb.onclick=rank;ad.appendChild(rb);c.appendChild(ad);return c}
 function rank(){var p=who();if(!p)return;var ov=el('div','atl-ov'),bx=el('div','atl-dlg pts-dlg');ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
- bx.appendChild(el('div','atl-dt','ترتيب الطلبة بالنقاط'));var lst=el('div','pts-ul pts-rk');var msg=el('div','pts-sm','جاري التحميل...');bx.appendChild(msg);bx.appendChild(lst);
+ bx.appendChild(el('div','atl-dt','ترتيب الطلبة بالنقاط'));var lst=el('div','pts-ul pts-rkl');lst.style.maxHeight='60vh';var msg=el('div','pts-sm','جاري التحميل...');bx.appendChild(msg);bx.appendChild(lst);
  var cl=el('button','atl-btn atl-exno','إغلاق');cl.type='button';var row=el('div','atl-dr');row.appendChild(cl);bx.appendChild(row);
  function close(){ov.classList.add('out');setTimeout(function(){if(ov.parentNode)ov.parentNode.removeChild(ov)},150)}
  cl.onclick=close;ov.onclick=function(e){if(e.target===ov)close()};ov.appendChild(bx);document.body.appendChild(ov);
