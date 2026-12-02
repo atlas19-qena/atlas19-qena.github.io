@@ -18,5 +18,5 @@
  set(2);
  /* Repeat visits: register the asset cache worker once the page has loaded (so it never competes with first load). */
  try{var sw=o.getAttribute('data-sw'),sc=o.getAttribute('data-swscope');
-  if(sw&&'serviceWorker' in navigator){window.addEventListener('load',function(){setTimeout(function(){navigator.serviceWorker.register(sw,sc?{scope:sc}:undefined).catch(function(){})},1500)})}}catch(e){}
+  if(sw&&'serviceWorker' in navigator){window.addEventListener('load',function(){setTimeout(function(){navigator.serviceWorker.register(sw,sc?{scope:sc}:undefined).then(function(){return navigator.serviceWorker.ready}).then(function(rg){var us=[];performance.getEntriesByType('resource').forEach(function(e){if(e.name.indexOf(location.origin)===0&&/\?v=/.test(e.name))us.push(e.name)});if(rg.active&&us.length)rg.active.postMessage({atlCache:us})}).catch(function(){})},1500)})}}catch(e){}
 })();
