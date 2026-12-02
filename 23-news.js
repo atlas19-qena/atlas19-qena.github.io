@@ -38,7 +38,7 @@ var CSS=`
 @keyframes nwsh{0%{left:-40%}60%,100%{left:140%}}
 @keyframes nwp{50%{box-shadow:0 0 0 6px rgba(196,0,24,0)}}
 @keyframes nwtk{to{transform:translateX(-100%)}}
-@media (prefers-reduced-motion:reduce){.nwc,.nwh:before,.nwx i,.nwt span,.nwf .nwh{animation:none!important}.nws{transition:none!important}}`;
+@media (prefers-reduced-motion:reduce){.nwc,.nwh:before,.nwx i,.nwt span,.nwf .nwh{animation:none!important}.nws{transition:none!important}}@media (min-width:768px){.nwc{max-width:844px;margin:8px auto 18px}}@media (min-width:1100px){.nwc{max-width:1024px}}`;
 var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
 
 function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -88,7 +88,7 @@ function go(i,anim){
 function stopT(){if(timer){clearInterval(timer);timer=null}}
 function startT(){stopT();if(nsl<2||reduced())return;timer=setInterval(function(){if(document.hidden)return;go(idx+1)},4500)}
 
-function build(con,use,keep){
+function build(con,use,keep,before){
  keep=keep||0;
  if(hero&&hero.parentNode)hero.parentNode.removeChild(hero);
  hero=el('div',keep?'nwc nwk':'nwc');
@@ -113,7 +113,7 @@ function build(con,use,keep){
   if(p<-18)go(idx+1);else if(p>18)go(idx-1);else go(idx);
   startT()}
  v.addEventListener('touchend',end);v.addEventListener('touchcancel',end);
- if(con.firstChild)con.insertBefore(hero,con.firstChild);else con.appendChild(hero);
+ if(before&&before.parentNode)before.parentNode.insertBefore(hero,before);else if(con.firstChild)con.insertBefore(hero,con.firstChild);else con.appendChild(hero);
  startT();
 }
 
@@ -136,17 +136,18 @@ function ticker(rs){
  if(!nl||document.querySelector('.nwt')||!rs.length)return;
  var t=el('div','nwt');t.appendChild(el('b','','آخر الأخبار'));var d=el('div');
  d.appendChild(el('span','',rs.map(function(x){return x.t}).join('   ◂   ')));
- t.appendChild(d);nl.parentNode.insertBefore(t,nl)}
+ t.appendChild(d);nl.parentNode.insertBefore(t,nl.nextSibling)}
 
 function enhance(){
- var con=document.querySelector('.con.h');if(!con)return;
+ var con=document.querySelector('.con.h'),before=null;
+ if(!con){before=document.querySelector('.atl-wrap.atl-tw')||document.querySelector('.atl-wrap');if(!before)return;con=before.parentNode}
  var rs=rows();if(!rs.length)return;
  /* the card carries the latest items and always leaves at least one for the list below */
  var n=Math.min(5,rs.length);
  var use=rs.slice(0,n);
  var key=use.map(function(x){return x.t+'~'+(x.p?1:0)}).join('|');
- var same=hero&&hero.parentNode&&key===usedK;
- if(!same){var kp=(key===usedK&&idx<use.length)?idx:0;build(con,use,kp);usedK=key}
+ var same=hero&&hero.isConnected&&key===usedK;
+ if(!same){var kp=(key===usedK&&idx<use.length)?idx:0;build(con,use,kp,before);usedK=key}
  /* the card stays in place while the flash shows, so no empty gap */
  var hide={};use.forEach(function(x){hide[x.t]=1});
  rs.forEach(function(x){var w=hide[x.t]?'none':'';if(x.el.style.display!==w)x.el.style.display=w});

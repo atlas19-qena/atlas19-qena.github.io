@@ -943,7 +943,7 @@ function home(){
   sq('c',window.DKPNG[1],'مراجعة الأخطاء',ml.length?ml.length+' سؤال غلط':'مفيش أخطاء لسه',function(){go('mist')}),
   sq('a',window.DKPNG[2],'اقترح',sugInfo().t,sugGo),
   sq('d',window.DKPNG[3],'أكمل من حيث وقفت',lg?(lt2+' · Q'+(lg.p+1)):'لسه ما بدأتش',lfn,!lg)]));
- rpLoad();var NL=srvNews().concat(rpNews(),qnItems(),NEWS).slice(0,4);if(NL.length){var nw=h('div',{class:'atl-news'},[h('h3',{},['News'])]);NL.forEach(function(x){var go1=function(){if(x.rp)rpOpen(x.rp);else go(x.v)};nw.appendChild(h('div',x.v||x.rp?{class:'atl-nl lk'+(x.rp?' rp':''),role:'link',tabindex:'0',onclick:go1,onkeydown:function(e){if(e.key==='Enter')go1()}}:{class:'atl-nl'},[h('span',{class:'atl-nd'},[x.d]),h('span',{class:'atl-nt'},[x.t])]))});wrap.appendChild(nw)}
+ rpLoad();var NL=srvNews().concat(rpNews(),qnItems(),NEWS).slice(0,4);if(NL.length){var nw=h('div',{class:'atl-news pm-news'});NL.forEach(function(x,i){var go1=function(){if(x.rp)rpOpen(x.rp);else go(x.v)};var nr=h('div',{class:'row pm-nr','data-i':String(i),'data-pin':x.p?'1':'0'},[h('div',{class:'t'},[h('b',{},[x.t]),h('small',{},[x.d])])]);if(x.v||x.rp){nr.style.cursor='pointer';nr.addEventListener('click',go1)}nw.appendChild(nr)});wrap.appendChild(nw)}
  
  try{var DKH=h('div',{class:'dk-home'});
  var tl=function(cls,ico,t,sub,fn,soon){var b=h('button',{type:'button',class:'dk-tl '+cls+(soon?' dk-soon':''),onclick:soon?function(){dkSoon()}:fn},[h('span',{class:'dk-tli'}),h('b',{},[t]),h('small',{},[sub]),h('i',{class:'dk-arr'},['\u2190'])]);b.firstChild.innerHTML=TIL[ico];return b};
