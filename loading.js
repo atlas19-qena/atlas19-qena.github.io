@@ -1,0 +1,19 @@
+/* Loading screen progress. Real, measured: counts the site scripts as they finish downloading
+   (browser resource timing), holds at 95% until the app has actually drawn, then fades out. */
+(function(){
+ var o=document.getElementById('atlas-loading');if(!o)return;
+ var bar=o.querySelector('.al-bar i'),pct=o.querySelector('.al-pct');
+ var n=parseInt(o.getAttribute('data-n'),10)||20,seen={},got=0,shown=0,fin=false,mo=null,po=null,tm=null,t0=Date.now();
+ function set(p){p=Math.max(shown,Math.min(100,p));shown=p;if(bar)bar.style.width=p+'%';if(pct)pct.textContent=Math.round(p)+'%'}
+ function rendered(){var a=document.getElementById('app');return !!a&&a.children.length>0&&!a.querySelector('.seo-pre')}
+ function done(){if(fin)return;fin=true;set(100);if(mo)mo.disconnect();if(po)po.disconnect();clearInterval(tm);
+  setTimeout(function(){o.classList.add('done');setTimeout(function(){if(o.parentNode)o.parentNode.removeChild(o)},450)},120)}
+ function count(list){for(var i=0;i<list.length;i++){var e=list[i];if(e.initiatorType==='script'&&/\.js(\?|$)/.test(e.name)&&!seen[e.name]){seen[e.name]=1;got++}}
+  set(Math.min(95,got/n*95))}
+ function check(){if(rendered())done()}
+ try{po=new PerformanceObserver(function(l){count(l.getEntries());check()});po.observe({type:'resource',buffered:true})}catch(e){}
+ try{count(performance.getEntriesByType('resource'))}catch(e){}
+ try{var a=document.getElementById('app')||document.documentElement;mo=new MutationObserver(check);mo.observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+ tm=setInterval(function(){try{count(performance.getEntriesByType('resource'))}catch(e){}check();if(Date.now()-t0>40000){fin=true;clearInterval(tm);if(o.parentNode)o.parentNode.removeChild(o)}},400);
+ set(2);
+})();
