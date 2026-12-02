@@ -5,6 +5,7 @@
 var CSS=`
 .pm-news,.sec:has(+.pm-news),.nwt{display:none!important}
 .nwc{position:relative;margin-bottom:12px;animation:nwin .55s cubic-bezier(.2,.9,.3,1.2) both}
+.nwk{animation:none!important}
 .nwv{position:relative;overflow:hidden;border-radius:18px;box-shadow:0 0 0 1.5px #ffd24a,0 10px 22px rgba(11,26,61,.45),0 0 22px rgba(255,210,74,.25)}
 .nws{display:flex;direction:ltr;align-items:stretch;transition:transform .45s cubic-bezier(.25,.85,.3,1);will-change:transform;touch-action:pan-y}
 .nws>*{direction:rtl;flex:0 0 100%;min-width:100%}
@@ -55,7 +56,7 @@ function rows(){
  }).filter(function(x){return x.t});
 }
 
-var hero=null,track=null,dots=null,idx=0,nsl=0,timer=null,fl=null,used=[];
+var hero=null,track=null,dots=null,idx=0,nsl=0,timer=null,fl=null,used=[],usedK='',wt=0;
 
 function slide(x,first,open){
  var c=el('div','nwh');
@@ -68,30 +69,41 @@ function slide(x,first,open){
  if(open){var bt=el('button','nwb','افتح الخبر');bt.type='button';bt.onclick=open;c.appendChild(bt)}
  return c}
 
+function dotsUp(){if(dots)for(var j=0;j<dots.children.length;j++)dots.children[j].className=j===idx?'on':''}
 function go(i,anim){
  if(!track||!nsl)return;
+ var tr=track;
+ if(wt){clearTimeout(wt);wt=0;tr.style.transition='none';tr.style.transform='translateX(0%)';void tr.offsetWidth;tr.style.transition=''}
+ if(nsl>1&&i>=nsl){
+  idx=0;tr.style.transition='';tr.style.transform='translateX('+(-nsl*100)+'%)';dotsUp();
+  wt=setTimeout(function(){wt=0;tr.style.transition='none';tr.style.transform='translateX(0%)';void tr.offsetWidth;tr.style.transition=''},480);return}
+ if(nsl>1&&i<0){
+  tr.style.transition='none';tr.style.transform='translateX('+(-nsl*100)+'%)';void tr.offsetWidth;tr.style.transition='';
+  idx=nsl-1;tr.style.transform='translateX('+(-idx*100)+'%)';dotsUp();return}
  idx=((i%nsl)+nsl)%nsl;
- track.style.transition=anim===false?'none':'';
- track.style.transform='translateX('+(-idx*100)+'%)';
- if(dots)for(var j=0;j<dots.children.length;j++)dots.children[j].className=j===idx?'on':'';
+ tr.style.transition=anim===false?'none':'';
+ tr.style.transform='translateX('+(-idx*100)+'%)';
+ dotsUp();
 }
 function stopT(){if(timer){clearInterval(timer);timer=null}}
 function startT(){stopT();if(nsl<2||reduced())return;timer=setInterval(function(){if(document.hidden)return;go(idx+1)},4500)}
 
-function build(con,use){
+function build(con,use,keep){
+ keep=keep||0;
  if(hero&&hero.parentNode)hero.parentNode.removeChild(hero);
- hero=el('div','nwc');
+ hero=el('div',keep?'nwc nwk':'nwc');
  var v=el('div','nwv');track=el('div','nws');
  use.forEach(function(x,i){track.appendChild(slide(x,i===0,(function(r){return function(){r.click()}})(x.el)))});
+ if(use.length>1)track.appendChild(slide(use[0],true,(function(r){return function(){r.click()}})(use[0].el)));
  v.appendChild(track);hero.appendChild(v);
  dots=null;
  if(use.length>1){
   dots=el('div','nwdts');
-  use.forEach(function(x,i){var d=el('i');if(i===0)d.className='on';
+  use.forEach(function(x,i){var d=el('i');if(i===keep)d.className='on';
    d.addEventListener('click',function(){stopT();go(i);startT()});
    dots.appendChild(d)});
   hero.appendChild(dots)}
- idx=0;nsl=use.length;track.style.transform='translateX(0%)';
+ idx=keep;nsl=use.length;track.style.transform='translateX('+(-keep*100)+'%)';
  var sx=0,sy=0,dx=0,drag=false,hor=false;
  v.addEventListener('touchstart',function(e){if(nsl<2)return;var t=e.touches[0];sx=t.clientX;sy=t.clientY;dx=0;drag=true;hor=false;stopT();track.style.transition='none'},{passive:true});
  v.addEventListener('touchmove',function(e){if(!drag)return;var t=e.touches[0],ax=t.clientX-sx,ay=t.clientY-sy;
@@ -132,8 +144,9 @@ function enhance(){
  /* the card carries the latest items and always leaves at least one for the list below */
  var n=Math.min(5,rs.length);
  var use=rs.slice(0,n);
- var same=hero&&hero.parentNode&&used.length===use.length&&used.every(function(r,i){return r===use[i].el});
- if(!same){build(con,use);used=use.map(function(x){return x.el})}
+ var key=use.map(function(x){return x.t+'~'+(x.p?1:0)}).join('|');
+ var same=hero&&hero.parentNode&&key===usedK;
+ if(!same){var kp=(key===usedK&&idx<use.length)?idx:0;build(con,use,kp);usedK=key}
  /* the card stays in place while the flash shows, so no empty gap */
  var hide={};use.forEach(function(x){hide[x.t]=1});
  rs.forEach(function(x){var w=hide[x.t]?'none':'';if(x.el.style.display!==w)x.el.style.display=w});
