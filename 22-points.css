@@ -28,3 +28,13 @@ html[data-theme="dark"] .pts-big b,.pm-dark .pts-big b{color:#8fb0f0}
 .pts-ab2{background:#ffffff1c;color:#fff}
 .pts-rk{max-height:60vh}.pts-rkr{cursor:default;gap:10px;align-items:center}.pts-rkr .pts-rn{width:28px;color:#e0b24a;font-weight:800}.pts-rkr .pts-nm{flex:1;text-align:right}
 .pts-rk{overflow-x:hidden}.pts-rkr{box-sizing:border-box;width:100%;direction:rtl}.pts-rkr b{min-width:40px;text-align:left;direction:ltr}
+
+/* ux-fix-1: skeleton instead of a 0 before the balance arrives; phone header breathing room */
+.pts-pill .pts-bal:empty{display:inline-block;width:16px;height:9px;border-radius:5px;background:#ffffff3d;animation:ptsSk 1.1s ease-in-out infinite alternate}
+@keyframes ptsSk{from{opacity:.3}to{opacity:.9}}
+@media(max-width:767px){
+.pm .top,.top{gap:14px}
+.pts-pill{height:28px;padding:0 9px 0 0;flex:none}
+.pts-pill .pts-bal{font-size:13px}
+.pts-pill-s{width:30px;height:32px;margin:-4px 5px -4px -5px}
+}
