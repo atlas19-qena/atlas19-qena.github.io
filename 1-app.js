@@ -202,7 +202,6 @@ function renderCore0(){app.innerHTML='';var v=state.view;if(CUR&&v!=='login')mer
  else if(v==='adminlogins')app.appendChild(AW(v,adminLoginsView()));
  else if(v==='admgr')app.appendChild(AW(v,admgrView()));
  else if(v==='admactivity')app.appendChild(AW(v,admActView()));
- else if(v==='aigen')app.appendChild(AW(v,window.AtlContent&&window.AtlContent.aiView?window.AtlContent.aiView(CTX()):h('div')));
  else if(v==='adnews')app.appendChild(AW(v,window.AtlNews?window.AtlNews(CTX()):h('div')));
  else if(v==='admdash')app.appendChild(AW(v,window.AtlDash?window.AtlDash({h:h,top:top,go:go,rpc:rpc,ago:ago,pr:profs()[CUR],can:hasPerm}):h('div')));
  else if(v==='qed'||v.indexOf('qed:')===0)app.appendChild(AW(v,qedView(v)));
@@ -1237,14 +1236,13 @@ function adminMenu(){var w=h('div',{class:'atl-wrap',style:'padding-top:14px'});
  if(hasPerm('files'))w.appendChild(card('FIL','ملفات الأسئلة','ارفع ملف والأسئلة تتضاف للقسم','files'));
  if(hasPerm('news')||hasPerm('manage_admins'))w.appendChild(card('EDT','الأخبار','اكتب خبر ينزل لكل الطلبة في الجرس والرئيسية','adnews'));
  if(ISADM&&(hasPerm('activity_log')||String((profs()[CUR]||{}).name||'').trim().toLowerCase()==='doom'))w.appendChild(card('LOG','سجل نشاط الأدمن','آخر اللي عمله الأدمنز في المنصة والأعضاء','admactivity'));
- if(ISADM&&(hasPerm('ai_gen')||String((profs()[CUR]||{}).name||'').trim().toLowerCase()==='doom'))w.appendChild(card('FIL','توليد أسئلة بالذكاء الاصطناعي','ارفع مادة والذكاء الاصطناعي يكتب أسئلة English','aigen'));
  if(hasPerm('manage_admins'))w.appendChild(card('ADM','الأدمن والصلاحيات','إضافة أدمن جديد أو تعديل صلاحياته','admgr'));
  try{if(window.AtlDash&&window.AtlDash.menu)window.AtlDash.menu({h:h,rpc:rpc,pr:profs()[CUR],nSets:Object.keys(SETS).length},w)}catch(e){}
  d.appendChild(w);return d}
 function admgrView(){var pr=profs()[CUR];var w=h('div',{class:'atl-wrap',style:'padding-top:14px'});var d=h('div');d.appendChild(top('الأدمن والصلاحيات',null,function(){go('admin')}));d.appendChild(w);
  if(!pr||!pr.dh){w.appendChild(h('div',{class:'atl-note bad'},['سجل دخول بحساب الأدمن']));return d}
  if(!hasPerm('manage_admins')){w.appendChild(h('div',{class:'atl-note bad'},['مفيش صلاحية']));return d}
- var PLBL=[['stats','الإحصائيات والزيارات'],['users','قائمة المستخدمين'],['reports','بلاغات الأسئلة'],['help','رسائل المساعدة'],['qedit','محرر الأسئلة'],['files','رفع ملفات الأسئلة'],['sections','تعديل الأقسام وإنشاء قسم'],['manage_admins','إضافة وإدارة الأدمن'],['news','كتابة الأخبار'],['ban','حظر المستخدمين']];if(String(pr.name||'').trim().toLowerCase()==='doom')PLBL.push(['points','إضافة نقاط للطلبة'],['activity_log','سجل نشاط الأدمن'],['ai_gen','توليد أسئلة بالذكاء الاصطناعي']);
+ var PLBL=[['stats','الإحصائيات والزيارات'],['users','قائمة المستخدمين'],['reports','بلاغات الأسئلة'],['help','رسائل المساعدة'],['qedit','محرر الأسئلة'],['files','رفع ملفات الأسئلة'],['sections','تعديل الأقسام وإنشاء قسم'],['manage_admins','إضافة وإدارة الأدمن'],['news','كتابة الأخبار'],['ban','حظر المستخدمين']];if(String(pr.name||'').trim().toLowerCase()==='doom')PLBL.push(['points','إضافة نقاط للطلبة'],['activity_log','سجل نشاط الأدمن']);
  var note=h('div',{class:'atl-note warn',style:'display:none'});
  function sayN(t,ok){note.className='atl-note '+(ok?'ok':'warn');note.textContent=t;note.style.display='block';note.scrollIntoView({block:'nearest'})}
  var nm=h('input',{class:'atl-in',placeholder:'اسم الطالب بالظبط زي ما هو مسجل'});
@@ -1271,7 +1269,7 @@ function admgrView(){var pr=profs()[CUR];var w=h('div',{class:'atl-wrap',style:'
   var admins=(r.users||[]).filter(function(u){return u.admin});
   if(!admins.length){lc.appendChild(h('div',{class:'atl-note warn'},['مفيش أدمن']));return}
   admins.forEach(function(u){
-   var permsAr=(u.perms||[]).map(function(k){var f=PLBL.filter(function(p){return p[0]===k})[0];return f?f[1]:(k==='activity_log'?'سجل نشاط الأدمن':(k==='ai_gen'?'توليد أسئلة بالذكاء الاصطناعي':k))});
+   var permsAr=(u.perms||[]).map(function(k){var f=PLBL.filter(function(p){return p[0]===k})[0];return f?f[1]:(k==='activity_log'?'سجل نشاط الأدمن':k)});
    var row=h('div',{style:'padding:10px 0;border-top:1px solid var(--line)'},[h('div',{style:'font-weight:700'},[u.name]),h('div',{class:'atl-sm'},[permsAr.length?permsAr.join(' · '):'من غير صلاحيات محددة'])]);
    if(u.name!==pr.name&&!u.protected&&!u.owner){
     var eb=h('button',{type:'button',class:'atl-btn',style:'padding:5px 12px;font-size:13px;margin:6px 0 0 6px'},['تعديل']);
