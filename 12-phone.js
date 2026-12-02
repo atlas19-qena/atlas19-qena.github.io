@@ -332,7 +332,7 @@ window.__PMX=function(A){
  if(!window.__pmSwipe){window.__pmSwipe=1;
   var sx=0,sy=0,st=0,ok=false,NAMES=['home','study','acct'];
   function hscroll(n){while(n&&n!==document.body&&n.nodeType===1){var tg=n.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT')return true;var cs=getComputedStyle(n);if((cs.overflowX==='auto'||cs.overflowX==='scroll')&&n.scrollWidth>n.clientWidth+4)return true;n=n.parentNode}return false}
-  window.addEventListener('touchstart',function(e){ok=false;if(innerWidth>767||e.touches.length!==1)return;if(!document.querySelector('.pm .tab .on'))return;if(document.querySelector('.pm-pop,.atl-dlg,[role=dialog]'))return;if(hscroll(e.target))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now();ok=true},{passive:true,capture:true});
+  window.addEventListener('touchstart',function(e){ok=false;return;if(innerWidth>767||e.touches.length!==1)return;if(!document.querySelector('.pm .tab .on'))return;if(document.querySelector('.pm-pop,.atl-dlg,[role=dialog]'))return;if(hscroll(e.target))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now();ok=true},{passive:true,capture:true});
   window.addEventListener('touchend',function(e){if(!ok)return;ok=false;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Date.now()-st>700||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*2)return;var cur=document.querySelector('.pm .tab .on');if(!cur)return;var i=NAMES.indexOf(cur.getAttribute('data-v'))+(dx>0?1:-1);if(i<0||i>2)return;e.stopImmediatePropagation();A.go(NAMES[i])},{capture:true});
  }
  /* Back button (phone): one screen back, bottom-left above the tab bar */
