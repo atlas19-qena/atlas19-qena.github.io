@@ -604,5 +604,142 @@ function filesView(c){
  w.appendChild(h('div',{class:'ct-lg'},['PDF وTXT وJSON وDOCX بيتقروا على جهازك من غير إنترنت ومن غير أي خدمة خارجية. في الـ PDF الإجابة الصح هي الخيار المظلل (أو سطر Answer). الأسئلة بتظهر للمراجعة قبل ما تتضاف، وتقدر تشيل أي سؤال مش عاجبك.']));
  drawHistory();return d}
 
-window.AtlContent={apply:apply,view:view,parseQuestions:parseQuestions,docxText:docxText};
+/* ---------- AI question generator (admin "توليد أسئلة بالذكاء الاصطناعي") ----------
+   Reads the file on the device, sends only the text to the server function "ai-questions" (which holds the key),
+   shows English MCQs as a draft. Nothing is stored. "إضافة" uses the normal import function. */
+function aiView(c){
+ var h=c.h,w=h('div',{class:'ct-w'}),d=h('div'),pr=c.pr;
+ d.appendChild(c.top('توليد أسئلة بالذكاء الاصطناعي','ارفع المادة واختار العدد والمستوى',function(){c.go('admin')}));
+ d.appendChild(w);
+ if(!pr||!pr.dh){w.appendChild(note(h,'bad','سجل دخول بحساب الأدمن'));return d}
+ var isDoom=String(pr.name||'').trim().toLowerCase()==='doom';
+ if(!(isDoom||c.hasPerm('ai_gen'))){w.appendChild(note(h,'bad','مفيش صلاحية. الصلاحية دي بيديها Doom بس.'));return d}
+ var MAXC=300000,PER=25,TXMAX=60000;
+ var msg=h('div',{class:'atl-note',style:'display:none'});
+ function say(t,bad){msg.className='atl-note '+(bad?'bad':'ok');msg.textContent=t;msg.style.display='block';msg.scrollIntoView({block:'nearest'})}
+ var gsel=h('select',{class:'atl-in'}),tsel=h('select',{class:'atl-in'}),ssel=h('select',{class:'atl-in'});
+ function opt(v,t){var o=document.createElement('option');o.value=v;o.textContent=t;return o}
+ function curG(){return groupById(gsel.value)||GROUPS[0]}
+ function curT(){var g=curG(),r=g.tracks[0];g.tracks.forEach(function(x){if(x.id===tsel.value)r=x});return r}
+ function fillG(){gsel.innerHTML='';GROUPS.forEach(function(g){gsel.appendChild(opt(g.id,g.lbl))});fillT()}
+ function fillT(){tsel.innerHTML='';var g=curG();g.tracks.forEach(function(t){tsel.appendChild(opt(t.id,t.ar+' · '+t.name))});fillS()}
+ function fillS(){ssel.innerHTML='';var g=curG(),t=curT();
+  trackUnits(c,g,t).forEach(function(u){var k=(u.q&&u.q[0])||u.id;var st=c.SETS[k];if(!st)return;
+   ssel.appendChild(opt(k,g.ar+' · '+t.ar+' · '+(u.name||u.id)+' ('+AR(st.items.length)+')'))})}
+ gsel.addEventListener('change',fillT);tsel.addEventListener('change',fillS);fillG();
+ /* material */
+ var text='',fname='',tab='file';
+ var tabFile=h('button',{type:'button',class:'on'},['ملف']),tabPaste=h('button',{type:'button'},['لصق نص']);
+ var paneFile=h('div'),panePaste=h('div',{style:'display:none'});
+ function setTab(t){tab=t;tabFile.className=t==='file'?'on':'';tabPaste.className=t==='paste'?'on':'';paneFile.style.display=t==='file'?'':'none';panePaste.style.display=t==='paste'?'':'none'}
+ tabFile.addEventListener('click',function(){setTab('file')});tabPaste.addEventListener('click',function(){setTab('paste')});
+ var info=h('div',{class:'ct-lg'},['']);
+ function got(t,n){t=String(t||'').replace(/\uE000/g,'').replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();
+  if(t.length<200){text='';say('الملف فيه نص قليل أو مش مقروء. لو صور (سكان) مش هيشتغل.',1);info.textContent='';return}
+  fname=n||'';text=t.length>MAXC?t.slice(0,MAXC):t;
+  info.textContent='اتقرا: '+AR(t.length)+' حرف'+(t.length>MAXC?' (هيتاخد أول '+AR(MAXC)+' حرف بس)':'');say('المادة جاهزة. اختار العدد والمستوى.')}
+ var fi=h('input',{type:'file',accept:'.pdf,.docx,.txt,application/pdf,text/plain',style:'display:none'});
+ var drop=h('label',{class:'ct-file'},[h('b',{},['اختار ملف المادة']),h('span',{},['PDF أو DOCX أو TXT · لحد 10 ميجا'])]);
+ drop.addEventListener('click',function(e){e.preventDefault();fi.click()});
+ fi.addEventListener('change',function(){var f=fi.files&&fi.files[0];if(f)handle(f)});
+ function handle(f){
+  if(f.size>10*1048576){say('الملف أكبر من ١٠ ميجا.',1);return}
+  var nm=f.name.toLowerCase();say('جاري قراءة الملف...');
+  if(/\.txt$/.test(nm)||/^text\//.test(f.type)){var rd=new FileReader();rd.onload=function(){got(String(rd.result||''),f.name)};rd.onerror=function(){say('معرفتش أقرأ الملف.',1)};rd.readAsText(f);return}
+  if(/\.docx$/.test(nm)){f.arrayBuffer().then(docxText).then(function(t){got(t,f.name)}).catch(function(){say('معرفتش أفتح الـ DOCX. جرّب TXT أو الصق النص.',1)});return}
+  if(/\.pdf$/.test(nm)||f.type==='application/pdf'){
+   if(!window.AtlPdf){say('قارئ الـ PDF مش متاح. حدّث الصفحة وجرّب تاني.',1);return}
+   f.arrayBuffer().then(function(b){return window.AtlPdf.extract(b,function(p,n){say('جاري قراءة الـ PDF: صفحة '+AR(p)+' من '+AR(n)+'...')})})
+    .then(function(t){got(t,f.name)}).catch(function(){say('معرفتش أقرأ الـ PDF. ممكن يكون صور أو محمي. جرّب DOCX أو TXT.',1)});return}
+  say('نوع الملف ده مش مدعوم. استخدم PDF أو DOCX أو TXT.',1)}
+ paneFile.appendChild(drop);paneFile.appendChild(fi);
+ var ta=h('textarea',{class:'atl-in',rows:'7',placeholder:'الصق نص المحاضرة هنا',style:'direction:ltr;text-align:start'});
+ var pasteB=h('button',{type:'button',class:'ct-b p',style:'min-height:44px'},['استخدم النص']);
+ pasteB.addEventListener('click',function(){if(!ta.value.trim()){say('الصق النص الأول',1);return}got(ta.value,'نص ملصوق')});
+ panePaste.appendChild(ta);panePaste.appendChild(pasteB);
+ /* count + level */
+ var count=40,level='medium';
+ var cnum=h('b',{},[AR(count)]);
+ var rng=h('input',{type:'range',min:'1',max:'100',step:'1',value:String(count),style:'width:100%'});
+ rng.addEventListener('input',function(){count=+rng.value;cnum.textContent=AR(count)});
+ var LV=[['easy','سهل'],['medium','متوسط'],['hard','صعب']],lvB={};
+ var lvRow=h('div',{style:'display:flex;gap:8px'});
+ LV.forEach(function(x){var b=h('button',{type:'button',class:'ct-b'+(x[0]===level?' p':''),style:'flex:1;min-height:42px'},[x[1]]);lvB[x[0]]=b;
+  b.addEventListener('click',function(){level=x[0];LV.forEach(function(y){lvB[y[0]].className='ct-b'+(y[0]===level?' p':'')})});lvRow.appendChild(b)});
+ var genB=h('button',{type:'button',class:'ct-b p',style:'min-height:46px'},['ولّد الأسئلة']);
+ var res=h('div',{style:'display:flex;flex-direction:column;gap:8px'}),drafts=[],busy=false,run=0;
+ function chunkText(i,nb){ /* text for batch i (0-based) */
+  if(text.length<=TXMAX)return {t:text,share:true};
+  var sz=Math.ceil(text.length/nb),s=i*sz;return {t:text.slice(s,s+Math.min(sz,TXMAX)),share:false}}
+ function call(body){
+  return fetch(c.sbu.replace('/rest/v1/rpc/','/functions/v1/ai-questions'),{method:'POST',headers:{apikey:c.sbk,'Content-Type':'application/json'},body:JSON.stringify(body)})
+   .then(function(r){return r.json().catch(function(){return {status:'error'}})}).catch(function(){return {status:'net'}})}
+ genB.addEventListener('click',function(){
+  if(busy)return;
+  if(!text){say('اختار الملف أو الصق النص الأول',1);return}
+  if(!ssel.value){say('اختار القسم الأول',1);return}
+  busy=true;genB.disabled=true;drafts=[];res.innerHTML='';var my=++run;
+  var nb=Math.ceil(count/PER),got0=0,i=0,tries=0;
+  function step(){
+   if(my!==run)return;
+   if(i>=nb||drafts.length>=count)return fin();
+   var need=Math.min(PER,count-drafts.length,Math.ceil(count/nb)+1);
+   var ch=chunkText(i,nb);
+   say('جاري التوليد: '+AR(drafts.length)+' من '+AR(count)+' ...');
+   call({name:pr.name,pin:pr.dh,text:ch.t,count:need,level:level,part:ch.share?i+1:1,parts:ch.share?nb:1,avoid:drafts.map(function(x){return x.q.slice(0,120)})}).then(function(r){
+    if(my!==run)return;
+    if(r&&r.status==='ok'&&r.questions){r.questions.forEach(function(q){if(drafts.length<count)drafts.push({q:q.q,o:q.o,a:q.a,e:q.e||''})});tries=0;i++;return step()}
+    if(r&&r.status==='busy'&&tries<2){tries++;say('الخدمة مشغولة، بحاول تاني...');return setTimeout(step,6000)}
+    if(r&&(r.status==='denied'||r.status==='auth')){say('مفيش صلاحية.',1);return fin(1)}
+    if(i+1<nb&&tries<1){tries++;i++;return step()}
+    say(r&&r.status==='busy'?'الخدمة مشغولة أو الحد المجاني خلص. جرّب بعد شوية.':(r&&r.status==='net'?'مفيش اتصال.':'حصلت مشكلة في التوليد، جرّب تاني.'),1);fin(1)})}
+  function fin(err){busy=false;genB.disabled=false;if(!drafts.length){if(!err)say('ماطلعش أسئلة من المادة دي.',1);return}
+   say('اتولد '+AR(drafts.length)+' سؤال'+(drafts.length<count?' (من '+AR(count)+' المطلوبين)':'')+'. راجعهم وبعدين دوس إضافة.');draw()}
+  step()});
+ function draw(){
+  res.innerHTML='';
+  var head=h('div',{class:'ct-h'},[h('b',{},[AR(drafts.length)+' سؤال (مسودة، مش ظاهرة للطلبة)']),h('span',{class:'ct-chip g'},['English'])]);
+  res.appendChild(head);
+  drafts.forEach(function(it,i){
+   var row=h('div',{class:'ct-q'});
+   function show(){
+    row.innerHTML='';
+    var opts=it.o.map(function(o,k){return h('div',{style:'direction:ltr;text-align:left;'+('ABCD'[k]===it.a?'color:#1a7f3c;font-weight:700':'')},['ABCD'[k]+') '+o+('ABCD'[k]===it.a?' ✓':'')])});
+    var t=h('div',{class:'t',style:'direction:ltr;text-align:left'},[it.q].concat(opts).concat(it.e?[h('small',{style:'display:block;margin-top:4px'},['Explanation: '+it.e])]:[]));
+    var ed=h('button',{type:'button',class:'ct-x','aria-label':'تعديل',style:'font-size:13px',onclick:edit},['✎']);
+    var rm=h('button',{type:'button',class:'ct-x','aria-label':'شيل السؤال',onclick:function(){drafts=drafts.filter(function(x){return x!==it});draw()}},['×']);
+    row.appendChild(h('span',{class:'n'},[AR(i+1)]));row.appendChild(t);row.appendChild(ed);row.appendChild(rm)}
+   function edit(){
+    row.innerHTML='';
+    var q=h('textarea',{class:'atl-in',rows:'3',style:'direction:ltr;text-align:left'});q.value=it.q;
+    var os=it.o.map(function(o){var x=h('input',{class:'atl-in',style:'direction:ltr;text-align:left'});x.value=o;return x});
+    var as=h('select',{class:'atl-in'});'ABCD'.split('').forEach(function(l){as.appendChild(opt(l,'Correct: '+l))});as.value=it.a;
+    var ex=h('textarea',{class:'atl-in',rows:'2',style:'direction:ltr;text-align:left'});ex.value=it.e;
+    var ok=h('button',{type:'button',class:'ct-b p',onclick:function(){
+     var nq=q.value.trim(),no=os.map(function(x){return x.value.trim()});
+     if(nq.length<3||no.some(function(x){return !x})){say('السؤال والخيارات لازم يتملوا',1);return}
+     it.q=nq;it.o=no;it.a=as.value;it.e=ex.value.trim();show()}},['حفظ']);
+    var cn=h('button',{type:'button',class:'ct-b',onclick:show},['إلغاء']);
+    row.appendChild(h('div',{style:'display:flex;flex-direction:column;gap:6px;width:100%'},[q].concat(os).concat([as,ex,h('div',{style:'display:flex;gap:8px'},[ok,cn])])))}
+   show();res.appendChild(row)});
+  var imp=h('button',{type:'button',class:'ct-b p',style:'min-height:46px'},['إضافة الأسئلة المقبولة للقسم']);
+  imp.addEventListener('click',function(){
+   var set=ssel.value;if(!set){say('اختار القسم الأول',1);return}
+   if(!drafts.length){say('مفيش أسئلة متبقية',1);return}
+   imp.disabled=true;say('جاري الإضافة...');
+   c.rpc('atlas_questions_import',{p_name:pr.name,p_pin:pr.dh,p_set:set,p_items:drafts.map(function(x){return {q:x.q,o:x.o,a:x.a,e:x.e}}),p_filename:('AI · '+(fname||'text')).slice(0,120)}).then(function(rr){
+    imp.disabled=false;
+    if(rr&&rr.status==='ok'){say('اتضاف '+AR(rr.added)+' سؤال للقسم.');drafts=[];res.innerHTML='';c.refreshContent(true)}
+    else if(rr&&rr.status==='denied')say('مفيش صلاحية الإضافة. محتاج صلاحية "ملفات الأسئلة" كمان.',1);
+    else say('ماتضافوش، جرّب تاني.',1)}).catch(function(){imp.disabled=false;say('مفيش اتصال.',1)})});
+  res.appendChild(imp);res.scrollIntoView({block:'nearest'})}
+ w.appendChild(msg);
+ w.appendChild(h('div',{class:'ct-f'},[h('label',{},['القسم الكبير']),gsel,h('label',{},['الجزء (عملي / ميد / فاينل)']),tsel,h('label',{},['الأسئلة هتتضاف لقسم']),ssel]));
+ w.appendChild(h('div',{class:'ct-tabs'},[tabFile,tabPaste]));
+ w.appendChild(paneFile);w.appendChild(panePaste);w.appendChild(info);
+ w.appendChild(h('div',{class:'ct-f'},[h('label',{},['عدد الأسئلة: ',cnum,' (من ١ لـ ١٠٠)']),rng,h('label',{},['المستوى']),lvRow]));
+ w.appendChild(note(h,'warn','لغة الأسئلة: English فقط. نص الملف بيتبعت لخدمة Gemini (النسخة المجانية: جوجل ممكن تستخدم النص لتحسين منتجاتها). الأسئلة من الملف بس، وبتظهر كمسودة للمراجعة.'));
+ w.appendChild(genB);w.appendChild(res);return d}
+
+window.AtlContent={apply:apply,view:view,aiView:aiView,parseQuestions:parseQuestions,docxText:docxText};
 })();
