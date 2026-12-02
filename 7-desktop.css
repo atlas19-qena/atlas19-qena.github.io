@@ -11,7 +11,7 @@ html[data-theme="dark"] body{background:#0c1426}
 .atl-tabs{top:0!important;bottom:0!important;left:auto!important;right:0!important;width:var(--dk-side)!important;transform:none!important;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;gap:6px!important;padding:26px 16px 20px!important;border:0!important;border-radius:0!important;background:linear-gradient(185deg,#1c3a6c 0%,#14284b 48%,#0d1b36 100%)!important;box-shadow:-10px 0 34px rgba(13,27,54,.22)!important;z-index:30;overflow:hidden}
 .atl-tabs::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background:radial-gradient(120% 60% at 100% 0%,rgba(91,136,214,.35),transparent 60%),radial-gradient(90% 50% at 0% 100%,rgba(201,164,106,.22),transparent 65%)}
 .atl-tabs>*{position:relative}
-.atl-tabs::after{content:"مراجعة العملي · Blood Module";margin-top:auto;padding:14px 8px 0;border-top:1px solid rgba(255,255,255,.1);color:#8fa3cc;font-size:12.5px;text-align:center;position:relative}
+.atl-tabs::after{content:"ATLAS 19 · Blood Module";margin-top:auto;padding:14px 8px 0;border-top:1px solid rgba(255,255,255,.1);color:#8fa3cc;font-size:12.5px;text-align:center;position:relative}
 .atl-ti{display:none!important}
 .dk-brand{display:flex;align-items:center;gap:14px;padding:2px 6px 22px;margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,.12)}
 .dk-logo{width:56px;height:56px;border-radius:50%;background:#fff;border:2px solid #fff;box-shadow:0 0 0 2px #c9a46a,0 8px 18px rgba(0,0,0,.35);object-fit:cover}
