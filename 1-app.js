@@ -1023,7 +1023,7 @@ function loginView(){
   h('div',{class:'atl-note warn atl-wi',style:'margin-top:10px'},['الاسم والـPIN مهمين جدًا لحفظ تقدمك. احفظهم، ولو نسيتهم مش هتقدر ترجع لتقدمك.']),
   h('details',{class:'atl-xf'},[h('summary',{},[h('i',{},['📲']),'عندك كود نقل من جهاز تاني؟']),ta,
   h('button',{type:'button',class:'atl-btn',style:'width:100%;margin-top:8px',onclick:function(){try{importCode(ta.value);if(CUR&&profs()[CUR]){go('home')}else say('تم استلام التقدم. سجّل دخول بحسابك وهيتضاف له — خد بالك: هيتضاف لأول حساب يدخل على الجهاز ده.')}catch(e){say('الكود مش صحيح')}}},['استيراد'])])]);
- var d=h('div');d.appendChild(h('div',{class:'atl-hero atl-hl'},[brandEl(),h('p',{},['مراجعة العملي'])]));d.appendChild(h('div',{class:'atl-wrap atl-lshell'},[w]));return d}
+ var d=h('div');d.appendChild(h('div',{class:'atl-hero atl-hl'},[brandEl(),h('p',{},['دفعة 19 قنا'])]));d.appendChild(h('div',{class:'atl-wrap atl-lshell'},[w]));return d}
 function xferView(){
  var code=exportCode();
  var ta=h('textarea',{class:'atl-in',rows:'6',readonly:'readonly'});ta.value=code||'ملف الضيف مفيهوش كود نقل';
