@@ -38,3 +38,8 @@ html[data-theme="dark"] .pts-big b,.pm-dark .pts-big b{color:#8fb0f0}
 .pts-pill .pts-bal{font-size:13px}
 .pts-pill-s{width:30px;height:32px;margin:-4px 5px -4px -5px}
 }
+
+
+.pts-rk{display:inline-flex;align-items:center;flex:none;height:32px;padding:0 11px;border-radius:999px;background:linear-gradient(#ffe29a,#e0b24a);color:#0a1b40;font-weight:800;font-size:14px;line-height:1;direction:ltr;box-shadow:0 0 8px #e0b24a55;margin-inline:2px}
+.pts-rk:empty{display:none}
+@media(max-width:767px){.pts-rk{height:28px;padding:0 9px;font-size:13px}}

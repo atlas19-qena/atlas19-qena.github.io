@@ -8,8 +8,9 @@ function sq(){try{H().lsset('atlas.ptq.'+CU,JSON.stringify(Q.slice(-500)))}catch
 function ev(x){return x.k==='q'?(x.c?2:1):x.k==='rv'?1:x.k==='fx'?5:x.k==='cl'?10:x.k==='bd'?10:x.k==='mn'?1:x.k==='fp'?2:0}
 function pend(){var n=0;Q.forEach(function(x){n+=ev(x)});return n}
 function shown(){return Math.max(0,((BAL&&BAL.b)|0)+pend())}
-function paint(){var ok=!!BAL||Q.length>0;[].forEach.call(document.querySelectorAll('.pts-bal'),function(e){e.textContent=ok?String(shown()):''});[].forEach.call(document.querySelectorAll('.pts-mn'),function(e){e.textContent=String((BAL&&BAL.m)|0)})}
-function setBal(r){BAL={e:r.earned|0,s:r.spent|0,b:r.balance|0,m:r.mn_today|0};try{H().lsset('atlas.ptb.'+CU,JSON.stringify(BAL))}catch(e){}paint()}
+function paint(){var ok=!!BAL||Q.length>0;[].forEach.call(document.querySelectorAll('.pts-bal'),function(e){e.textContent=ok?String(shown()):''});[].forEach.call(document.querySelectorAll('.pts-mn'),function(e){e.textContent=String((BAL&&BAL.m)|0)});rkpaint()}
+function rkpaint(){var k=(BAL&&BAL.k)|0;[].forEach.call(document.querySelectorAll('.pts-pill:not(.pts-pill-prof)'),function(p){var n=p.nextSibling;if(!n||!n.classList||!n.classList.contains('pts-rk')){n=el('span','pts-rk');n.setAttribute('aria-label','ترتيبك');p.parentNode.insertBefore(n,p.nextSibling)}n.textContent=k?'#'+k:'';n.style.display=k?'':'none'})}
+function setBal(r){BAL={e:r.earned|0,s:r.spent|0,b:r.balance|0,m:r.mn_today|0,k:r.rank!=null?(r.rank|0):((BAL&&BAL.k)|0)};try{H().lsset('atlas.ptb.'+CU,JSON.stringify(BAL))}catch(e){}paint()}
 function sched(ms){clearTimeout(TM);TM=setTimeout(flush,ms||5000)}
 function flush(){ens();var p=who();if(!p||BUSY)return;if(!Q.length)return;var b=Q.slice(0,100),me=CU;BUSY=true;
  H().rpc('atlas_pts_add',{p_name:p.name,p_pin:p.dh,p_ev:b}).then(function(r){BUSY=false;if(me!==CU)return;
@@ -70,8 +71,9 @@ function after(){try{var h=H();if(!h)return;ens();
  if(tp&&who()&&!tp.querySelector('.pts-pill')){var bl=tp.querySelector('.bell');var pl=el('span','pts-pill');pl.setAttribute('aria-label','رصيد النقاط');pl.appendChild(el('span','pts-pill-s',''));pl.appendChild(el('b','pts-bal',BAL?String(shown()):''));if(bl)tp.insertBefore(pl,bl);else tp.appendChild(pl)}
  var dk=document.querySelector('.dk-top');
  if(dk&&who()&&!dk.querySelector('.pts-pill')){var sp=dk.querySelector('.dk-sp');var pl2=el('span','pts-pill');pl2.setAttribute('aria-label','رصيد النقاط');pl2.appendChild(el('span','pts-pill-s',''));pl2.appendChild(el('b','pts-bal',BAL?String(shown()):''));if(sp)dk.insertBefore(pl2,sp);else dk.appendChild(pl2);get()}
-}catch(e){}}
+rkpaint()}catch(e){}}
 setTimeout(function(){ens();flush();get()},4000);
+setInterval(function(){if(document.visibilityState==='visible'&&who())get()},180000);
 try{var _t=0;new MutationObserver(function(){if(_t)return;_t=setTimeout(function(){_t=0;after()},120)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 window.AtlPts={after:after,
  fp:function(qid){add({k:'fp',r:String(qid)+'|'+Date.now()})},
@@ -81,3 +83,4 @@ window.AtlPts={after:after,
  ex:function(ref,full,sub){if(full)add({k:'fx',r:ref});if(sub)add({k:'cl',r:ref})},
  flush:flush};
 })();
+
