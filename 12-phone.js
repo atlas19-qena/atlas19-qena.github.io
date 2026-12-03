@@ -131,7 +131,7 @@ window.__PMX=function(A){
   +tcPart('v3-fin','flag-3','#e5484d',3,'Final','الامتحان النهائي');
   var pg=page(1,html);wire(pg.con,exw({srch:function(){A.go('srch')},mid:function(){A.go('v3mid')}}));return pg.root};
  P.v3mid=function(){
-  var KS=['v3mid1','v3mid2','v3mid3'],KA=['v3aq2','v3aq1'];
+  var KS=['v3mid2','v3mid1','v3mid3'],KA=['v3aq2','v3aq1'];
   var html=crumb([['المذاكرة','study'],['Vertical 3','v3'],['Mid']])+head('Vertical 3 · Mid','الخطوة 3 من 4: اختار الدرس (5 دروس)',true);
   function rowsFor(KS){return KS.map(function(k,i){var q=A.SETS[k],pr=A.load(k),dn=0,co=0,wr=0;q.items.forEach(function(it){if(pr[it.n]){dn++;if(pr[it.n]===it.a)co++;else wr++}});var tot=q.items.length,pc=(co+wr)?Math.round(co*100/(co+wr)):0;
    return '<button type="button" class="card lr'+(dn===tot?' done':'')+'" data-a="quiz" data-k="'+k+'" style="font:inherit;color:inherit;text-align:start;width:100%;cursor:pointer"><span class="lnum">'+(i+1)+'</span><div class="m"><div class="l1"><b>'+esc(q.title)+'</b>'+((co+wr)?pill(pc):'<span class="pv2" style="color:var(--mut);background:var(--chip)">جديد</span>')+'</div><div class="sb"><i style="width:'+(co/tot*100).toFixed(1)+'%;background:'+GR+'"></i><i style="width:'+(wr/tot*100).toFixed(1)+'%;background:'+OR+'"></i></div><small>'+tot+' سؤال · حليت '+dn+'</small></div><span class="chev">'+ti('chevron-left',18)+'</span></button>'}).join('')}
