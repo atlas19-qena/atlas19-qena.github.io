@@ -123,3 +123,31 @@ html[data-theme="dark"] .atl-gw .atl-gpill{background:rgba(230,200,143,.14);colo
 .atl-gw .atl-gmh{display:flex;align-items:center;justify-content:space-between;margin:6px 0 0}
 .atl-gw .atl-gmh .atl-gh{margin:14px 4px 8px}
 .atl-gw .atl-gpanel{padding:12px;border:1px dashed #c9a46a;border-radius:16px;margin:0 0 10px}
+/* v22: bell, cups, review */
+.atl-gw.gx-in{animation:gxIn .18s ease-out both}@keyframes gxIn{from{opacity:.0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.gx-bell{position:relative;min-width:40px;height:40px;border:0;background:none;font-size:20px;cursor:pointer}
+.gx-bn{position:absolute;top:2px;inset-inline-end:2px;min-width:18px;height:18px;border-radius:9px;background:#c8102e;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 4px}
+.gx-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.atl-gw .gx-mode{text-align:center;cursor:pointer;padding:14px 8px;font:inherit;color:inherit}
+.atl-gw .gx-mode[aria-pressed=true]{border:2px solid #c9a46a;background:#fbf6ea}
+.gx-mi,.gx-bi{font-size:24px}
+.atl-gw .gx-hrow{display:flex;align-items:center;justify-content:space-between}
+.gx-tag{font-size:12px;font-weight:800;color:#8a6d2f;background:#fbf6ea;border:1px solid #c9a46a;border-radius:10px;padding:3px 9px;white-space:nowrap}
+.gx-bn2{font-size:12px;font-weight:800;color:#fff;background:#c8102e;border-radius:10px;padding:3px 9px;white-space:nowrap}
+.gx-ch{text-align:center;margin-bottom:10px}.gx-cn{font-size:20px;font-weight:800;color:#1f3a68}
+.gx-tbl{padding:6px 10px}.gx-tr{display:grid;grid-template-columns:1fr 44px 44px 44px 48px;align-items:center;gap:4px;padding:8px 4px;font-size:13.5px;text-align:center;border-bottom:1px solid #eef1f7}
+.gx-tr:last-child{border:0}.gx-tr.hd{font-weight:800;color:#66748f;font-size:12px}.gx-tr .gx-tn{text-align:start;font-weight:700}.gx-tr.q{background:#fbf6ea}.gx-tr.me .gx-tn{color:#8a6d2f}.gx-tp{font-weight:800}
+.gx-ml{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin:8px 0}
+.gx-m{border:1px solid #d8dfec;border-radius:12px;background:#fff;overflow:hidden;margin-bottom:8px}.gx-m.click{cursor:pointer}.gx-m.my{border-color:#2e9b5a;box-shadow:0 0 0 2px #2e9b5a33}
+.gx-mr{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;font-size:13.5px}.gx-mr+.gx-mr{border-top:1px solid #eef1f7}.gx-mr.w{font-weight:800;background:#eaf6ee}.gx-mr.l{color:#8a94a8}.gx-ms{font-weight:800}
+.gx-wo{font-size:11px;text-align:center;color:#c8102e;padding:2px}
+.gx-br{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px;-webkit-overflow-scrolling:touch}.gx-bc{flex:0 0 180px}.gx-bt{text-align:center;font-weight:800;font-size:13px;color:#66748f;margin-bottom:8px}.gx-bm{display:flex;flex-direction:column;justify-content:space-around;height:100%}
+.gx-vs{display:flex;align-items:center;justify-content:space-around;gap:8px;text-align:center;padding:16px 8px}.gx-side{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}.gx-side.w .atl-gn{color:#2e9b5a}.gx-vt{font-weight:800;color:#c9a46a;font-size:20px}
+.gx-sr{margin-top:8px}.gx-sri{cursor:pointer;font:inherit;text-align:start}
+.gx-sw{cursor:pointer;font:inherit;text-align:start;margin:10px 0}
+.gx-tg{flex:none;width:46px;height:26px;border-radius:13px;background:#c9d1e0;position:relative;transition:background .15s}.gx-tg i{position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}.gx-tg.on{background:#2e9b5a}.gx-tg.on i{inset-inline-start:23px}
+.gx-wrapnav{flex-wrap:wrap}.gx-rv{margin-bottom:10px}.atl-gw .atl-gl{cursor:pointer;font:inherit;text-align:start}
+html[data-theme="dark"] .gx-m,html[data-theme="dark"] .gx-tag{background:#18233b;border-color:#2c3a5a}
+html[data-theme="dark"] .gx-mr.w{background:#1d3a2c}html[data-theme="dark"] .gx-tr{border-color:#2c3a5a}html[data-theme="dark"] .gx-tr.q{background:#2a2f3f}
+html[data-theme="dark"] .gx-cn{color:#c9d9f7}html[data-theme="dark"] .atl-gw .gx-mode[aria-pressed=true]{background:#2a2f3f}
+@media (min-width:768px){.gx-bc{flex-basis:210px}}
