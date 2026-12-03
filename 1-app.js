@@ -21,8 +21,8 @@ var SETS={
  para:{id:'para',title:'Para slides MCQ',items:D.para,key:false,images:seq('pq',60)},
  patho:{id:'patho',title:'Patho Practical MCQ',items:D.patho,key:false,images:seq('pt_q',38)},
  iron:{id:'iron',title:'اسئلة علمي البايو',items:(D.iron||[]),key:true},
- v3mid1:{id:'v3mid1',title:'Past Exams · Lecture 1',items:(D.v3mid1||[]),key:true,back:'v3mid'},
- v3mid2:{id:'v3mid2',title:'Past Exams · Lecture 2',items:(D.v3mid2||[]),key:true,back:'v3mid'},
+ v3mid1:{id:'v3mid1',title:'Past Exams · Lecture 2',items:(D.v3mid1||[]),key:true,back:'v3mid'},
+ v3mid2:{id:'v3mid2',title:'Past Exams · Lecture 1',items:(D.v3mid2||[]),key:true,back:'v3mid'},
  v3mid3:{id:'v3mid3',title:'Past Exams · Lecture 3',items:(D.v3mid3||[]),key:true,back:'v3mid'},
  v3aq1:{id:'v3aq1',title:'Additional Questions · Lecture 2: General Examination',items:(D.v3aq1||[]),key:true,back:'v3mid'},
  v3aq2:{id:'v3aq2',title:'Additional Questions · Lecture 1: Clinical Cardiology',items:(D.v3aq2||[]),key:true,back:'v3mid'},
@@ -283,7 +283,7 @@ function avDlg(){
  ov.onclick=function(e){if(e.target===ov)close()};
  [h('div',{class:'atl-dt'},['صورة الحساب']),stage,zm,msg,h('div',{class:'atl-dr'},[sv,pick,no]),rm,fi].forEach(function(x){if(x)bx.appendChild(x)});
  ov.appendChild(bx);document.body.appendChild(ov);document.addEventListener('keydown',kd);draw();setTimeout(function(){pick.focus()},30)}
-var V3PAST=['v3mid1','v3mid2','v3mid3'],V3AQ=['v3aq2','v3aq1'],V3SETS=V3PAST.concat(V3AQ);
+var V3PAST=['v3mid2','v3mid1','v3mid3'],V3AQ=['v3aq2','v3aq1'],V3SETS=V3PAST.concat(V3AQ);
 function v3Stats(){var q=0,d0=0;V3SETS.forEach(function(k){var p=load(k);q+=SETS[k].items.length;SETS[k].items.forEach(function(it){if(p[it.n])d0++})});return [q,d0]}
 function v3SetRow(k){var q2=SETS[k],p=load(k),done=q2.items.filter(function(i){return p[i.n]}).length,pc=Math.round(done*100/q2.items.length);
  return h('button',{type:'button',class:'atl-card atl3-set',onclick:function(){go('quiz:'+k)}},[ico('📋'),h('span',{style:'flex:1;min-width:0'},[h('div',{class:'t'},[q2.title]),h('div',{class:'s'},[q2.items.length+' questions · '+done+' answered']),h('div',{class:'atl-bar'},[h('i',{style:'width:'+pc+'%'})])]),h('span',{class:'atl-tag'},[done?pc+'%':'ابدأ'])])}
