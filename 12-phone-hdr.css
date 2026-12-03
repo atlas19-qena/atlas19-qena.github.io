@@ -11,3 +11,6 @@ html[data-theme="dark"] .pm .top{background:url("data:image/svg+xml,%3Csvg xmlns
 
 /* Home News section hidden (user request Dec 1 2026). To restore: delete this rule. The bell popup is not affected. */
 .atl-news:not(.dk-pop){display:none!important}
+
+/* Header text font: .dk-top is appended to <body> and .pm inherits from it, so both fell back to the browser serif. Set the site font on them. */
+.dk-top,html body .pm{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
