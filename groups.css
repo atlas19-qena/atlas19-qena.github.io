@@ -1,0 +1,51 @@
+/* Groups UI styles. Loaded only for admin accounts together with groups-ui.js. */
+.atl-gw .atl-gtop{display:flex;gap:10px;margin:0 0 14px}
+.atl-gw .atl-gh{margin:16px 2px 8px;font-size:14px;color:#5b6b88;font-weight:800}
+.atl-gw .atl-gi{display:flex;align-items:center;gap:12px;width:100%;text-align:start;font:inherit;color:inherit;margin:0 0 10px;padding:12px 14px;cursor:default}
+.atl-gw button.atl-gi{cursor:pointer}
+.atl-gw .atl-gt{flex:1;min-width:0}
+.atl-gw .atl-gn{font-weight:800;font-size:16px;color:#1c2d4d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atl-gw .atl-gn.big{font-size:22px;white-space:normal;text-align:center;margin-top:8px}
+.atl-gw .atl-gs{font-size:12.5px;color:#66748f;line-height:1.6;margin-top:2px}
+.atl-gw .atl-gc{color:#9aa6bd;font-size:22px}
+.atl-gw .atl-gp{font-weight:800;font-size:17px;color:#1f3a68;min-width:34px;text-align:center}
+.atl-gw .atl-gr{width:28px;text-align:center;font-weight:800;color:#8a6d2f;font-size:15px}
+.atl-gw .atl-gm.me{border-color:#c9a46a;background:#fbf6ea}
+.atl-gw .atl-gb{min-height:38px;padding:0 14px;border-radius:12px;border:1px solid #d8dfec;background:#fff;color:#1f3a68;font-weight:700;font-size:14px;cursor:pointer}
+.atl-gw .atl-gb.ok{background:#2e9b5a;border-color:#2e9b5a;color:#fff}
+.atl-gw .atl-gc2{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:12px 14px}
+.atl-gw .atl-gheader{display:flex;flex-direction:column;align-items:center;margin:4px 0 14px}
+.atl-gw .atl-gcode{margin:12px 0;text-align:center}
+.atl-gw .atl-code{font-size:26px;font-weight:800;letter-spacing:6px;color:#1f3a68;margin:6px 0 10px;border:2px dashed #c9a46a;border-radius:12px;padding:10px}
+.atl-gw .atl-gpb{display:flex;align-items:center;gap:12px;margin:8px 0}
+.atl-gw .atl-gpv{flex:none}
+.atl-gw .atl-gtbar{height:8px;margin:8px 0 14px}
+.atl-gw .atl-gtbar i{display:block;height:100%;border-radius:8px;transition:width .25s linear}
+.atl-gw .atl-gtm{font-weight:800;color:#c8102e}
+.atl-gw input[type=text],.atl-gw input:not([type]),.atl-gw textarea{width:100%;box-sizing:border-box;padding:12px;border:1.5px solid #d8dfec;border-radius:12px;font:inherit;font-size:15px;background:#fff;color:#1c2d4d;margin:6px 0}
+.atl-gav{flex:none;display:inline-grid;place-items:center;border-radius:50%;background:#1f3a68;color:#e6c88f;font-weight:800;object-fit:cover;box-shadow:0 0 0 2px #c9a46a55;overflow:hidden}
+html[data-theme="dark"] .atl-gw .atl-gn{color:#e4ecff}
+html[data-theme="dark"] .atl-gw .atl-gs,html[data-theme="dark"] .atl-gw .atl-gh{color:#9fb0d0}
+html[data-theme="dark"] .atl-gw .atl-gp,html[data-theme="dark"] .atl-gw .atl-code{color:#c9d9f7}
+html[data-theme="dark"] .atl-gw .atl-gb{background:#223052;border-color:#2c3a5a;color:#c9d9f7}
+html[data-theme="dark"] .atl-gw .atl-gb.ok{background:#2e9b5a;border-color:#2e9b5a;color:#fff}
+html[data-theme="dark"] .atl-gw .atl-gm.me{background:#2a2f3f}
+html[data-theme="dark"] .atl-gw input,html[data-theme="dark"] .atl-gw textarea{background:#18233b;border-color:#2c3a5a;color:#e4ecff}
+html[data-theme="dark"] .atl-gav{background:#3b69b8}
+@media (min-width:768px){.atl-gw{max-width:720px;margin-inline:auto}}
+.atl-gw .atl-gn{white-space:normal;overflow:visible;line-height:1.4}
+.atl-gw .atl-gb{flex:none;white-space:nowrap}
+.atl-gw .atl-gi .atl-gt{flex:1 1 0}
+.atl-gw .atl-pod{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:0 0 14px}
+.atl-gw .atl-pc{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:16px;background:#fff;border:1px solid #d8dfec;text-align:center;min-width:0}
+.atl-gw .atl-pc.p1{padding-top:16px;padding-bottom:16px;border-color:#c9a46a;box-shadow:0 6px 16px rgba(201,164,106,.25)}
+.atl-gw .atl-pm{font-size:22px;line-height:1}
+.atl-gw .atl-pod .atl-pn2{font-weight:800;font-size:13.5px;color:#1c2d4d;overflow-wrap:anywhere}
+.atl-gw .atl-pp{font-size:12px;color:#66748f;font-weight:700}
+html[data-theme="dark"] .atl-gw .atl-pc{background:#18233b;border-color:#2c3a5a}
+html[data-theme="dark"] .atl-gw .atl-pod .atl-pn2{color:#e4ecff}
+html[data-theme="dark"] .atl-gw .atl-pp{color:#9fb0d0}
+/* atl-gb and atl-gp are also goal-picker classes in 3-style.css: reset them inside the Groups wrapper */
+.atl-gw .atl-gb{width:auto;height:auto;min-width:64px;min-height:38px;padding:8px 14px;font-size:14px;line-height:1.2;overflow:visible}
+.atl-gw .atl-gp{flex:none;min-height:0;border:0;background:none;border-radius:0;padding:0 4px}
+.atl-gw .atl-gb:active{background:#e4eaf6}
