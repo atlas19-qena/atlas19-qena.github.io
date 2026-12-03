@@ -151,3 +151,5 @@ html[data-theme="dark"] .gx-m,html[data-theme="dark"] .gx-tag{background:#18233b
 html[data-theme="dark"] .gx-mr.w{background:#1d3a2c}html[data-theme="dark"] .gx-tr{border-color:#2c3a5a}html[data-theme="dark"] .gx-tr.q{background:#2a2f3f}
 html[data-theme="dark"] .gx-cn{color:#c9d9f7}html[data-theme="dark"] .atl-gw .gx-mode[aria-pressed=true]{background:#2a2f3f}
 @media (min-width:768px){.gx-bc{flex-basis:210px}}
+
+.gx-two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.gx-two>*{min-width:0;box-sizing:border-box;max-width:100%;flex-direction:column}.atl-gw .gx-mode{display:block;overflow-wrap:anywhere}
