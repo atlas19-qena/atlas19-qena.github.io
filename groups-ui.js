@@ -1,11 +1,12 @@
 /* Groups UI: loaded only for admin accounts (see 1-app.js grpLoad). Server also enforces admin on every atlas_g_* call. */
 (function(){window.__GRPINIT=function(U){var rpc=U.rpc,profs=U.profs,h=U.h,top=U.top,pageHead=U.pageHead,tabs=U.tabs,go=U.go,goBack=U.goBack,render=U.render,askYes=U.askYes,bdToast=U.bdToast,preAround=U.preAround,app=U.app,SETS=U.SETS,L='ABCDE';
 /* v21: Groups (server checks name+PIN on every call; answers stay on the server) */
-var GS={c:{},f:{}},GP=null,GSUB=[['all','كل المواد'],['patho','Pathology'],['micro','Microbiology'],['para','Parasitology'],['physio','Physiology'],['pharma','Pharmacology'],['histo','Histology']],GNEW={name:'',photo:'',ch:{sub:'all',n:10}};
-function gSubName(k){for(var i=0;i<GSUB.length;i++)if(GSUB[i][0]===k)return GSUB[i][1];return k}
+var GS={c:{},f:{}},GP=null,GSUB=[['all','كل المحاضرات']],GNEW={name:'',photo:'',ch:{sub:'all',n:10}};
+function gSubs(){var l=GSUB.slice();Object.keys(SETS).filter(function(k){var s=SETS[k];return s&&s.dyn&&s.items&&s.items.length&&k.indexOf('hm-')!==0&&k.indexOf('v3')!==0}).sort().forEach(function(k){l.push([k,SETS[k].title||k])});return l}
+function gSubName(k){var l=gSubs();for(var i=0;i<l.length;i++)if(l[i][0]===k)return l[i][1];var s=SETS[k];return s?s.title:k}
 function gAuth(){var pr=profs()[U.cur()];if(!pr||!pr.dh)return null;return {p_name:pr.name,p_pin:pr.dh}}
 function gcall(fn,x){var a=gAuth();if(!a)return Promise.resolve({status:'invalid'});for(var k in (x||{}))a[k]=x[k];return rpc(fn,a)}
-function gErr(r){var s=r&&r.status;return s==='limit'?'وصلت للحد المسموح':s==='full'?'المجموعة اكتملت':s==='notfound'?'الكود غلط':s==='bad_photo'?'الصورة مش مقبولة':s==='small'?'مفيش أسئلة كفاية في المادة دي':s==='busy'?'فيه تحدي لسه ماخلصش. استنى الكل يخلّص أو يعدّي 24 ساعة':s==='few'?'اللاعبين مش كفاية':s==='started'?'الكأس بدأ بالفعل':s==='pending'?'طلبك اتبعت وبانتظار الموافقة':s==='denied'?'مش مسموحلك':s==='net'?'مشكلة في الاتصال. جرّب تاني':s==='invalid'?'سجّل دخول تاني':'حصلت مشكلة. جرّب تاني'}
+function gErr(r){var s=r&&r.status;return s==='limit'?'وصلت للحد المسموح':s==='full'?'المجموعة اكتملت':s==='notfound'?'الكود غلط':s==='bad_photo'?'الصورة مش مقبولة':s==='small'?'مفيش أسئلة كفاية في المحاضرة دي':s==='busy'?'فيه تحدي لسه ماخلصش. استنى الكل يخلّص أو يعدّي 24 ساعة':s==='few'?'اللاعبين مش كفاية':s==='started'?'الكأس بدأ بالفعل':s==='pending'?'طلبك اتبعت وبانتظار الموافقة':s==='denied'?'مش مسموحلك':s==='net'?'مشكلة في الاتصال. جرّب تاني':s==='invalid'?'سجّل دخول تاني':'حصلت مشكلة. جرّب تاني'}
 function gData(vw,key,fn,args,ttl){key=U.cur()+'|'+key;var c=GS.c[key],fresh=c&&Date.now()-c.at<ttl;
  if(!fresh&&!GS.f[key]){GS.f[key]=1;gcall(fn,args).then(function(r){return r},function(){return {status:'net'}}).then(function(r){GS.f[key]=0;var old=c&&JSON.stringify(c.r);GS.c[key]={r:r,at:Date.now()};if(JSON.stringify(r)!==old&&U.st().view===vw){var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA/.test(ae.tagName)&&app.contains(ae))return;render()}})}
  return c?c.r:null}
@@ -98,21 +99,22 @@ function gEditDlg(g){var ov=document.createElement('div');ov.className='atl-ov';
 function gchView(v){var id=v.slice(4),w=gWrap(),C=GNEW.ch;if(!C.mode)C.mode='solo';if(!C.per)C.per=2;
  function step(n,t,body){return h('div',{class:'atl-card atl-gstep'},[h('div',{class:'atl-gsh'},[h('span',{class:'atl-gnb'},[String(n)]),h('b',{},[t])]),body])}
  function chip(t,on,off,fn){return h('button',{type:'button',class:'atl-chip'+(off?' off':''),'aria-pressed':String(!!on),disabled:off?'disabled':null,onclick:fn||function(){}},[(on?'✓ ':'')+t+(off?' · قريباً':'')])}
- var mc=h('div',{class:'atl-chips'});mc.appendChild(chip('Blood Module',true,false));['Endocrine','Renal','Gastrointestinal','Respiratory','Cardiovascular'].forEach(function(n){mc.appendChild(chip(n,false,true))});
+ var mc=h('div',{class:'atl-chips'});mc.appendChild(chip('Gastrointestinal',true,false));
  w.appendChild(step(1,'اختار الموديول',mc));
- var tc=h('div',{class:'atl-chips'});tc.appendChild(chip('Practical',true,false));tc.appendChild(chip('Final',false,true));
+ var tc=h('div',{class:'atl-chips'});tc.appendChild(chip('محاضرات',true,false));
  w.appendChild(step(2,'اختار النوع',tc));
  var mg=h('div',{class:'gx-two'});
  [['live','⚡','لايف بالدور','كل واحد بدوره والباقي بيتفرج'],['solo','🕐','كل واحد لوحده','كل واحد يحل في وقته']].forEach(function(m){mg.appendChild(h('button',{type:'button',class:'atl-card gx-mode','aria-pressed':String(C.mode===m[0]),onclick:function(){C.mode=m[0];render()}},[h('span',{class:'gx-mi'},[m[1]]),h('div',{class:'atl-gn'},[m[2]]),h('div',{class:'atl-gs'},[m[3]])]))});
  w.appendChild(step(3,'طريقة اللعب',mg));
- var chs=h('div',{class:'atl-chips'});GSUB.forEach(function(s){chs.appendChild(chip(s[1],C.sub===s[0],false,function(){C.sub=s[0];render()}))});
- w.appendChild(step(4,'اختار المادة',chs));
+ var chs=h('div',{class:'atl-chips'}),SUBS=gSubs();SUBS.forEach(function(s){chs.appendChild(chip(s[1],C.sub===s[0],false,function(){C.sub=s[0];render()}))});
+ w.appendChild(step(4,'اختار المحاضرة',chs));
+ if(SUBS.length<2)w.appendChild(h('div',{class:'atl-note warn'},['لسه مفيش محاضرات GIT مرفوعة. أول ما تترفع هتظهر هنا وتقدر تبدأ التحدي.']));
  if(C.mode==='live'){var pc=h('div',{class:'atl-chips'});[1,2,3,4,5].forEach(function(n){pc.appendChild(chip(String(n),C.per===n,false,function(){C.per=n;render()}))});w.appendChild(step(5,'أسئلة كل لاعب',pc));
   w.appendChild(h('div',{class:'atl-note warn'},['كل الأعضاء بيوصلهم طلب. بعد دقيقة (أو لما الكل يرد) التحدي يبدأ بالدور. 30 ثانية للسؤال.']))}
  else{var nc=h('div',{class:'atl-chips'});[5,10,15,20,25,30].forEach(function(n){nc.appendChild(chip(String(n),C.n===n,false,function(){C.n=n;render()}))});w.appendChild(step(5,'عدد الأسئلة',nc));
   w.appendChild(h('div',{class:'atl-note warn'},['كل الأعضاء بياخدوا نفس الأسئلة العشوائية. 30 ثانية للسؤال. النتيجة بتظهر بعد ما تخلّص كل الأسئلة. الترتيب بالدرجة وبعدها بالوقت.']))}
- var b=h('button',{type:'button',class:'atl-btn p',style:'width:100%;margin-top:12px',onclick:function(){b.disabled=true;
-  var p=C.mode==='live'?gcall('atlas_g_room_create',{p_id:+id,p_subject:C.sub,p_per:C.per}):gcall('atlas_g_ch_create',{p_id:+id,p_subject:C.sub,p_kind:'practical',p_n:C.n});
+ var b=h('button',{type:'button',class:'atl-btn p',style:'width:100%;margin-top:12px',disabled:SUBS.length<2?'disabled':null,onclick:function(){b.disabled=true;
+  var p=C.mode==='live'?gcall('atlas_g_room_create',{p_id:+id,p_subject:C.sub,p_per:C.per}):gcall('atlas_g_ch_create',{p_id:+id,p_subject:C.sub,p_kind:'lectures',p_n:C.n});
   p.then(function(r){if(r.status==='ok'){gClear();if(C.mode==='live')go('glive:'+r.id);else go('g:'+id)}else{b.disabled=false;bdToast(gErr(r))}}).catch(function(){b.disabled=false;bdToast(gErr({status:'net'}))})}},[C.mode==='live'?'ابدأ اللايف':'ابدأ التحدي']);w.appendChild(b);
  return gShell('تحدي جديد','خمس خطوات وتبدأ',function(){go('g:'+id)},w)}
 function gQItem(q){var s=SETS[q[0]];if(!s)return null;for(var i=0;i<s.items.length;i++)if(s.items[i].n===q[1])return {set:s,it:s.items[i]};return null}
@@ -151,7 +153,7 @@ function gboardView(v){var cid=v.slice(7),w=gWrap(),r=gData(v,'b'+cid,'atlas_g_c
   w.appendChild(h('div',{class:'atl-gs',style:'text-align:center;margin-top:6px'},['النقاط بتتضاف لنقاط أطلس: 1 لكل إجابة صح، وبونص 3 و2 و1 لأول تلاتة لما الكل يخلص (أو بعد 24 ساعة).']));
   var acts=h('div',{class:'atl-nav gx-wrapnav'});
   if(mineFin)acts.appendChild(h('button',{type:'button',class:'atl-btn',onclick:function(){go('grev:'+cid)}},['مراجعة الأخطاء']));
-  acts.appendChild(h('button',{type:'button',class:'atl-btn p',onclick:function(){gcall('atlas_g_ch_create',{p_id:c.group_id,p_subject:c.subject,p_kind:'practical',p_n:c.n}).then(function(x){if(x.status==='ok'){gClear();bdToast('اتبدأ تحدي جديد بنفس الإعدادات');go('g:'+c.group_id)}else bdToast(gErr(x))},function(){bdToast(gErr({status:'net'}))})}},['إعادة التحدي']));
+  acts.appendChild(h('button',{type:'button',class:'atl-btn p',onclick:function(){gcall('atlas_g_ch_create',{p_id:c.group_id,p_subject:c.subject,p_kind:'lectures',p_n:c.n}).then(function(x){if(x.status==='ok'){gClear();bdToast('اتبدأ تحدي جديد بنفس الإعدادات');go('g:'+c.group_id)}else bdToast(gErr(x))},function(){bdToast(gErr({status:'net'}))})}},['إعادة التحدي']));
   acts.appendChild(h('button',{type:'button',class:'atl-btn',onclick:function(){gClear();render()}},['تحديث']));
   if(cf&&cf.status==='ok'&&cf.role==='owner')acts.appendChild(h('button',{type:'button',class:'atl-btn atl3-rs',onclick:function(){askYes('تمسح التحدي ده؟',function(){gcall('atlas_g_ch_delete',{p_cid:+cid}).then(function(x){gClear();if(x.status==='ok'){bdToast('اتمسح التحدي');go('g:'+x.id)}else bdToast(gErr(x))})})}},['مسح التحدي']));
   w.appendChild(acts)}
@@ -253,7 +255,7 @@ function cupNewView(v){var gid=v.slice(7),w=gWrap(),C=CN;
  w.appendChild(h('h3',{class:'atl-gh'},['نظام الكأس']));var f=h('div',{class:'gx-two'});
  ['ko','gko'].forEach(function(k){f.appendChild(h('button',{type:'button',class:'atl-card gx-mode','aria-pressed':String(C.fmt===k),onclick:function(){C.name=inp.value;C.fmt=k;render()}},[h('span',{class:'gx-mi'},[k==='ko'?'🥊':'🏟️']),h('div',{class:'atl-gn'},[CFMT[k]]),h('div',{class:'atl-gs'},[k==='ko'?'شجرة مباشرة، اللي يخسر يطلع':'مجموعات الأول وبعدها الأوائل في شجرة'])]))});w.appendChild(f);
  if(C.fmt==='gko'){chips('عدد المجموعات',[2,3,4,6,8],function(){return C.ng},function(x){C.ng=x});chips('المتأهلين من كل مجموعة',[1,2,3,4],function(){return C.qual},function(x){C.qual=x})}
- chips('المادة',GSUB.map(function(s){return s[0]}),function(){return C.sub},function(x){C.sub=x},gSubName);
+ chips('المحاضرة',gSubs().map(function(s){return s[0]}),function(){return C.sub},function(x){C.sub=x},gSubName);
  chips('عدد أسئلة الماتش',[5,10,15,20,25,30],function(){return C.per},function(x){C.per=x});
  w.appendChild(h('div',{class:'atl-note warn',style:'margin-top:10px'},['اللاعبين بينضموا من صفحة الكأس. كل ماتش بين لاعبين، نفس الأسئلة، 30 ثانية للسؤال، والأعلى درجة بعدها الأسرع يكسب. لو حد ماحلش خلال 24 ساعة بيخسر.']));
  var b=h('button',{type:'button',class:'atl-btn p',style:'width:100%;margin-top:12px',onclick:function(){C.name=inp.value;if(C.name.trim().length<2){bdToast('اكتب اسم للكأس');return}b.disabled=true;
@@ -274,7 +276,7 @@ function cupView(v){var id=v.slice(4),w=gWrap(),r=gData(v,'cup'+id,'atlas_c_get'
   if(c.state==='done'){var p=r.podium;w.appendChild(h('div',{class:'atl-pod',style:'margin:12px 0'},[['second','🥈',12,'p2'],['first','🥇',20,'p1'],['third','🥉',8,'p3']].map(function(x){return h('div',{class:'atl-pc '+x[3]},[h('div',{class:'atl-pm'},[x[1]]),gAv('',p[x[0]]||'?',x[0]==='first'?54:44),h('div',{class:'atl-pn2'},[p[x[0]]||'—']),h('div',{class:'atl-pp'},['+'+x[2]+' نقطة أطلس'])])})))}
   if(c.state==='signup'){w.appendChild(h('h3',{class:'atl-gh'},['اللاعبين ('+r.players.length+')']));r.players.forEach(function(p){w.appendChild(h('div',{class:'atl-card atl-gi'+(p.key===me?' atl-gm me':'')},[gAv('',p.name,34),h('div',{class:'atl-gt'},[h('div',{class:'atl-gn'},[p.name])])]))});
    var act=h('div',{class:'atl-nav'});act.appendChild(h('button',{type:'button',class:c.joined?'atl-btn':'atl-btn p',onclick:function(){gcall('atlas_c_join',{p_cid:+id,p_in:!c.joined}).then(function(x){gForce('cup'+id);if(x.status!=='ok')bdToast(gErr(x));render()})}},[c.joined?'انسحب من الكأس':'انضم للكأس']));
-   if(c.owner)act.appendChild(h('button',{type:'button',class:'atl-btn p',onclick:function(){askYes('تبدأ الكأس؟ مفيش انضمام بعد كده.',function(){gcall('atlas_c_start',{p_cid:+id}).then(function(x){gForce('cup'+id);gClear();if(x.status==='ok')bdToast('الكأس بدأ');else bdToast(x.status==='few'?(c.fmt==='gko'?'محتاج 4 لاعبين على الأقل بحيث كل مجموعة فيها 2':'محتاج لاعبين اتنين على الأقل'):x.status==='small'?'مفيش أسئلة كفاية في المادة دي':gErr(x));render()})},'نعم، ابدأ')}},['ابدأ الكأس']));w.appendChild(act)}
+   if(c.owner)act.appendChild(h('button',{type:'button',class:'atl-btn p',onclick:function(){askYes('تبدأ الكأس؟ مفيش انضمام بعد كده.',function(){gcall('atlas_c_start',{p_cid:+id}).then(function(x){gForce('cup'+id);gClear();if(x.status==='ok')bdToast('الكأس بدأ');else bdToast(x.status==='few'?(c.fmt==='gko'?'محتاج 4 لاعبين على الأقل بحيث كل مجموعة فيها 2':'محتاج لاعبين اتنين على الأقل'):x.status==='small'?'مفيش أسئلة كفاية في المحاضرة دي':gErr(x));render()})},'نعم، ابدأ')}},['ابدأ الكأس']));w.appendChild(act)}
   if(r.groups.length&&c.state!=='signup'){r.groups.forEach(function(g){w.appendChild(h('h3',{class:'atl-gh'},['المجموعة '+'ABCDEFGH'.charAt(g.grp-1)]));var t=h('div',{class:'atl-card gx-tbl'});t.appendChild(h('div',{class:'gx-tr hd'},[h('span',{class:'gx-tn'},['اللاعب']),h('span',{},['لعب']),h('span',{},['فاز']),h('span',{},['خسر']),h('span',{},['نقط'])]));
    g.rows.forEach(function(x,i){t.appendChild(h('div',{class:'gx-tr'+(i<c.qual?' q':'')+(x.key===me?' me':'')},[h('span',{class:'gx-tn'},[(i+1)+'. '+x.name]),h('span',{},[String(x.played)]),h('span',{},[String(x.won)]),h('span',{},[String(x.lost)]),h('span',{class:'gx-tp'},[String(x.pts)])]))});w.appendChild(t);
    var gm=r.matches.filter(function(m){return m.stage==='g'&&m.grp===g.grp});if(gm.length){var gl=h('div',{class:'gx-ml'});gm.forEach(function(m){gl.appendChild(cMatchCard(m,id,me,c.qual))});w.appendChild(gl)}});
