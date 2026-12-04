@@ -7,7 +7,7 @@ function gSubName(k){if(k&&k.indexOf(',')>0)return k.split(',').length+' محا�
 var GITLEC=[['physio','Physiology',4],['anat','Anatomy',4],['micro','Microbiology',4],['pharma','Pharmacology',4],['histo','Histology',3],['patho','Pathology',3],['bio','Biochemistry',3],['para','Parasitology',3]];
 function gLecId(k,n){return 'git-'+k+'-'+n}
 function gLecOk(id){var s=SETS[id];return !!(s&&s.items&&s.items.length)}
-function gOtherLecs(){return gSubs().filter(function(x){return x[0]!=='all'&&x[0].indexOf('git-')!==0})}
+function gOtherLecs(){return gSubs().filter(function(x){return x[0]!=='all'&&x[0].indexOf('git-')!==0}).concat([['patho','Pathology (تجريبي)']])/*TEMP-TEST*/}
 function gAvail(){var a=[];GITLEC.forEach(function(g){for(var n=1;n<=g[2];n++)if(gLecOk(gLecId(g[0],n)))a.push(gLecId(g[0],n))});gOtherLecs().forEach(function(x){a.push(x[0])});return a}
 function gAuth(){var pr=profs()[U.cur()];if(!pr||!pr.dh)return null;return {p_name:pr.name,p_pin:pr.dh}}
 function gcall(fn,x){var a=gAuth();if(!a)return Promise.resolve({status:'invalid'});for(var k in (x||{}))a[k]=x[k];return rpc(fn,a)}
