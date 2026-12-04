@@ -1374,8 +1374,8 @@ function aiExplain(sid,it,sel){if(!AIX.on||!it)return null;
  function run(){if(busy)return;var pr=profs()[CUR];
   if(!pr||!pr.dh||CUR==='~guest'){show('err','سجّل دخول بحسابك عشان تستخدم الشرح.');return}
   if(AIC[ck]){show('ok',AIC[ck]);return}
-  busy=true;show('load','بيفكر في السؤال…');
-  var ac=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ac)ac.abort()},45000);
+  busy=true;show('load','بيفكر في السؤال…');var t1=setTimeout(function(){if(busy&&!AIC[ck])show('load','الشرح بياخد وقت أطول من العادي، استنى شوية…')},8000),tm=0;
+  var ac=window.AbortController?new AbortController():null,to=setTimeout(function(){tm=1;if(ac)ac.abort()},45000);
   fetch(SBU.replace('/rest/v1/rpc/','/functions/v1/ai-explain'),{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},signal:ac?ac.signal:undefined,body:JSON.stringify((function(){var o={name:pr.name,pin:pr.dh,s:sid,n:it.n,q:it.q,o:it.o,a:it.a,p:sel||''},st=SETS[sid],im=st&&st.images&&st.images[it.n-1];if(typeof im==='string'&&/^[A-Za-z0-9_-][A-Za-z0-9._-]{0,80}\.(jpg|jpeg|png|webp)$/.test(im))o.img=im;return o})())})
   .then(function(r){return r.json().catch(function(){return {status:'error'}})}).then(function(r){
    if(r.status==='ok'&&r.text){AIC[ck]=r.text;show('ok',r.text)}
@@ -1384,8 +1384,8 @@ function aiExplain(sid,it,sel){if(!AIX.on||!it)return null;
    else if(r.status==='limit')show('busy','خلصت عدد الشروحات المسموح النهارده. جرّب بكرة.');
    else if(r.status==='auth')show('err','مقدرتش أتأكد من حسابك. سجّل خروج وادخل تاني.');
    else show('err','حصلت مشكلة. جرّب تاني.',1)})
-  .catch(function(){show('err','مفيش اتصال بالخدمة. جرّب تاني.',1)})
-  .then(function(){clearTimeout(to);busy=false})}
+  .catch(function(){if(tm)show('err','الشرح اتأخر أوي. دوس حاول تاني.',1);else show('err','مفيش اتصال بالخدمة. جرّب تاني.',1)})
+  .then(function(){clearTimeout(to);clearTimeout(t1);busy=false})}
  var chip=h('button',{type:'button',class:'atl-xc','aria-expanded':'false'},[h('span',{class:'atl-xc-i'}),h('span',{},['اشرح لي ليه'])]);chip.firstChild.innerHTML=bulb;
  function openC(){chip.setAttribute('hidden','hidden');chip.setAttribute('aria-expanded','true');card.removeAttribute('hidden');card.classList.remove('out');void card.offsetWidth;card.classList.add('in');run()}
  function closeC(){card.setAttribute('hidden','hidden');card.classList.remove('in');chip.removeAttribute('hidden');chip.setAttribute('aria-expanded','false');chip.focus&&chip.focus()}
