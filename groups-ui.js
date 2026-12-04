@@ -226,9 +226,10 @@ function gliveView(v){var rid=+v.slice(6),w=gWrap(),d,room,me;
   if(!it)w.appendChild(h('div',{class:'atl-note warn'},['السؤال ده مش متاح عندك. هيتعدّي.']));
   else{var set=x.set;if(set.images&&typeof preAround==='function')preAround(set,it.n);
    var card=h('div',{class:'atl-q'},[(set.images&&set.images[it.n-1])?h('img',{class:'atl-qi',src:set.images[it.n-1],decoding:'async',alt:'Image for question'}):null,h('p',{class:'atl-qt'},[it.q])]);
-   it.o.forEach(function(o,i){var l=L[i],cls='atl-o';if(room.answered&&last&&mine0&&l===last.choice)cls+=' pk'
+   it.o.forEach(function(o,i){var l=L[i],cls='atl-o';if(room.answered&&last&&mine0&&l===last.choice)cls+=' pk';if(room.answered&&last&&last.right){if(l===last.right)cls+=' ok';else if(l===last.choice)cls+=' bad'}
     card.appendChild(h('button',{type:'button',class:cls,disabled:(mine&&!room.answered)?false:'',onclick:function(){if(!mine||room.answered||GL.lock)return;GL.lock=true;gcall('atlas_g_room_answer',{p_room:room.id,p_idx:room.turn,p_choice:l}).then(function(r){GL.lock=false;if(r.status!=='ok'&&r.status!=='sync')bdToast(gErr(r));GL.v=null;gLiveTick(room.id,true)},function(){GL.lock=false;bdToast(gErr({status:'net'}))})}},[h('span',{class:'l'},[l]),h('span',{},[o])]))});
-   if(room.answered)card.appendChild(h('div',{class:'atl-note',style:'text-align:center'},['تم تسجيل الإجابة']));
+   if(room.answered)card.appendChild(h('div',{class:'atl-note',style:'text-align:center'},[last&&last.right?(last.choice?(last.ok?'✅ إجابة صح':'❌ غلط. الصح: '+last.right):'⏱ الوقت خلص. الصح: '+last.right):'تم تسجيل الإجابة']));
+   var mn=(d.players.filter(function(p){return p.key===me.key})[0]||{}).name||me.key,wm=h('div',{class:'gx-wm','aria-hidden':'true'},[]);for(var wi=0;wi<14;wi++)wm.appendChild(h('span',{},[mn+' · ATLAS']));card.style.position='relative';card.style.overflow='hidden';card.appendChild(wm);gWmOn();
    w.appendChild(card)}
   w.appendChild(h('h3',{class:'gx-gh'},['اللاعبين']));w.appendChild(h('div',{class:'gx-gs',style:'text-align:center;margin-bottom:6px'},[(room.turn+(room.answered?1:0))+' من '+room.n+' جاوبوا']));w.appendChild(plist());
   if(me.state==='accepted')w.appendChild(h('div',{class:'atl-nav'},[h('button',{type:'button',class:'atl-btn atl3-rs',onclick:function(){askYes('تخرج من التحدي؟ دورك هيتعدّي.',function(){gcall('atlas_g_room_leave',{p_room:room.id}).then(function(){GL.v=null;gLiveTick(room.id,true)})})}},['اطلع من التحدي'])]));
@@ -319,6 +320,9 @@ function gBellBtn(){var n=gBellN();return h('button',{type:'button',class:'gx-be
     else if(r.status==='sync'){TP.idx=r.idx;TP.dl=Date.now()+r.remaining_ms;TP.sel=null;TP.fb=null;TP.lock=false;render()}
     else if(r.status==='done'||r.status==='closed'){TP=null;gClear();go('tvm:'+id)}
     else{TP.lock=false;TP.sel=null;bdToast(tvErr(r));render()}},function(){if(TP){TP.lock=false;TP.sel=null}bdToast(gErr({status:'net'}));if(TP)setTimeout(function(){if(TP&&TP.id===id&&!TP.lock&&!TP.fb)render()},1500)})}
+/* live watermark + blur on focus loss (deterrent only; cannot stop OS screenshots) */
+var GWM=0;function gWmOn(){if(GWM)return;GWM=1;var st=document.createElement('style');st.textContent='.gx-wm{position:absolute;inset:-40px;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:space-around;transform:rotate(-24deg);pointer-events:none;opacity:.13;font-weight:800;font-size:15px;color:#1b2a5a;user-select:none;z-index:2}.gx-wm span{padding:10px 18px;white-space:nowrap}.gx-blur .atl-q .atl-qt,.gx-blur .atl-q .atl-o,.gx-blur .atl-q .atl-qi{filter:blur(14px)}';document.head.appendChild(st);
+ var f=function(){var on=(document.hidden||!document.hasFocus())&&/^glive:/.test(U.st().view||'');var a=document.getElementById('app')||app;if(a&&a.classList)a.classList.toggle('gx-blur',!!on)};['blur','focus','pagehide'].forEach(function(e){window.addEventListener(e,f)});document.addEventListener('visibilitychange',f)}
 function gPollStart(){if(GPT)return;GPT=setInterval(function(){var v=U.st().view||'';if(!/^(groups|g:|gbell|cup:|cupm:|tvm:)/.test(v)){clearInterval(GPT);GPT=0;return}if(document.hidden)return;if(CM&&CM.on&&CM.qids&&!CM.done)return;
  gForce('bell');gData(v,'bell','atlas_g_bell',{},1);
  if(v==='groups'){gForce('list');gData(v,'list','atlas_g_list',{},1)}
