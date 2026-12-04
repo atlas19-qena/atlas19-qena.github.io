@@ -824,3 +824,4 @@ html[data-theme="dark"] .dk-strip6 .dk-st:nth-child(n+4){border-top-color:#25345
 /* desktop/tablet home: the dk-home tiles and the banner "continue" button already cover these four actions */
 @media (min-width:768px){.atl-tw:has(.dk-home)>.atl-qh,.atl-tw:has(.dk-home)>.atl-sqg{display:none!important}}
 @media (min-width:768px){.atl-tw:has(.dk-home)>.atl-stats3{display:none!important}}
+@media (min-width:768px){@keyframes atlThIn{from{opacity:0}to{opacity:1}}html[data-th]::view-transition-old(root){animation:none;mix-blend-mode:normal}html[data-th]::view-transition-new(root){animation:atlThIn .28s ease both;mix-blend-mode:normal}}
