@@ -238,3 +238,4 @@ html[data-theme="dark"] .atl-gw .atl-pc.p1{background:#2a2f3f}
 .pm .grp-host .atl-gw>div:first-child:has(>.gx-bell){position:absolute!important;top:-54px;left:0;right:auto;height:auto!important;overflow:visible;transform:none!important;margin:0!important;width:auto}
 .pm .grp-host .gx-bell{width:44px;height:44px;margin:0}
 .pm .grp-host .atl-gw .atl-gseg{margin-top:0}
+.pm .grp-host .atl-gw>:first-child{margin-top:4px!important}
