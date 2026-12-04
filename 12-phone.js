@@ -44,10 +44,11 @@ window.__PMX=function(A){
    setTimeout(function(){document.addEventListener('click',function f(ev){if(!pop.contains(ev.target)){pop.classList.add('out');setTimeout(function(){pop.remove()},160);document.removeEventListener('click',f)}})},0)});
   return t}
  function tab(a){
-  var its=[['home-2','الرئيسية','home'],['books','المذاكرة','study'],['user-circle','حسابي','acct']];
-  var t=el('<nav class="tab o1" aria-label="التنقل">'+its.map(function(x,i){return '<button type="button" class="'+(i===a?'on':'')+'" data-v="'+x[2]+'"'+(i===a?' aria-current="page"':'')+'><i>'+ti(x[0],24,1.7)+'</i>'+x[1]+'</button>'}).join('')+'</nav>');
+  if(window.PMI&&!PMI.groups)PMI.groups='<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 5a3.3 3.3 0 010 6.4M18 14.3c2 .7 3.5 2.6 3.5 5.7"/>';
+  var its=[['home-2','الرئيسية','home',0],['books','المذاكرة','study',1]];if(A.X&&A.X.isAdm&&A.X.isAdm())its.push(['groups','المجموعات','groups',3]);its.push(['user-circle','حسابي','acct',2]);
+  var t=el('<nav class="tab o1" aria-label="التنقل">'+its.map(function(x,i){return '<button type="button" class="'+(x[3]===a?'on':'')+'" data-v="'+x[2]+'"'+(x[3]===a?' aria-current="page"':'')+'><i>'+ti(x[0],24,1.7)+'</i>'+x[1]+'</button>'}).join('')+'</nav>');
   [].forEach.call(t.querySelectorAll('button'),function(b){b.addEventListener('click',function(){var v=b.getAttribute('data-v');if(i2(v)!==a)A.go(v)})});
-  function i2(v){return v==='home'?0:v==='study'?1:2}
+  function i2(v){return v==='home'?0:v==='study'?1:v==='groups'?3:2}
   return t}
  function page(a,html,opts){
   opts=opts||{};
@@ -250,7 +251,7 @@ window.__PMX=function(A){
    +r('moon','الوضع الليلي','فاتح / ليلي','<span class="tog'+(dk?' on':'')+'" data-a="thm" role="switch" aria-checked="'+dk+'" tabindex="0" aria-label="الوضع الليلي"><i></i></span>')
    +r('photo-edit','تعديل صورة الخلفية','اضغط هنا لوضع صورة في الشاشة الرئيسية',ch,'av')
    +(window.AtlForum&&AtlForum.canSee&&AtlForum.canSee()?r('message-report','منتدى الأسئلة','نقاش مجهول على الأسئلة',ch,'forum'):'')
-   +(X.isAdm()?r('user','لوحة الأدمن','دخول، بلاغات، محرر الأسئلة',ch,'admin'):'')+((X.isAdm()&&window.__GRP)?r('user','المجموعات','تجريبي، للأدمن بس',ch,'groups'):'')
+   +(X.isAdm()?r('user','لوحة الأدمن','دخول، بلاغات، محرر الأسئلة',ch,'admin'):'')
    +r('logout','تسجيل الخروج','تبديل الحساب',ch,'logout');
   var hb='<div class="card hbtn" data-a="help" role="button" tabindex="0" style="cursor:pointer">'+tile('help-circle',40,24)+'<div class="t"><b>المساعدة</b><small>أسئلة شائعة · اقتراح أو شكوى</small></div><span class="chev">'+ti('chevron-left',20)+'</span></div>';
   var pg=page(2,hd2('حسابي','بياناتك وإعدادات التطبيق في صفحة واحدة')+prof+kp+'<div class="card list">'+rows+'</div><div class="pm-bd"></div>'+hb);
@@ -261,7 +262,7 @@ window.__PMX=function(A){
    thm:function(b){if(b&&b.classList){b.classList.toggle('on');b.setAttribute('aria-checked',String(b.classList.contains('on')))}setTimeout(function(){themeGo(b)},260)},
    forget:function(){X.forget()},logout:function(){X.logout()}});
   return pg.root};
- function gpm(v){try{if(!(A.X.isAdm()&&window.__GRP&&window.__GRP.has(v)))return null;var d=window.__GRP.pmView(v);if(!d)return null;var cr=[['حسابي','acct']];if(v!=='groups')cr.push(['المجموعات','groups']);cr.push([d.title]);var pg=page(2,hd2(d.title,d.sub||'',cr)+'<div class="grp-host"></div>');wire(pg.con,{});pg.con.querySelector('.grp-host').appendChild(d.body);return pg.root}catch(e){return null}}
+ function gpm(v){try{if(!(A.X.isAdm()&&window.__GRP&&window.__GRP.has(v)))return null;var d=window.__GRP.pmView(v);if(!d)return null;var cr=v!=='groups'?[['المجموعات','groups']]:[];cr.push([d.title]);var pg=page(3,hd2(d.title,d.sub||'',cr)+'<div class="grp-host"></div>');wire(pg.con,{});pg.con.querySelector('.grp-host').appendChild(d.body);return pg.root}catch(e){return null}}
  P.groups=P.gnew=P.g=P.gch=P.gplay=P.gboard=P.glive=gpm;
  P.lb=function(){var pg=page(2,hd2('الترتيب','النقاط والترتيب في ATLAS 19',[['حسابي','acct'],['الترتيب']])+'<div class="lb-host"></div>');wire(pg.con,{});if(window.AtlLb)window.AtlLb.mount(pg.con.querySelector('.lb-host'));return pg.root};
  P.forum=function(){if(!(window.AtlForum&&AtlForum.canSee&&AtlForum.canSee()))return P.home();var pg=page(0,hd2('منتدى الأسئلة','اسأل وناقش أسئلة المحاضرات مع زمايلك، من غير ما حد يعرف اسمك',[['الرئيسية','home'],['المنتدى']])+'<div class="fr-feedhost"></div>');wire(pg.con,{});try{if(window.AtlForum&&AtlForum.feed)AtlForum.feed(pg.con.querySelector('.fr-feedhost'))}catch(e){}return pg.root};
