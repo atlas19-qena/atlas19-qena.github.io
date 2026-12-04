@@ -134,7 +134,7 @@ function top(title,sub,back,extra){return h('div',{class:'atl-top'},[h('button',
 /* ===== dark mode: follows system, manual toggle remembered ===== */
 var MQD=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):{matches:false};
 function themeNow(){var s=lsget('atlas.theme');return s==='dark'?'dark':'light'}
-function themeFlip(){var nx=themeNow()==='dark'?'light':'dark',go2=function(){lsset('atlas.theme',nx);applyTheme()};try{if(document.startViewTransition&&window.matchMedia&&matchMedia('(min-width:768px)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.startViewTransition(go2);return}}catch(e){}go2()}
+function themeFlip(){var nx=themeNow()==='dark'?'light':'dark',go2=function(){lsset('atlas.theme',nx);applyTheme()},de=document.documentElement;try{if(document.startViewTransition&&window.matchMedia&&matchMedia('(min-width:768px)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){de.setAttribute('data-th','1');var vt=document.startViewTransition(go2),rm=function(){de.removeAttribute('data-th')};vt.finished.then(rm,rm);return}}catch(e){de.removeAttribute('data-th')}go2()}
 function applyTheme(){var t=themeNow();document.documentElement.setAttribute('data-theme',t);var b=document.querySelectorAll('.atl-th');for(var i=0;i<b.length;i++)b[i].textContent=t==='dark'?'☀️':'🌙'}
 function thBtn(){return h('button',{type:'button',class:'atl-th','aria-label':'تبديل الوضع الليلي',title:'الوضع الليلي',onclick:function(){themeFlip()}},[themeNow()==='dark'?'☀️':'🌙'])}
 
