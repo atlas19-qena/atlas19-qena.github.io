@@ -83,9 +83,9 @@ function thread(qid){
      var blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});rec=null;
      if(dur<1){msg.textContent='التسجيل قصير أوي';return}
      var ext=blob.type.indexOf('mp4')>-1?'m4a':'webm';
-     var path='msg/'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)+'.'+ext;
+     var path='';
      busy=true;mb.disabled=true;msg.textContent='جاري رفع التسجيل...';
-     fetch(SBS+'/storage/v1/object/forum-audio/'+path,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':blob.type,'x-upsert':'false'},body:blob}).then(function(r){if(!r.ok)throw 1;return call('atlas_forum_post',{p_qid:qid,p_body:AUMARK+path+'|'+dur})}).then(function(){msg.textContent='';busy=false;mb.disabled=false;return load()}).then(function(){list.scrollTop=list.scrollHeight;s.body.scrollTop=s.body.scrollHeight}).catch(function(e){busy=false;mb.disabled=false;msg.textContent=e==='slow'?'براحة شوية، استنى دقيقة وجرّب تاني.':'تعذر إرسال التسجيل. جرّب تاني.'});
+     call('atlas_forum_audio_token',{}).then(function(tk){path='msg/'+tk.tok+'.'+ext;return fetch(SBS+'/storage/v1/object/forum-audio/'+path,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':blob.type,'x-upsert':'false'},body:blob})}).then(function(r){if(!r.ok)throw 1;return call('atlas_forum_post',{p_qid:qid,p_body:AUMARK+path+'|'+dur})}).then(function(){msg.textContent='';busy=false;mb.disabled=false;return load()}).then(function(){list.scrollTop=list.scrollHeight;s.body.scrollTop=s.body.scrollHeight}).catch(function(e){busy=false;mb.disabled=false;msg.textContent=e==='slow'?'براحة شوية، استنى دقيقة وجرّب تاني.':'تعذر إرسال التسجيل. جرّب تاني.'});
     };
     rec.start();t0=Date.now();mb.classList.add('rec');mb.innerHTML=IC.stop;tv.style.display='';tv.textContent='0:00';ta.disabled=true;sb.disabled=true;
     timer=setInterval(function(){var sc=(Date.now()-t0)/1000;tv.textContent=mmss(sc);if(sc>=300&&rec)rec.stop()},500);
