@@ -26,6 +26,23 @@ function gShell(title,sub,back,body,tab){LAST={title:title,sub:sub||'',body:body
  d.appendChild(h('div',{class:'atl-gwh'},[(/^(groups|g:)/.test(U.st().view||''))?gBellBtn():null,back?h('button',{type:'button',class:'atl-gback',onclick:back},['→ رجوع']):null,h('h2',{class:'dk-pt'},[title]),sub?h('p',{class:'dk-ps'},[sub]):null]));
  d.appendChild(body);d.appendChild(tabs('groups'));return d}
 function gWrap(){var vw=U.st().view||'',c='atl-wrap atl-tw atl-gw'+(GLASTV!==vw?' gx-in':'');GLASTV=vw;return h('div',{class:c,style:'padding-top:14px'})}
+function gsetView(v){var id=v.slice(5),w=gWrap(),r=gData(v,'g'+id,'atlas_g_get',{p_id:+id},3000),cf=gData(v,'cfg'+id,'atlas_g_cfg',{p_id:+id},4000),gname='المجموعة',back=function(){go('g:'+id)};gPollStart();
+ if(!r)w.appendChild(gLoading());
+ else if(r.status!=='ok'){w.appendChild(h('div',{class:'atl-note bad'},[gErr(r)]))}
+ else{var g=r.group,own=g.role==='owner',mng=own||g.role==='moderator',cfo=cf&&cf.status==='ok'?cf:null;gname=g.name;
+  if(!mng&&!cfo)w.appendChild(h('div',{class:'atl-note warn'},['الإعدادات للمشرف بس.']));
+  else{var sec1=[],sec2=[];
+  if(cfo){sec1.push(h('div',{class:'atl-card atl-gcode'},[h('div',{class:'atl-gs'},[cfo.approval?'كود المجموعة (الدخول بيحتاج موافقة صاحب المجموعة)':'كود المجموعة (أي حد بالكود بيدخل)']),h('div',{class:'atl-code',dir:'ltr'},[cfo.code||'']),h('button',{type:'button',class:'atl-gb',onclick:function(){try{navigator.clipboard.writeText(cfo.code).then(function(){bdToast('اتنسخ الكود')},function(){bdToast(cfo.code)})}catch(e){bdToast(cfo.code)}}},['نسخ'])]));
+   if(own)sec1.push(h('button',{type:'button',class:'atl-card atl-gi gx-sw','aria-pressed':String(!!cfo.approval),onclick:function(){var on=!cfo.approval;gcall('atlas_g_set_approval',{p_id:+id,p_on:on}).then(function(x){gForce('cfg'+id);if(x.status!=='ok')bdToast(gErr(x));render()},function(){bdToast(gErr({status:'net'}))})}},[h('div',{class:'atl-gt'},[h('div',{class:'atl-gn'},['الدخول بالكود يحتاج موافقتك']),h('div',{class:'atl-gs'},['لو شغّال، اللي يدخل الكود بيستنى موافقتك'])]),h('span',{class:'gx-tg'+(cfo.approval?' on':'')},[h('i')])]))}
+    if(mng){sec2.push(h('h3',{class:'atl-gh'},['إضافة عضو']));sec2.push(gSearchBox(id))}
+  function sec(t,items){if(!items.length)return;w.appendChild(h('div',{class:'gx-ss'},[h('h3',{class:'atl-gh'},[t])].concat(items)))}
+  sec2=sec2.filter(function(x){return !(x&&x.tagName==='H3')});
+  sec('الأعضاء وإضافة عضو',sec2);
+  if(own)sec('الاسم والصورة',[h('button',{type:'button',class:'atl-btn',style:'width:100%',onclick:function(){gEditDlg(g)}},['تعديل الاسم والصورة'])]);
+  sec('الكود والانضمام',sec1);
+  if(own){
+   sec('منطقة الخطر',[h('div',{class:'gx-dz'},[h('div',{class:'atl-gs'},['مسح المجموعة بيمسح كل التحديات والكؤوس نهائيا.']),h('button',{type:'button',class:'atl-btn atl3-rs',style:'width:100%',onclick:function(){askYes('تمسح المجموعة نهائيا؟ كل التحديات والكؤوس هتتمسح.',function(){gcall('atlas_g_delete',{p_id:+id}).then(function(x){gClear();if(x.status==='ok'){bdToast('اتمسحت المجموعة');go('groups')}else bdToast(gErr(x))})})}},['مسح المجموعة'])])])}}}
+ var o=gShell('إعدادات المجموعة',null,back,w);if(LAST)LAST.mid=[gname,'g:'+id];return o}
 function groupsView(){var w=gWrap(),r=gData('groups','list','atlas_g_list',{},4000);gData('groups','bell','atlas_g_bell',{},8000);gPollStart();
  w.appendChild(h('div',{class:'atl-nav atl-gtop'},[h('button',{type:'button',class:'atl-btn p',onclick:function(){GNEW={name:'',photo:'',ch:GNEW.ch};go('gnew')}},['＋ مجموعة جديدة']),h('button',{type:'button',class:'atl-btn',onclick:function(){gJoinDlg()}},['عندي كود'])]));
  if(!r)w.appendChild(gLoading());
@@ -94,12 +111,8 @@ function groupView(v){var id=v.slice(2),w=gWrap(),r=gData(v,'g'+id,'atlas_g_get'
    w.appendChild(h('div',{class:'atl-card atl-gi atl-gm'+(me?' me':'')},[h('span',{class:'atl-gr'},[String(i+1)]),gAv('',m.name,36),h('div',{class:'atl-gt'},[h('div',{class:'atl-gn'},[m.name]),(isOw||isMod)?h('span',{class:'gx-own'},['مشرف']):null,ac.length?h('div',{class:'gx-macts'},ac):null]),gPill(gPt(m))]))});
   if(mng&&cfo&&cfo.pending.length){w.appendChild(h('h3',{class:'atl-gh'},['طلبات الانضمام ('+cfo.pending.length+')']));cfo.pending.forEach(function(p){function act(ok){gcall('atlas_g_req_respond',{p_id:+id,p_key:p.key,p_accept:ok}).then(function(x){gClear();gForce('cfg'+id);gForce('g'+id);if(x.status!=='ok')bdToast(gErr(x));else bdToast(ok?'اتقبل '+p.name:'اترفض الطلب');render()},function(){bdToast(gErr({status:'net'}))})}
    w.appendChild(h('div',{class:'atl-card atl-gi'},[gAv('',p.name,36),h('div',{class:'atl-gt'},[h('div',{class:'atl-gn'},[p.name]),h('div',{class:'atl-gs'},['عايز ينضم بالكود'])]),h('button',{type:'button',class:'atl-gb ok',onclick:function(){act(true)}},['قبول']),h('button',{type:'button',class:'atl-gb',onclick:function(){act(false)}},['رفض'])]))})}
-  if(cfo){w.appendChild(h('div',{class:'atl-card atl-gcode'},[h('div',{class:'atl-gs'},[cfo.approval?'كود المجموعة (الدخول بيحتاج موافقة صاحب المجموعة)':'كود المجموعة (أي حد بالكود بيدخل)']),h('div',{class:'atl-code',dir:'ltr'},[cfo.code||'']),h('button',{type:'button',class:'atl-gb',onclick:function(){try{navigator.clipboard.writeText(cfo.code).then(function(){bdToast('اتنسخ الكود')},function(){bdToast(cfo.code)})}catch(e){bdToast(cfo.code)}}},['نسخ'])]));
-   if(own)w.appendChild(h('button',{type:'button',class:'atl-card atl-gi gx-sw','aria-pressed':String(!!cfo.approval),onclick:function(){var on=!cfo.approval;gcall('atlas_g_set_approval',{p_id:+id,p_on:on}).then(function(x){gForce('cfg'+id);if(x.status!=='ok')bdToast(gErr(x));render()},function(){bdToast(gErr({status:'net'}))})}},[h('div',{class:'atl-gt'},[h('div',{class:'atl-gn'},['الدخول بالكود يحتاج موافقتك']),h('div',{class:'atl-gs'},['لو شغّال، اللي يدخل الكود بيستنى موافقتك'])]),h('span',{class:'gx-tg'+(cfo.approval?' on':'')},[h('i')])]))}
-  if(mng){w.appendChild(h('h3',{class:'atl-gh'},['إضافة عضو']));w.appendChild(gSearchBox(id))}
-  if(own){
-   w.appendChild(h('div',{class:'atl-nav'},[h('button',{type:'button',class:'atl-btn',onclick:function(){gEditDlg(g)}},['تعديل الاسم والصورة']),h('button',{type:'button',class:'atl-btn atl3-rs',onclick:function(){askYes('تمسح المجموعة نهائيا؟ كل التحديات والكؤوس هتتمسح.',function(){gcall('atlas_g_delete',{p_id:+id}).then(function(x){gClear();if(x.status==='ok'){bdToast('اتمسحت المجموعة');go('groups')}else bdToast(gErr(x))})})}},['مسح المجموعة'])]))}
-  else w.appendChild(h('div',{class:'atl-nav'},[h('button',{type:'button',class:'atl-btn atl3-rs',onclick:function(){askYes('تسيب المجموعة؟',function(){gcall('atlas_g_leave',{p_id:+id}).then(function(){gClear();go('groups')})})}},['اطلع من المجموعة'])]))}
+  if(!own)w.appendChild(h('div',{class:'atl-nav'},[h('button',{type:'button',class:'atl-btn atl3-rs',onclick:function(){askYes('تسيب المجموعة؟',function(){gcall('atlas_g_leave',{p_id:+id}).then(function(){gClear();go('groups')})})}},['اطلع من المجموعة'])]))
+  if(mng||cfo)w.insertBefore(h('button',{type:'button',class:'atl-card atl-gi gx-setb',onclick:function(){go('gset:'+id)}},[h('span',{class:'gx-bi'},['⚙️']),h('div',{class:'atl-gt'},[h('div',{class:'atl-gn'},['إعدادات المجموعة']),h('div',{class:'atl-gs'},['الكود، الأعضاء، الاسم والصورة'])]),h('span',{class:'atl-gc','aria-hidden':'true'},['‹'])]),w.firstChild);w.classList.add('gx-gd')}
  return gShell(gname,null,function(){go('groups')},w)}
 function gEditDlg(g){var ov=document.createElement('div');ov.className='atl-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');var ph=null;GNEW.name=g.name;
  var inp=h('input',{class:'atl-in',type:'text',maxlength:'30',value:g.name,'aria-label':'اسم المجموعة'});inp.addEventListener('input',function(){GNEW.name=inp.value});
@@ -346,9 +359,9 @@ function cupmView(v){var pp=v.split(':'),cid=+pp[1],mid=+pp[2],w=gWrap(),back=fu
  else w.appendChild(h('div',{class:'atl-note warn',style:'text-align:center'},[oppfin?'جاري حساب النتيجة...':'خلصت. مستني الخصم يخلص (لو ماحلش خلال 24 ساعة بتكسب).']));
  return gShell('ماتش',null,back,w)}
 
-function has(v){return v==='groups'||v==='gnew'||v==='gbell'||/^(g|gch|gplay|gboard|glive|grev|cup|cupnew|cupm):/.test(v)}
+function has(v){return v==='groups'||v==='gnew'||v==='gbell'||/^(g|gset|gch|gplay|gboard|glive|grev|cup|cupnew|cupm):/.test(v)}
 function pmView(v){PMX=true;LAST=null;try{view(v);return LAST}finally{PMX=false}}
-function view(v){if(v==='groups')return groupsView();if(v==='gnew')return gnewView();if(v.indexOf('gch:')===0)return gchView(v);if(v.indexOf('gplay:')===0)return gplayView(v);if(v.indexOf('gboard:')===0)return gboardView(v);if(v.indexOf('glive:')===0)return gliveView(v);if(v==='gbell')return gbellView();if(v.indexOf('grev:')===0)return grevView(v);if(v.indexOf('cupnew:')===0)return cupNewView(v);if(v.indexOf('cupm:')===0)return cupmView(v);if(v.indexOf('cup:')===0)return cupView(v);if(v.indexOf('g:')===0)return groupView(v);return h('div')}
+function view(v){if(v==='groups')return groupsView();if(v==='gnew')return gnewView();if(v.indexOf('gch:')===0)return gchView(v);if(v.indexOf('gplay:')===0)return gplayView(v);if(v.indexOf('gboard:')===0)return gboardView(v);if(v.indexOf('glive:')===0)return gliveView(v);if(v==='gbell')return gbellView();if(v.indexOf('grev:')===0)return grevView(v);if(v.indexOf('cupnew:')===0)return cupNewView(v);if(v.indexOf('cupm:')===0)return cupmView(v);if(v.indexOf('cup:')===0)return cupView(v);if(v.indexOf('gset:')===0)return gsetView(v);if(v.indexOf('g:')===0)return groupView(v);return h('div')}
 return {has:has,view:view,pmView:pmView}}})();
 
 
