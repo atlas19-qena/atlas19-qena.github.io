@@ -3,7 +3,12 @@
 /* v21: Groups (server checks name+PIN on every call; answers stay on the server) */
 var GS={c:{},f:{}},GP=null,GSUB=[['all','كل المحاضرات']],GNEW={name:'',photo:'',ch:{sub:'all',n:10}};
 function gSubs(){var l=GSUB.slice();Object.keys(SETS).filter(function(k){var s=SETS[k];return s&&s.dyn&&s.items&&s.items.length&&k.indexOf('hm-')!==0&&k.indexOf('v3')!==0}).sort().forEach(function(k){l.push([k,SETS[k].title||k])});return l}
-function gSubName(k){var l=gSubs();for(var i=0;i<l.length;i++)if(l[i][0]===k)return l[i][1];var s=SETS[k];return s?s.title:k}
+function gSubName(k){if(k&&k.indexOf(',')>0)return k.split(',').length+' محاضرات';var l=gSubs();for(var i=0;i<l.length;i++)if(l[i][0]===k)return l[i][1];var s=SETS[k];return s?s.title:k}
+var GITLEC=[['physio','Physiology',4],['anat','Anatomy',4],['micro','Microbiology',4],['pharma','Pharmacology',4],['histo','Histology',3],['patho','Pathology',3],['bio','Biochemistry',3],['para','Parasitology',3]];
+function gLecId(k,n){return 'git-'+k+'-'+n}
+function gLecOk(id){var s=SETS[id];return !!(s&&s.items&&s.items.length)}
+function gOtherLecs(){return gSubs().filter(function(x){return x[0]!=='all'&&x[0].indexOf('git-')!==0})}
+function gAvail(){var a=[];GITLEC.forEach(function(g){for(var n=1;n<=g[2];n++)if(gLecOk(gLecId(g[0],n)))a.push(gLecId(g[0],n))});gOtherLecs().forEach(function(x){a.push(x[0])});return a}
 function gAuth(){var pr=profs()[U.cur()];if(!pr||!pr.dh)return null;return {p_name:pr.name,p_pin:pr.dh}}
 function gcall(fn,x){var a=gAuth();if(!a)return Promise.resolve({status:'invalid'});for(var k in (x||{}))a[k]=x[k];return rpc(fn,a)}
 function gErr(r){var s=r&&r.status;return s==='limit'?'وصلت للحد المسموح':s==='full'?'المجموعة اكتملت':s==='notfound'?'الكود غلط':s==='bad_photo'?'الصورة مش مقبولة':s==='small'?'مفيش أسئلة كفاية في المحاضرة دي':s==='busy'?'فيه تحدي لسه ماخلصش. استنى الكل يخلّص أو يعدّي 24 ساعة':s==='few'?'اللاعبين مش كفاية':s==='started'?'الكأس بدأ بالفعل':s==='pending'?'طلبك اتبعت وبانتظار الموافقة':s==='denied'?'مش مسموحلك':s==='net'?'مشكلة في الاتصال. جرّب تاني':s==='invalid'?'سجّل دخول تاني':'حصلت مشكلة. جرّب تاني'}
@@ -106,16 +111,25 @@ function gchView(v){var id=v.slice(4),w=gWrap(),C=GNEW.ch;if(!C.mode)C.mode='sol
  var mg=h('div',{class:'gx-two'});
  [['live','⚡','لايف بالدور','كل واحد بدوره والباقي بيتفرج'],['solo','🕐','كل واحد لوحده','كل واحد يحل في وقته']].forEach(function(m){mg.appendChild(h('button',{type:'button',class:'atl-card gx-mode','aria-pressed':String(C.mode===m[0]),onclick:function(){C.mode=m[0];render()}},[h('span',{class:'gx-mi'},[m[1]]),h('div',{class:'atl-gn'},[m[2]]),h('div',{class:'atl-gs'},[m[3]])]))});
  w.appendChild(step(3,'طريقة اللعب',mg));
- var chs=h('div',{class:'atl-chips'}),SUBS=gSubs();SUBS.forEach(function(s){chs.appendChild(chip(s[1],C.sub===s[0],false,function(){C.sub=s[0];render()}))});
- w.appendChild(step(4,'اختار المحاضرة',chs));
- if(SUBS.length<2)w.appendChild(h('div',{class:'atl-note warn'},['لسه مفيش محاضرات GIT مرفوعة. أول ما تترفع هتظهر هنا وتقدر تبدأ التحدي.']));
+ if(!C.sel)C.sel={};var AV=gAvail();
+ function selCount(){return Object.keys(C.sel).filter(function(k){return C.sel[k]}).length}
+ function lbtn(id,t,ok){var on=!!C.sel[id];return h('button',{type:'button',class:'atl-chip gx-lec'+(ok?'':' off'),'aria-pressed':String(on),disabled:ok?null:'disabled',onclick:function(){if(on)delete C.sel[id];else C.sel[id]=true;render()}},[(on?'✓ ':'')+t])}
+ var pk=h('div',{class:'gx-pick'});
+ GITLEC.forEach(function(g){var ids=[],av=[];for(var n=1;n<=g[2];n++){ids.push(gLecId(g[0],n));if(gLecOk(gLecId(g[0],n)))av.push(gLecId(g[0],n))}
+  var cnt=ids.filter(function(i){return C.sel[i]}).length,all=av.length>0&&cnt===av.length;
+  var row=h('div',{class:'gx-subj'+(av.length?'':' none')},[h('div',{class:'gx-sh'},[h('b',{},[g[1]]),h('span',{class:'gx-sc'},[av.length?(cnt+' / '+av.length):'قريباً']),av.length?h('button',{type:'button',class:'atl-gb',onclick:function(){av.forEach(function(i){if(all)delete C.sel[i];else C.sel[i]=true});render()}},[all?'إلغاء الكل':'اختار الكل']):null]),
+   h('div',{class:'atl-chips'},ids.map(function(i,ix){return lbtn(i,'محاضرة '+(ix+1),gLecOk(i))}))]);pk.appendChild(row)});
+ var oth=gOtherLecs();if(oth.length){pk.appendChild(h('div',{class:'gx-subj'},[h('div',{class:'gx-sh'},[h('b',{},['محاضرات تانية'])]),h('div',{class:'atl-chips'},oth.map(function(x){return lbtn(x[0],x[1],true)}))]))}
+ w.appendChild(step(4,'اختار المحاضرات (تقدر تخلط أكتر من مادة)',pk));
+ if(!AV.length)w.appendChild(h('div',{class:'atl-note warn'},['لسه مفيش أسئلة GIT مرفوعة. المحاضرات هتفتح هنا أول ما تترفع.']));
+ var SUBS=[0,0];C.sub=Object.keys(C.sel).filter(function(k){return C.sel[k]}).join(',');
  if(C.mode==='live'){var pc=h('div',{class:'atl-chips'});[1,2,3,4,5].forEach(function(n){pc.appendChild(chip(String(n),C.per===n,false,function(){C.per=n;render()}))});w.appendChild(step(5,'أسئلة كل لاعب',pc));
   w.appendChild(h('div',{class:'atl-note warn'},['كل الأعضاء بيوصلهم طلب. بعد دقيقة (أو لما الكل يرد) التحدي يبدأ بالدور. 30 ثانية للسؤال.']))}
  else{var nc=h('div',{class:'atl-chips'});[5,10,15,20,25,30].forEach(function(n){nc.appendChild(chip(String(n),C.n===n,false,function(){C.n=n;render()}))});w.appendChild(step(5,'عدد الأسئلة',nc));
   w.appendChild(h('div',{class:'atl-note warn'},['كل الأعضاء بياخدوا نفس الأسئلة العشوائية. 30 ثانية للسؤال. النتيجة بتظهر بعد ما تخلّص كل الأسئلة. الترتيب بالدرجة وبعدها بالوقت.']))}
- var b=h('button',{type:'button',class:'atl-btn p',style:'width:100%;margin-top:12px',disabled:SUBS.length<2?'disabled':null,onclick:function(){b.disabled=true;
+ var b=h('button',{type:'button',class:'atl-btn p',style:'width:100%;margin-top:12px',disabled:selCount()<1?'disabled':null,onclick:function(){b.disabled=true;
   var p=C.mode==='live'?gcall('atlas_g_room_create',{p_id:+id,p_subject:C.sub,p_per:C.per}):gcall('atlas_g_ch_create',{p_id:+id,p_subject:C.sub,p_kind:'lectures',p_n:C.n});
-  p.then(function(r){if(r.status==='ok'){gClear();if(C.mode==='live')go('glive:'+r.id);else go('g:'+id)}else{b.disabled=false;bdToast(gErr(r))}}).catch(function(){b.disabled=false;bdToast(gErr({status:'net'}))})}},[C.mode==='live'?'ابدأ اللايف':'ابدأ التحدي']);w.appendChild(b);
+  p.then(function(r){if(r.status==='ok'){gClear();if(C.mode==='live')go('glive:'+r.id);else go('g:'+id)}else{b.disabled=false;bdToast(gErr(r))}}).catch(function(){b.disabled=false;bdToast(gErr({status:'net'}))})}},[(C.mode==='live'?'ابدأ اللايف':'ابدأ التحدي')+(selCount()?' ('+selCount()+' محاضرة)':'')]);w.appendChild(b);
  return gShell('تحدي جديد','خمس خطوات وتبدأ',function(){go('g:'+id)},w)}
 function gQItem(q){var s=SETS[q[0]];if(!s)return null;for(var i=0;i<s.items.length;i++)if(s.items[i].n===q[1])return {set:s,it:s.items[i]};return null}
 function gplayView(v){var cid=+v.slice(6),w=gWrap(),back=function(){goBack('groups')};
