@@ -311,3 +311,11 @@ html:not(.q1):not(.q2) .atl-gw .atl-note.warn::before{content:"";flex:none;width
 html:not(.q1):not(.q2) .atl-gw .gx-own{display:flex;width:fit-content;align-items:center;gap:6px;margin:0 0 6px;padding:3px 12px 3px 10px;border-radius:12px;background:#fdf0cd;border:1px solid #f0d78f;color:#7a5a12;font-size:14px;font-weight:900}
 html:not(.q1):not(.q2) .atl-gw .gx-own::before{content:"";width:16px;height:12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30'%3E%3Cpath d='M3 24 0 6l11 9L20 0l9 15L40 6l-3 18z' fill='%23d9a93f'/%3E%3C/svg%3E") center/contain no-repeat}
 html:not(.q1):not(.q2) .atl-gw .atl-pc.p1::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30'%3E%3Cpath d='M3 24 0 6l11 9L20 0l9 15L40 6l-3 18z' fill='%235a3f06'/%3E%3C/svg%3E") no-repeat 10px center/18px,linear-gradient(135deg,#f7dc8c,#e0b04d)}
+/* v6b: crown above the 1st medal, owner badge on its own line */
+html:not(.q1):not(.q2) .atl-gw .atl-pc.p1::before{content:none}
+html:not(.q1):not(.q2) .atl-gw .atl-pc.p1{padding-top:40px}
+html:not(.q1):not(.q2) .atl-gw .atl-pc.p1 .atl-pm::before{content:"";position:absolute;left:50%;bottom:100%;margin-bottom:2px;transform:translateX(-50%);width:36px;height:27px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f9e29a'/%3E%3Cstop offset='1' stop-color='%23d9a93f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M3 24 0 6l11 9L20 0l9 15L40 6l-3 18z' fill='url(%23g)'/%3E%3Crect x='3' y='26' width='34' height='4' rx='2' fill='%23c8962c'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 3px 5px rgba(224,176,77,.5))}
+html:not(.q1):not(.q2) .atl-gw .atl-gi .atl-gt{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px}
+html:not(.q1):not(.q2) .atl-gw .atl-gi .atl-gt>.atl-gn{flex:0 1 auto}
+html:not(.q1):not(.q2) .atl-gw .atl-gi .atl-gt>.gx-own{margin:0;order:2}
+html:not(.q1):not(.q2) .atl-gw .atl-gi .atl-gt>.atl-gs{flex:1 0 100%;order:3;white-space:nowrap}
