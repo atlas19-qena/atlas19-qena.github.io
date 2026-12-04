@@ -216,3 +216,11 @@ html[data-theme="dark"] .atl-gw .atl-pc.p1{background:#2a2f3f}
 .atl-gw .atl-gbig{font-size:42px}
 .gx-tg.on{background:#2e9b5a}
 .atl-gw .atl-pm .gxm{background:none;color:inherit;width:auto;height:auto;font-size:inherit}
+
+/* v23b */
+.pm .grp-host .atl-gw>div:first-child:has(>.gx-bell){height:0;overflow:visible;transform:translateY(-130px)}
+.pm .grp-host .gx-bell{margin:0}
+.atl-gw .atl-gc2:not(:has(.atl-gic))>.atl-gt{flex:1 1 100%}
+.atl-gw .atl-gc2:not(:has(.atl-gic))>.atl-gb{flex:1 1 40%}
+.atl-gw .atl-gh{text-align:start;color:var(--gink);font-size:18px}
+.atl-gw .atl-chip.off{opacity:.8;color:#7a5a12}
