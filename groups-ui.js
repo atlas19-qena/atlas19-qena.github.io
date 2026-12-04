@@ -363,3 +363,5 @@ var T=0;function run(){T=0;document.querySelectorAll('.atl-gw,.atl-gwh,.gx-bell,
 function sched(){if(!T)T=setTimeout(run,30)}
 try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true,characterData:true});sched()}catch(e){}
 })();
+;(function(){function mark(){[].forEach.call(document.querySelectorAll('.atl-gw .atl-gi'),function(r){var s=r.querySelector('.atl-gs');if(s&&/أنت المشرف/.test(s.textContent)&&!r.querySelector('.gx-own')){var b=document.createElement('span');b.className='gx-own';b.textContent='مشرف';var t=r.querySelector('.atl-gt');if(t)t.insertBefore(b,t.firstChild)}})}
+try{new MutationObserver(function(){mark()}).observe(document.body,{childList:true,subtree:true});mark()}catch(e){}})();
