@@ -820,3 +820,7 @@ html[data-theme="dark"] .atl-lcard .atl-wi::before{background:url("data:image/sv
 .dk-strip6 .dk-st:nth-child(3n+1){border-right:0}
 .dk-strip6 .dk-st:nth-child(n+4){border-top:1px solid #e3e8f3}
 html[data-theme="dark"] .dk-strip6 .dk-st:nth-child(n+4){border-top-color:#25345a}
+
+/* desktop/tablet home: the dk-home tiles and the banner "continue" button already cover these four actions */
+@media (min-width:768px){.atl-tw:has(.dk-home)>.atl-qh,.atl-tw:has(.dk-home)>.atl-sqg{display:none!important}}
+@media (min-width:768px){.atl-tw:has(.dk-home)>.atl-stats3{display:none!important}}
