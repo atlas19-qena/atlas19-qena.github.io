@@ -167,7 +167,7 @@ function gboardView(v){var cid=v.slice(7),w=gWrap(),r=gData(v,'b'+cid,'atlas_g_c
   w.appendChild(h('div',{class:'atl-gs',style:'text-align:center;margin-top:6px'},['النقاط بتتضاف لنقاط أطلس: 1 لكل إجابة صح، وبونص 3 و2 و1 لأول تلاتة لما الكل يخلص (أو بعد 24 ساعة).']));
   var acts=h('div',{class:'atl-nav gx-wrapnav'});
   if(mineFin)acts.appendChild(h('button',{type:'button',class:'atl-btn',onclick:function(){go('grev:'+cid)}},['مراجعة الأخطاء']));
-  acts.appendChild(h('button',{type:'button',class:'atl-btn p',onclick:function(){gcall('atlas_g_ch_create',{p_id:c.group_id,p_subject:c.subject,p_kind:'lectures',p_n:c.n}).then(function(x){if(x.status==='ok'){gClear();bdToast('اتبدأ تحدي جديد بنفس الإعدادات');go('g:'+c.group_id)}else bdToast(gErr(x))},function(){bdToast(gErr({status:'net'}))})}},['إعادة التحدي']));
+  acts.appendChild(h('button',{type:'button',class:'atl-btn p',onclick:function(){gcall('atlas_g_ch_rematch',{p_cid:+cid}).then(function(x){if(x.status==='ok'){gClear();bdToast('اتبدأ تحدي جديد بنفس الأسئلة');go('g:'+c.group_id)}else bdToast(gErr(x))},function(){bdToast(gErr({status:'net'}))})}},['مرة تانية']));
   acts.appendChild(h('button',{type:'button',class:'atl-btn',onclick:function(){gClear();render()}},['تحديث']));
   if(cf&&cf.status==='ok'&&cf.role==='owner')acts.appendChild(h('button',{type:'button',class:'atl-btn atl3-rs',onclick:function(){askYes('تمسح التحدي ده؟',function(){gcall('atlas_g_ch_delete',{p_cid:+cid}).then(function(x){gClear();if(x.status==='ok'){bdToast('اتمسح التحدي');go('g:'+x.id)}else bdToast(gErr(x))})})}},['مسح التحدي']));
   w.appendChild(acts)}
