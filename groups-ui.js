@@ -97,6 +97,7 @@ function groupView(v){var id=v.slice(2),w=gWrap(),r=gData(v,'g'+id,'atlas_g_get'
   if(cp&&cp.status==='ok'){if(!cp.cups.length)w.appendChild(h('div',{class:'atl-note warn',style:'text-align:center'},[own?'لسه مفيش كؤوس. اعمل كأس لمجموعتك.':'لسه مفيش كؤوس.']));
    cp.cups.forEach(function(c){var ST={signup:'تسجيل',groups:'دور المجموعات',knockout:'خروج المغلوب',done:'انتهى'};w.appendChild(h('button',{type:'button',class:'atl-card atl-gi atl-gl',onclick:function(){go('cup:'+c.id)}},[h('span',{class:'gx-bi'},['🏆']),h('div',{class:'atl-gt'},[h('div',{class:'atl-gn'},[c.name]),h('div',{class:'atl-gs'},[(CFMT[c.fmt]||'')+' · '+c.players+' لاعب'+(c.state==='done'&&c.champion?' · 🥇 '+c.champion:'')])]),c.todo>0?h('span',{class:'gx-bn2'},['عليك '+c.todo]):h('span',{class:'gx-tag'},[ST[c.state]||c.state])]))})}
   else if(!cp)w.appendChild(gLoading());
+  tvSection(w,id,own,mng,v);
   w.appendChild(h('h3',{class:'atl-gh'},['التحديات']));
   if(!r.challenges.length)w.appendChild(h('div',{class:'atl-note warn',style:'text-align:center'},['لسه مفيش تحديات.']));
   r.challenges.forEach(function(c){var m=c.mine,fin=m&&m.finished,tx=fin?'خلّصت':(m&&m.idx>0?'كمّل ('+m.idx+' / '+c.n+')':'لسه ماتحلش');
@@ -246,7 +247,79 @@ var GLASTV='',GPT=0,CM=null,CN={name:'',fmt:'ko',sub:'all',per:10,ng:2,qual:2},G
 function gForce(key){var k=U.cur()+'|'+key;if(GS.c[k])GS.c[k].at=0}
 function gBellN(){var c=GS.c[U.cur()+'|bell'];return c&&c.r&&c.r.status==='ok'?c.r.items.length:0}
 function gBellBtn(){var n=gBellN();return h('button',{type:'button',class:'gx-bell','aria-label':'الإشعارات',onclick:function(){go('gbell')}},['🔔',n?h('span',{class:'gx-bn'},[String(n>9?'9+':n)]):null])}
-function gPollStart(){if(GPT)return;GPT=setInterval(function(){var v=U.st().view||'';if(!/^(groups|g:|gbell|cup:|cupm:)/.test(v)){clearInterval(GPT);GPT=0;return}if(document.hidden)return;if(CM&&CM.on&&CM.qids&&!CM.done)return;
+  /* v25: team vs team (async). Server: atlas_tvt_* functions. Admin-only like the rest of Groups. */
+  var TVN=null,TP=null;
+  function tvErr(r){var s=r&&r.status;return s==='not_found'?'مفيش مجموعة بالكود ده':s==='self'?'ده كود مجموعتك':s==='busy'?'مجموعتك أو المجموعة التانية في تحدي فريق شغال':s==='gone'?'الطلب ده خلص أو اتلغى':s==='notyet'?'التحدي لسه ماتقبلش':s==='closed'?'التحدي خلص':gErr(r)}
+  function tvPick(sel,again){var wrap=h('div',{class:'gx-pick'});
+   function lb(id,t){var on=!!sel[id];return h('button',{type:'button',class:'atl-chip gx-lec',"aria-pressed":String(on),onclick:function(){if(on)delete sel[id];else sel[id]=true;again()}},[(on?'✓ ':'')+t])}
+   function row(title,items){if(!items.length)return;wrap.appendChild(h('div',{class:'gx-subj'},[h('div',{class:'gx-sh'},[h('b',{},[title])]),h('div',{class:'atl-chips'},items.map(function(x){return lb(x[0],x[1])}))]))}
+   GITLEC.forEach(function(g){var it=[];for(var n=1;n<=g[2];n++)if(gLecOk(gLecId(g[0],n)))it.push([gLecId(g[0],n),'محاضرة '+n]);row(g[1],it)});
+   V3G.forEach(function(g){row('Vertical 3 Mid · '+g[0],g[1].filter(function(x){return gLecOk(x[0])}))});
+   row('محاضرات تانية',gOtherLecs());
+   if(!wrap.firstChild)wrap.appendChild(h('div',{class:'atl-note warn'},['مفيش محاضرات متاحة دلوقتي.']));
+   return wrap}
+  function tvSection(w,id,own,mng,v){
+   var tl=gData(v,'tvl','atlas_tvt_list',{},4000),cd=mng?gData(v,'tvc'+id,'atlas_tvt_code',{p_gid:+id,p_regen:false},6000):null;
+   w.appendChild(h('div',{class:'gx-hrow'},[h('h3',{class:'atl-gh'},['تحدي فريق']),mng?h('button',{type:'button',class:'atl-gb',onclick:function(){TVN={gid:+id,code:'',sel:{},n:10};go('tvn:'+id)}},['＋ تحدي مجموعة']):null]));
+   if(cd&&cd.status==='ok'){var cc=cd.code;w.appendChild(h('div',{class:'atl-card gx-tvc'},[h('div',{class:'atl-gt'},[h('div',{class:'atl-gs'},['كود تحدي مجموعتك (شاركه مع مجموعة عايزة تتحداكم)']),h('div',{class:'atl-code',dir:'ltr'},[cc])]),h('button',{type:'button',class:'atl-gb',onclick:function(){try{navigator.clipboard.writeText(cc).then(function(){bdToast('اتنسخ الكود')},function(){bdToast(cc)})}catch(e){bdToast(cc)}}},['نسخ']),own?h('button',{type:'button',class:'atl-gb',onclick:function(){askYes('تغيّر كود التحدي؟ الكود القديم هيبطل يشتغل.',function(){gcall('atlas_tvt_code',{p_gid:+id,p_regen:true}).then(function(x){gClear();if(x.status!=='ok')bdToast(gErr(x));else bdToast('الكود الجديد: '+x.code);render()},function(){bdToast(gErr({status:'net'}))})})}},['كود جديد']):null]))}
+   if(!tl)w.appendChild(gLoading());
+   else if(tl.status==='ok'){var mine=tl.items.filter(function(t){return t.ga===+id||t.gb===+id});
+    if(!mine.length)w.appendChild(h('div',{class:'atl-note warn',style:'text-align:center'},['لسه مفيش تحديات فريق.']));
+    mine.forEach(function(t){var ST={pending:'بانتظار الرد',active:'شغال',done:'انتهى'},opp=t.ga===+id?t.gb_name:t.ga_name,inc=t.status==='pending'&&t.gb===+id&&t.mgr_b,tx=t.status==='active'?(t.finished?'خلّصت':t.started?'كمّل':'لسه ماتحلش'):t.status==='done'?(t.winner?(t.winner===+id?'مجموعتكم كسبت':'الخصم كسب'):'تعادل'):(t.ga===+id?'مستني '+opp:'طلب من '+opp);
+     var kids=[h('div',{class:'atl-gt'},[h('div',{class:'atl-gn'},[t.ga_name+' ضد '+t.gb_name]),h('div',{class:'atl-gs'},[gSubName(t.subject)+' · '+t.n+' سؤال · '+tx])])];
+     if(inc){kids.push(h('button',{type:'button',class:'atl-gb ok',onclick:function(){gcall('atlas_tvt_respond',{p_id:t.id,p_accept:true}).then(function(x){gClear();if(x.status!=='ok')bdToast(tvErr(x));else bdToast('اتقبل التحدي');render()},function(){bdToast(gErr({status:'net'}))})}},['قبول']));kids.push(h('button',{type:'button',class:'atl-gb',onclick:function(){gcall('atlas_tvt_respond',{p_id:t.id,p_accept:false}).then(function(x){gClear();if(x.status!=='ok')bdToast(tvErr(x));else bdToast('اترفض');render()},function(){bdToast(gErr({status:'net'}))})}},['رفض']))}
+     else{if(t.status==='active'&&!t.finished)kids.push(h('button',{type:'button',class:'atl-gb ok',onclick:function(){TP=null;go('tvp:'+t.id)}},[t.started?'كمّل':'ابدأ']));
+      if(t.status==='pending'&&t.ga===+id&&t.mgr_a)kids.push(h('button',{type:'button',class:'atl-gb',onclick:function(){gcall('atlas_tvt_cancel',{p_id:t.id}).then(function(x){gClear();if(x.status!=='ok')bdToast(tvErr(x));else bdToast('اتلغى الطلب');render()},function(){bdToast(gErr({status:'net'}))})}},['إلغاء']));
+      kids.push(h('button',{type:'button',class:'atl-gb',onclick:function(){go('tvm:'+t.id)}},['النتائج']))}
+     w.appendChild(h('div',{class:'atl-card atl-gc2'},kids))})}}
+  function tvnView(v){var id=+v.slice(4),w=gWrap(),back=function(){go('g:'+id)};if(!TVN||TVN.gid!==id)TVN={gid:id,code:'',sel:{},n:10};
+   w.appendChild(h('div',{class:'atl-card'},[h('div',{class:'atl-gn'},['كود المجموعة اللي هتتحداها']),h('div',{class:'atl-gs'},['اطلب منهم "كود تحدي المجموعة" من صفحة مجموعتهم.']),h('input',{type:'text',class:'atl-in',dir:'ltr',maxlength:'12',autocomplete:'off',autocapitalize:'characters',placeholder:'XXXXXX',style:'width:100%;margin-top:8px;text-transform:uppercase;letter-spacing:3px;text-align:center',value:TVN.code,oninput:function(e){TVN.code=e.target.value}})]));
+   w.appendChild(h('div',{class:'atl-card'},[h('div',{class:'atl-gn'},['اختار المحاضرات']),tvPick(TVN.sel,render)]));
+   var nc=h('div',{class:'atl-chips'});[5,10,15,20].forEach(function(n){nc.appendChild(h('button',{type:'button',class:'atl-chip','aria-pressed':String(TVN.n===n),onclick:function(){TVN.n=n;render()}},[(TVN.n===n?'✓ ':'')+n]))});
+   w.appendChild(h('div',{class:'atl-card'},[h('div',{class:'atl-gn'},['عدد الأسئلة']),nc]));
+   w.appendChild(h('div',{class:'atl-note warn'},['كل عضو بيلعب لوحده خلال 24 ساعة بعد ما الخصم يقبل. مجموع نقاط الأعضاء اللي لعبوا هو اللي بيحدد الفايز. الفايز: +30 لكل عضو لعب، و+20 لأعلى سكور.']));
+   var ids=Object.keys(TVN.sel).filter(function(k){return TVN.sel[k]});
+   w.appendChild(h('button',{type:'button',class:'atl-btn p',style:'width:100%;margin:12px 0',disabled:(ids.length&&TVN.code.trim().length>=4&&!TVN.busy)?null:'disabled',onclick:function(){if(TVN.busy)return;TVN.busy=true;render();gcall('atlas_tvt_create',{p_gid:id,p_code:TVN.code,p_subject:ids.join(','),p_n:TVN.n}).then(function(r){TVN.busy=false;if(r.status==='ok'){gClear();bdToast('اتبعت الطلب لمجموعة '+(r.opponent||''));TVN=null;go('g:'+id)}else{bdToast(tvErr(r));render()}},function(){TVN.busy=false;bdToast(gErr({status:'net'}));render()})}},['ابعت التحدي'+(ids.length?' ('+ids.length+' محاضرة)':'')]));
+   return gShell('تحدي فريق','اتحدى مجموعة تانية بالكود',back,w)}
+  function tvTeam(t,win){var avg=t.played?(t.total/t.played).toFixed(1):'0';
+   return h('div',{class:'atl-card gx-tvt'+(win?' win':'')},[h('div',{class:'gx-sh'},[h('b',{},[t.name]),win?h('span',{class:'atl-gb ok'},['كسبت']):null]),
+    h('div',{class:'gx-tvn'},[String(t.total)]),h('div',{class:'atl-gs'},['مجموع النقاط · لعب '+t.played+' من '+t.members+' · متوسط '+avg]),
+    h('div',{class:'gx-tvr'},t.rows.length?t.rows.map(function(x){return h('div',{class:'atl-gs'},[(x.me?'أنت · ':'')+x.name+' · '+(x.finished?(x.score+' · '+gFmtT(x.time_ms)):'بيحل ('+x.idx+')')])}):[h('div',{class:'atl-gs'},['لسه محدش لعب'])])])}
+  function tvmView(v){var id=+v.slice(4),w=gWrap(),back=function(){goBack('groups')},r=gData(v,'tvb'+id,'atlas_tvt_board',{p_id:id},3000),tl=gData(v,'tvl','atlas_tvt_list',{},4000),it=tl&&tl.status==='ok'?tl.items.filter(function(t){return t.id===id})[0]:null;gPollStart();
+   if(!r)w.appendChild(gLoading());else if(r.status!=='ok')w.appendChild(h('div',{class:'atl-note bad'},[tvErr(r)]));
+   else{var m=r.match,ST={pending:'بانتظار قبول الخصم',active:'شغال',done:'انتهى',declined:'اترفض',cancelled:'اتلغى'};
+    w.appendChild(h('div',{class:'atl-note'},[gSubName(m.subject)+' · '+m.n+' سؤال · '+(ST[m.state]||m.state)]));
+    if(m.state==='done')w.appendChild(h('div',{class:'atl-note warn',style:'text-align:center'},[m.winner?('الفايز: '+(m.winner===r.a.gid?r.a.name:r.b.name)+' (+30 لكل عضو لعب، +20 لأعلى سكور)'):'تعادل']));
+    w.appendChild(tvTeam(r.a,m.winner===r.a.gid));w.appendChild(tvTeam(r.b,m.winner===r.b.gid));
+    var mineFin=[].concat(r.a.rows,r.b.rows).some(function(x){return x.me&&x.finished});
+    if(m.state==='active'&&!mineFin)w.appendChild(h('button',{type:'button',class:'atl-btn p',style:'width:100%;margin:12px 0',onclick:function(){TP=null;go('tvp:'+id)}},['ابدأ']));
+    else if(m.state==='active')w.appendChild(h('div',{class:'atl-note warn',style:'text-align:center'},['خلصت. النتيجة بتتحسب لما الكل يخلص أو بعد 24 ساعة.']));
+    if(m.state==='pending'&&it&&it.mgr_b)w.appendChild(h('div',{class:'atl-gs',style:'text-align:center'},['اقبل أو ارفض من صفحة مجموعتك.']))}
+   return gShell('تحدي فريق',null,back,w)}
+  function tvpView(v){var id=+v.slice(4),w=gWrap(),back=function(){go('tvm:'+id)};
+   if(!TP||TP.id!==id)TP={id:id,intro:true};
+   if(TP.err){w.appendChild(h('div',{class:'atl-note bad'},[TP.err]));return gShell('تحدي فريق',null,back,w)}
+   if(TP.intro){w.appendChild(h('div',{class:'atl-card gx-intro',style:'text-align:center'},[h('p',{class:'atl-qt'},['جاهز؟']),h('div',{class:'atl-gs'},['30 ثانية لكل سؤال. مفيش رجوع للسؤال اللي فات. لو قفلت الصفحة الوقت بيكمّل.']),h('button',{type:'button',class:'atl-btn p',style:'width:100%;margin-top:12px',onclick:function(){TP.intro=false;TP.loading=true;render();gcall('atlas_tvt_start',{p_id:id}).then(function(r){TP.loading=false;if(r.status==='ok'){TP.qids=r.qids;TP.n=r.n;TP.secs=r.secs;TP.idx=r.idx;TP.score=r.score;TP.dl=Date.now()+r.remaining_ms;TP.sel=null;TP.fb=null;TP.lock=false}else if(r.status==='done'){TP=null;gClear();go('tvm:'+id);return}else TP.err=tvErr(r);render()},function(){TP.loading=false;TP.err=gErr({status:'net'});render()})}},['ابدأ'])]));return gShell('تحدي فريق',null,back,w)}
+   if(TP.loading||!TP.qids){w.appendChild(gLoading());return gShell('تحدي فريق',null,back,w)}
+   var q=TP.qids[TP.idx],x=gQItem(q),it=x&&x.it;
+   w.appendChild(h('div',{class:'atl3-qh'},[h('div',{class:'atl3-qhr'},[h('span',{},['سؤال '+(TP.idx+1)+' من '+TP.n]),h('span',{class:'atl-gdots'},[TP.n+' أسئلة']),h('span',{class:'atl-gtm'},['30'])]),h('div',{class:'atl-bar atl-gtbar'},[h('i',{style:'width:100%'})])]));
+   if(!it){w.appendChild(h('div',{class:'atl-note warn'},['السؤال ده مش متاح. هيتعدّي.']));setTimeout(function(){if(TP&&TP.id===id&&!TP.lock)tvAnswer(null)},600)}
+   else{var set=x.set;if(set.images&&typeof preAround==='function')preAround(set,it.n);
+    var card=h('div',{class:'atl-q'},[(set.images&&set.images[it.n-1])?h('img',{class:'atl-qi',src:set.images[it.n-1],decoding:'async',alt:'Image for question'}):null,h('p',{class:'atl-qt'},[it.q])]);
+    it.o.forEach(function(o,i){var l=L[i],cls='atl-o';if(TP.sel===l)cls+=' pk';card.appendChild(h('button',{type:'button',class:cls,onclick:function(){if(TP.lock)return;TP.sel=l;tvAnswer(l)}},[h('span',{class:'l'},[l]),h('span',{},[o])]))});
+    w.appendChild(card)}
+   if(!TP.fb)tvTick(id);
+   return gShell('تحدي فريق',null,back,w)}
+  function tvTick(id){if(TP&&TP.tk)clearInterval(TP.tk);var t=setInterval(function(){if(!TP||TP.id!==id||U.st().view!=='tvp:'+id||TP.fb){clearInterval(t);return}
+    var left=Math.max(0,TP.dl-Date.now()),tm=app.querySelector('.atl-gtm'),bar=app.querySelector('.atl-gtbar i');if(tm)tm.textContent=String(Math.ceil(left/1000));if(bar)bar.style.width=Math.round(left*100/(TP.secs*1000))+'%';
+    if(left<=0&&!TP.lock){clearInterval(t);tvAnswer(null)}},200);TP.tk=t}
+  function tvAnswer(l){var id=TP.id,idx=TP.idx;if(TP.lock)return;TP.lock=true;
+   gcall('atlas_tvt_answer',{p_id:id,p_idx:idx,p_choice:l}).then(function(r){if(!TP||TP.id!==id)return;
+    if(r.status==='ok'){TP.fb={};render();setTimeout(function(){if(!TP||TP.id!==id)return;if(r.done){TP=null;gClear();go('tvm:'+id)}else{TP.idx=r.idx;TP.dl=Date.now()+TP.secs*1000;TP.sel=null;TP.fb=null;TP.lock=false;render()}},450)}
+    else if(r.status==='sync'){TP.idx=r.idx;TP.dl=Date.now()+r.remaining_ms;TP.sel=null;TP.fb=null;TP.lock=false;render()}
+    else if(r.status==='done'||r.status==='closed'){TP=null;gClear();go('tvm:'+id)}
+    else{TP.lock=false;TP.sel=null;bdToast(tvErr(r));render()}},function(){if(TP){TP.lock=false;TP.sel=null}bdToast(gErr({status:'net'}));if(TP)setTimeout(function(){if(TP&&TP.id===id&&!TP.lock&&!TP.fb)render()},1500)})}
+function gPollStart(){if(GPT)return;GPT=setInterval(function(){var v=U.st().view||'';if(!/^(groups|g:|gbell|cup:|cupm:|tvm:)/.test(v)){clearInterval(GPT);GPT=0;return}if(document.hidden)return;if(CM&&CM.on&&CM.qids&&!CM.done)return;
  gForce('bell');gData(v,'bell','atlas_g_bell',{},1);
  if(v==='groups'){gForce('list');gData(v,'list','atlas_g_list',{},1)}
  else if(v.indexOf('g:')===0){var id=v.slice(2);gForce('g'+id);gData(v,'g'+id,'atlas_g_get',{p_id:+id},1);gForce('cups'+id);gData(v,'cups'+id,'atlas_c_list',{p_gid:+id},1)}
@@ -359,9 +432,9 @@ function cupmView(v){var pp=v.split(':'),cid=+pp[1],mid=+pp[2],w=gWrap(),back=fu
  else w.appendChild(h('div',{class:'atl-note warn',style:'text-align:center'},[oppfin?'جاري حساب النتيجة...':'خلصت. مستني الخصم يخلص (لو ماحلش خلال 24 ساعة بتكسب).']));
  return gShell('ماتش',null,back,w)}
 
-function has(v){return v==='groups'||v==='gnew'||v==='gbell'||/^(g|gset|gch|gplay|gboard|glive|grev|cup|cupnew|cupm):/.test(v)}
+function has(v){return v==='groups'||v==='gnew'||v==='gbell'||/^(g|gset|gch|gplay|gboard|glive|grev|cup|cupnew|cupm|tvn|tvm|tvp):/.test(v)}
 function pmView(v){PMX=true;LAST=null;try{view(v);return LAST}finally{PMX=false}}
-function view(v){if(v==='groups')return groupsView();if(v==='gnew')return gnewView();if(v.indexOf('gch:')===0)return gchView(v);if(v.indexOf('gplay:')===0)return gplayView(v);if(v.indexOf('gboard:')===0)return gboardView(v);if(v.indexOf('glive:')===0)return gliveView(v);if(v==='gbell')return gbellView();if(v.indexOf('grev:')===0)return grevView(v);if(v.indexOf('cupnew:')===0)return cupNewView(v);if(v.indexOf('cupm:')===0)return cupmView(v);if(v.indexOf('cup:')===0)return cupView(v);if(v.indexOf('gset:')===0)return gsetView(v);if(v.indexOf('g:')===0)return groupView(v);return h('div')}
+function view(v){if(v==='groups')return groupsView();if(v.indexOf('tvn:')===0)return tvnView(v);if(v.indexOf('tvm:')===0)return tvmView(v);if(v.indexOf('tvp:')===0)return tvpView(v);if(v==='gnew')return gnewView();if(v.indexOf('gch:')===0)return gchView(v);if(v.indexOf('gplay:')===0)return gplayView(v);if(v.indexOf('gboard:')===0)return gboardView(v);if(v.indexOf('glive:')===0)return gliveView(v);if(v==='gbell')return gbellView();if(v.indexOf('grev:')===0)return grevView(v);if(v.indexOf('cupnew:')===0)return cupNewView(v);if(v.indexOf('cupm:')===0)return cupmView(v);if(v.indexOf('cup:')===0)return cupView(v);if(v.indexOf('gset:')===0)return gsetView(v);if(v.indexOf('g:')===0)return groupView(v);return h('div')}
 return {has:has,view:view,pmView:pmView}}})();
 
 
