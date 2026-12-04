@@ -319,3 +319,10 @@ html:not(.q1):not(.q2) .atl-gw .atl-gi .atl-gt{display:flex;flex-wrap:wrap;align
 html:not(.q1):not(.q2) .atl-gw .atl-gi .atl-gt>.atl-gn{flex:0 1 auto}
 html:not(.q1):not(.q2) .atl-gw .atl-gi .atl-gt>.gx-own{margin:0;order:2}
 html:not(.q1):not(.q2) .atl-gw .atl-gi .atl-gt>.atl-gs{flex:1 0 100%;order:3;white-space:nowrap}
+/* v6c: result rows (score never reversed or overlapping), intro card stacked */
+html:not(.q1):not(.q2) .atl-gw .atl-gi .atl-gt>.atl-gs{white-space:normal}
+.atl-gw .atl-gm .atl-gt{min-width:0}
+.atl-gw .atl-gm .atl-gp{direction:ltr;unicode-bidi:isolate;white-space:nowrap;flex:none;min-width:56px;font-size:20px!important}
+.atl-gw .atl-gs bdi{unicode-bidi:isolate}
+.atl-gw .atl-card.gx-intro{flex-direction:column;align-items:stretch;text-align:center;padding:20px 18px}
+.atl-gw .atl-card.gx-intro .atl-btn{width:100%;margin-top:14px;min-height:52px;flex:none}
