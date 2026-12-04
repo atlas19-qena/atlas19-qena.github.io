@@ -224,3 +224,17 @@ html[data-theme="dark"] .atl-gw .atl-pc.p1{background:#2a2f3f}
 .atl-gw .atl-gc2:not(:has(.atl-gic))>.atl-gb{flex:1 1 40%}
 .atl-gw .atl-gh{text-align:start;color:var(--gink);font-size:18px}
 .atl-gw .atl-chip.off{opacity:.8;color:#7a5a12}
+/* v24: lecture picker */
+.atl-gw .gx-subj{padding:8px 0;border-bottom:1px solid var(--gln,#e1e7f2)}
+.atl-gw .gx-subj:last-child{border-bottom:0}
+.atl-gw .gx-sh{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:16px;color:var(--gnavy,#1d3768)}
+.atl-gw .gx-sh b{flex:1}
+.atl-gw .gx-sc{font-size:13px;color:#7a8499}
+.atl-gw .gx-subj.none .gx-sh b{opacity:.55}
+.atl-gw .gx-lec.off{opacity:.45}
+/* v24: tighter group header on phone/tablet */
+.pm .con:has(.grp-host) h2{margin-top:4px!important;margin-bottom:4px!important}
+.pm .grp-host{position:relative}
+.pm .grp-host .atl-gw>div:first-child:has(>.gx-bell){position:absolute!important;top:-54px;left:0;right:auto;height:auto!important;overflow:visible;transform:none!important;margin:0!important;width:auto}
+.pm .grp-host .gx-bell{width:44px;height:44px;margin:0}
+.pm .grp-host .atl-gw .atl-gseg{margin-top:0}
