@@ -458,7 +458,7 @@ function dkSoon(m){var t=document.getElementById('dk-toast');if(!t){t=document.c
 function tabsEl(cur){
  var T=[['home','الرئيسية','',0],['study','المذاكرة','',0],].concat(ISADM?[['groups','المجموعات','',0]]:[]).concat([['mist','أخطائي','go',1],['rcfg','الاختبار العشوائي','go',1],['results','النتائج والتقارير','go2',1],['settings','الإعدادات','',1],['help','المساعدة',(DKHELP_ON?'':'soon'),1],['acct','حسابك','',0]]);
  var kids=T.map(function(t){var k=t[0],dko=t[3],soon=t[2]==='soon',dkh=k==='acct';
-  var btn=h('button',{type:'button',class:'atl-tab'+(k===cur?' on':'')+(dko?' dk-only':'')+(dkh?' dk-hide':'')+(soon?' dk-soon':''),'data-t':k,'aria-current':k===cur?'page':null,onclick:function(){if(soon){dkSoon();return}if(t[2]==='go'){go(k);return}if(k==='results'){go('rsl');return}if(k==='settings'){go('acct');return}if(k!==window.__tab)go(k)}});
+  var btn=h('button',{type:'button',class:'atl-tab'+(k===cur?' on':'')+(dko?' dk-only':'')+(dkh?' dk-hide':'')+(soon?' dk-soon':''),'data-t':k,'aria-current':k===cur?'page':null,onclick:function(){if(soon){dkSoon();return}if(t[2]==='go'){go(k);return}if(k==='results'){go('rsl');return}if(k==='settings'){go('acct');return}if(k!==window.__tab||(k==='groups'&&state.view!=='groups'))go(k)}});
   if(NAVI[k]){var mi=tico(k);mi.setAttribute('class','atl5-i dk-m');btn.appendChild(mi)}
   var di=h('span',{class:'dk-d'});if(DKI[k]){di.innerHTML=dkSvg(k,24);btn.appendChild(di)}
   btn.appendChild(h('span',{class:'dk-l'},[t[1]]));return btn});
