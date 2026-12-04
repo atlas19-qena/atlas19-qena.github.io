@@ -11,11 +11,11 @@ var CSS=`
 .nws>*{direction:rtl;flex:0 0 100%;min-width:100%}
 .nwh{position:relative;border-radius:18px;padding:11px 14px 12px;color:#fff;overflow:hidden;height:100%;display:flex;flex-direction:column;justify-content:center;background:radial-gradient(120% 160% at 100% 0%,#2a56b8 0%,#0e2457 48%,#070f26 100%);box-shadow:0 0 0 1.5px #ffd24a,0 10px 22px rgba(11,26,61,.45),0 0 22px rgba(255,210,74,.25)}
 .nwv .nwh{box-shadow:none;border-radius:0}
-.nwh:before{content:"";position:absolute;top:-60%;left:-40%;width:30%;height:240%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);transform:rotate(20deg);animation:nwsh 3.6s ease-in-out 1s infinite}
+.nwh:before{content:"";position:absolute;top:-60%;left:-40%;width:30%;height:240%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);transform:translateX(0) rotate(20deg);will-change:transform;animation:nwsh 3.6s ease-in-out 1s infinite}
 .nwh>*{position:relative;z-index:1}
 .nwr{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .nwx{display:inline-flex;align-items:center;gap:6px;font:800 11px/1 sans-serif;letter-spacing:1.6px;background:linear-gradient(90deg,#ffe58a,#ffb800);color:#2a1b00;padding:4px 10px;border-radius:20px;direction:ltr}
-.nwx i{width:6px;height:6px;border-radius:50%;background:#c40018;box-shadow:0 0 0 3px rgba(196,0,24,.35);animation:nwp 1.4s infinite}
+.nwx i{width:6px;height:6px;border-radius:50%;background:#c40018;box-shadow:0 0 0 3px rgba(196,0,24,.35);position:relative}.nwx i:after{content:"";position:absolute;inset:-3px;border-radius:50%;background:rgba(196,0,24,.35);animation:nwp 1.4s infinite}
 .nwd{font-size:11px;color:#c3d1f2}
 .nwh h3{margin:7px 0 7px;font-size:15.5px;line-height:1.5;color:#fff;font-weight:800;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .nwb{display:inline-block;align-self:flex-start;background:#ffd24a;color:#0b1a3d;font-weight:800;font-size:12.5px;padding:6px 16px;border-radius:11px;border:0;font-family:inherit;cursor:pointer}
@@ -35,8 +35,8 @@ var CSS=`
 @keyframes nwdrop{from{transform:translateY(-130%)}to{transform:none}}
 @keyframes nwup{to{transform:translateY(-140%)}}
 @keyframes nwin{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
-@keyframes nwsh{0%{left:-40%}60%,100%{left:140%}}
-@keyframes nwp{50%{box-shadow:0 0 0 6px rgba(196,0,24,0)}}
+@keyframes nwsh{0%{transform:translateX(0) rotate(20deg)}60%,100%{transform:translateX(600%) rotate(20deg)}}
+@keyframes nwp{0%{transform:scale(1);opacity:1}50%{transform:scale(2);opacity:0}100%{transform:scale(1);opacity:0}}
 @keyframes nwtk{to{transform:translateX(-100%)}}
 @media (prefers-reduced-motion:reduce){.nwc,.nwh:before,.nwx i,.nwt span,.nwf .nwh{animation:none!important}.nws{transition:none!important}}@media (min-width:768px){.nwc{width:calc(100% - 56px);max-width:844px;margin:14px auto 20px}}@media (min-width:1100px){.nwc{max-width:1024px}}`;
 var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
