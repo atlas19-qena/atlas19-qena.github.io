@@ -262,8 +262,8 @@ window.__PMX=function(A){
    thm:function(b){if(b&&b.classList){b.classList.toggle('on');b.setAttribute('aria-checked',String(b.classList.contains('on')))}setTimeout(function(){themeGo(b)},260)},
    forget:function(){X.forget()},logout:function(){X.logout()}});
   return pg.root};
- function gpm(v){try{if(!(A.X.isAdm()&&window.__GRP&&window.__GRP.has(v)))return null;var d=window.__GRP.pmView(v);if(!d)return null;var cr=v!=='groups'?[['المجموعات','groups']]:[];cr.push([d.title]);var pg=page(3,hd2(d.title,d.sub||'',cr)+'<div class="grp-host"></div>');pg.root.classList.add('gx-pmg');wire(pg.con,{});pg.con.querySelector('.grp-host').appendChild(d.body);return pg.root}catch(e){return null}}
- P.groups=P.gnew=P.g=P.gch=P.gplay=P.gboard=P.glive=gpm;
+ function gpm(v){try{if(!(A.X.isAdm()&&window.__GRP&&window.__GRP.has(v)))return null;var d=window.__GRP.pmView(v);if(!d)return null;var cr=v!=='groups'?[['المجموعات','groups']]:[];if(d.mid)cr.push(d.mid);cr.push([d.title]);var pg=page(3,hd2(d.title,d.sub||'',cr)+'<div class="grp-host"></div>');pg.root.classList.add('gx-pmg');wire(pg.con,{});pg.con.querySelector('.grp-host').appendChild(d.body);return pg.root}catch(e){return null}}
+ P.groups=P.gnew=P.g=P.gset=P.gch=P.gplay=P.gboard=P.glive=gpm;
  P.lb=function(){var pg=page(2,hd2('الترتيب','النقاط والترتيب في ATLAS 19',[['حسابي','acct'],['الترتيب']])+'<div class="lb-host"></div>');wire(pg.con,{});if(window.AtlLb)window.AtlLb.mount(pg.con.querySelector('.lb-host'));return pg.root};
  P.forum=function(){if(!(window.AtlForum&&AtlForum.canSee&&AtlForum.canSee()))return P.home();var pg=page(0,hd2('منتدى الأسئلة','اسأل وناقش أسئلة المحاضرات مع زمايلك، من غير ما حد يعرف اسمك',[['الرئيسية','home'],['المنتدى']])+'<div class="fr-feedhost"></div>');wire(pg.con,{});try{if(window.AtlForum&&AtlForum.feed)AtlForum.feed(pg.con.querySelector('.fr-feedhost'))}catch(e){}return pg.root};
  P.mist=function(v){
