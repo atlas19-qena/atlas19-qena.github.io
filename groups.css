@@ -341,3 +341,7 @@ html:not(.q1):not(.q2) .atl-gw .atl-gi .atl-gt>.atl-gs{white-space:normal}
 .gx-sk>i,.gx-sk b{animation:gxSk 1.1s ease-in-out infinite alternate}
 @keyframes gxSk{from{opacity:.55}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.gx-sk>i,.gx-sk b{animation:none}}
+
+/* v6e: moderator actions under the member name */
+.atl-gw .atl-gi .atl-gt>.gx-macts{flex:1 0 100%;order:4;display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.atl-gw .atl-gi .atl-gt>.gx-macts .atl-gb{padding:6px 12px;font-size:14px;min-height:34px}
