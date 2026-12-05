@@ -24,7 +24,7 @@ function stroke(ctx,st,w){if(!st||!st.p)return;var p=st.p;if(!p.length)return;va
 function redraw(c){try{thl(c)}catch(e){}var cv=c.cv,w=c.card.clientWidth,h=c.card.clientHeight,d=Math.min(window.devicePixelRatio||1,2);
  if(!w||!h)return;if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
  var ctx=cv.getContext('2d');ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);c.st.forEach(function(x){stroke(ctx,x,w)});c.w=w}
-function setTool(c,t){S.tool=t;c.card.classList.toggle('ink-act',t!=='hand');c.card.classList.toggle('ink-er',t==='er');c.cv.style.pointerEvents=t==='hand'?'none':'auto';paint(c)}
+function setTool(c,t){S.tool=t;c.card.classList.toggle('ink-act',t!=='hand');c.card.classList.toggle('ink-er',t==='er');c.cv.style.pointerEvents=(t==='hand'||!S.open)?'none':'auto';paint(c)}
 function paint(c){var b=c.bar;if(!b)return;b.classList.toggle('ink-open',S.open);document.documentElement.classList.toggle('ink-pen-lock',!!S.open&&!document.documentElement.classList.contains('ipad-ui')&&window.innerWidth<768);var tgb=b.querySelector('.ink-tg');if(tgb)tgb.setAttribute('aria-expanded',String(S.open));if(tgb&&document.documentElement.classList.contains('ipad-ui')){var tsp=tgb.querySelector('span');if(tsp)tsp.textContent=S.open?'\u062a\u0645':'\u0642\u0644\u0645'}
  var tl=c.tl||b.querySelector('.ink-tl');[].forEach.call((tl||b).querySelectorAll('[data-t]'),function(x){var on=x.getAttribute('data-t')===S.tool;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});
  var sw=c.sw||b.querySelector('.ink-sw');if(!sw)return;sw.innerHTML='';if(S.tool==='pen'){[0,1,2].forEach(function(z){var zb=document.createElement('button');zb.type='button';zb.className='ink-z'+(z===S.sz?' on':'');zb.setAttribute('aria-label','\u0627\u0644\u0633\u0645\u0643');zb.setAttribute('data-z',String(z));var zi=document.createElement('i');zi.style.width=zi.style.height=(6+z*5)+'px';zb.appendChild(zi);sw.appendChild(zb)})}
@@ -120,6 +120,14 @@ function tick(){sch=0;attach();row();if(cur)place(cur);if(cur)tally(cur);if(cur)
 function init(){app=document.getElementById('app');if(!app)return;obs=new MutationObserver(function(){if(!sch)sch=requestAnimationFrame(tick)});obs.observe(app,{childList:true,subtree:true});tick()}
 function swGuard(e){try{if(!cur)return;var t=e.target;if(!cur.card||!cur.card.contains(t))return;var ts=e.touches;if(ts&&ts.length>=2){if(e.type==='touchstart'){cur.mid=[(ts[0].clientX+ts[1].clientX)/2,(ts[0].clientY+ts[1].clientY)/2];try{cur.cv.dispatchEvent(new PointerEvent('pointercancel',{bubbles:false}))}catch(x){}}if(e.type==='touchmove'&&cur.mid){var my=(ts[0].clientY+ts[1].clientY)/2,d=my-cur.mid[1];cur.mid[1]=my;if(d)window.scrollBy(0,-d)}if(e.cancelable)e.preventDefault();return}cur.mid=null;var tp=ts&&ts[0];if(tp&&e.type!=='touchstart'){var dx=Math.abs(tp.clientX-(cur.sx||0)),dy=Math.abs(tp.clientY-(cur.sy||0));if(dy>=dx)return}if(e.type==='touchstart'&&tp){cur.sx=tp.clientX;cur.sy=tp.clientY}e.stopPropagation();if(e.cancelable)e.preventDefault()}catch(x){}}
 ['touchstart','touchmove','touchend'].forEach(function(n){window.addEventListener(n,swGuard,{capture:true,passive:false})});
+function barGuard(e){try{var t=e.target;if(!t||!t.closest)return;if(!t.closest('.qn-bar')&&!t.closest('.ink-rows'))return;var ts=e.touches;if(!ts||ts.length!==1)return;
+ if(e.type==='touchstart'){barG={x:ts[0].clientX,y:ts[0].clientY,ax:''};return}
+ if(e.type==='touchend'||e.type==='touchcancel'){barG=null;return}
+ if(!barG)return;var dx=ts[0].clientX-barG.x,dy=ts[0].clientY-barG.y;
+ if(!barG.ax){if(Math.abs(dx)<6&&Math.abs(dy)<6)return;barG.ax=Math.abs(dy)>Math.abs(dx)?'y':'x'}
+ if(barG.ax==='y'){if(barG.ly==null)barG.ly=ts[0].clientY;var d=ts[0].clientY-barG.ly;barG.ly=ts[0].clientY;if(d)window.scrollBy(0,-d);if(e.cancelable)e.preventDefault()}
+}catch(x){}}
+var barG=null;['touchstart','touchmove','touchend','touchcancel'].forEach(function(n){window.addEventListener(n,barGuard,{capture:true,passive:false})});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()
 })();
 
