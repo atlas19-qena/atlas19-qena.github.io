@@ -209,3 +209,15 @@ html.desk-ui body:has(.atl-wrap.qn-on) .atl-tabs .dk-brand .tabs-nm{font-size:12
 html.desk-ui body:has(.atl-wrap.qn-on) .atl-tabs .dk-brand .tabs-nm small{font-size:10.5px;white-space:nowrap}
 html.desk-ui body:has(.atl-wrap.qn-on) .atl-tabs .dk-brand .dk-logo{width:54px!important;height:54px!important;min-width:54px!important}
 html.desk-ui body:has(.atl-wrap.qn-on) .atl-tabs .dk-brand .tabs-nm small{white-space:nowrap!important;font-size:10.5px!important}
+/* iPad landscape 1024: fit card, image, options and Previous/Next in one screen */
+@media (min-width:1000px) and (max-width:1199px){
+html.ipad-ui .atl-wrap.qn-on{padding-top:7px!important}
+html.ipad-ui .atl-wrap.qn-on>.ink-strip{margin:2px 0 8px!important}
+html.ipad-ui .atl:has(.atl-wrap.qn-on) .atl-top{top:101px!important}
+html.ipad-ui .atl-wrap.qn-on>.atl-q>.atl-fav{top:12px!important}
+html.ipad-ui .atl-wrap.qn-on>.atl-q{margin-top:4px!important;padding:12px 20px 84px!important;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)!important}
+html.ipad-ui .atl-wrap.qn-on>.atl-q>.atl-qm{margin-bottom:6px!important}
+html.ipad-ui .atl-wrap.qn-on>.atl-q>.atl-o{padding-top:8px!important;padding-bottom:8px!important;margin-bottom:6px!important}
+html.ipad-ui .atl-wrap.qn-on>.atl-q>img.atl-qi{max-height:none!important;width:100%!important}
+html.ipad-ui .atl-wrap.qn-on>.atl-q>.atl-qt{margin-top:30px}
+}
