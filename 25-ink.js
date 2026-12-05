@@ -145,3 +145,52 @@ if(!build()){
   var n=0,iv=setInterval(function(){if(build()||++n>150)clearInterval(iv)},400);
 }
 })();
+/* mode chooser: مذاكرة / امتحان بالوقت, asked once per questions file */
+(function(){
+var LS=null;try{LS=window.localStorage}catch(e){}
+var KEY='ink.mode.', dlg=null, sel='', cur='', obs=null, tm=null;
+function setKey(){var h=document.querySelector('.atl-wrap .atl-qm');var t=h?(h.innerText||'').replace(/\s+/g,' ').trim():'';if(!t)t=(document.querySelector('.atl-wrap .atl-qt')||{}).innerText||'';return (location.pathname+'|'+t).slice(0,140)}
+function get(){try{return LS.getItem(KEY+setKey())}catch(e){return null}}
+function put(v){try{LS.setItem(KEY+setKey(),v)}catch(e){}}
+var BOOK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>';
+var CLOCK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+function close(){if(dlg){dlg.remove();dlg=null}}
+function apply(mode){
+  var q=document.querySelector('.atl-wrap>.atl-q');if(!q)return;
+  q.classList.remove('mode-study','mode-exam','mode-end');
+  q.classList.add(mode==='exam'?'mode-exam':'mode-study');
+  if(mode==='exam')startTimer(q);else stopTimer();
+}
+function stopTimer(){if(tm){clearInterval(tm);tm=null}var c=document.querySelector('.mk-tm');if(c)c.remove()}
+function startTimer(q){
+  stopTimer();
+  var left=30*60;
+  var c=document.createElement('div');c.className='mk-tm';c.dir='ltr';q.appendChild(c);
+  var draw=function(){var m=Math.floor(left/60),s=left%60;c.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s};
+  draw();
+  tm=setInterval(function(){left--;if(left<=0){clearInterval(tm);tm=null;q.classList.remove('mode-exam');q.classList.add('mode-end');c.textContent='انتهى الوقت';return}draw()},1000);
+}
+function build(){
+  if(dlg)return;
+  dlg=document.createElement('div');dlg.className='mk-wrap';
+  dlg.innerHTML='<div class="mk-bd"></div><div class="mk-dlg" role="dialog" aria-modal="true" dir="rtl">'
+   +'<button type="button" class="mk-x" aria-label="\u0625\u063a\u0644\u0627\u0642">\u2715</button>'
+   +'<h3 class="mk-h">\u0627\u0644\u0637\u0631\u064a\u0642\u0629</h3>'
+   +'<button type="button" class="mk-row" data-m="study"><span class="mk-r"></span><span class="mk-t"><b>\u0645\u0630\u0627\u0643\u0631\u0629</b><small>\u0627\u0644\u0625\u062c\u0627\u0628\u0629 \u0628\u0639\u062f \u0643\u0644 \u0633\u0624\u0627\u0644</small></span><span class="mk-ic">'+BOOK+'</span></button>'
+   +'<button type="button" class="mk-row" data-m="exam"><span class="mk-r"></span><span class="mk-t"><b>\u0627\u0645\u062a\u062d\u0627\u0646 \u0628\u0627\u0644\u0648\u0642\u062a</b><small>\u0627\u0644\u0646\u062a\u064a\u062c\u0629 \u0641\u064a \u0627\u0644\u0622\u062e\u0631</small></span><span class="mk-ic">'+CLOCK+'</span></button>'
+   +'<button type="button" class="mk-go" disabled>\u064a\u0644\u0627 \u0646\u0628\u062f\u0623</button></div>';
+  document.body.appendChild(dlg);
+  var rows=dlg.querySelectorAll('.mk-row'), go=dlg.querySelector('.mk-go');
+  [].forEach.call(rows,function(r){r.addEventListener('click',function(){sel=r.getAttribute('data-m');[].forEach.call(rows,function(o){o.classList.toggle('on',o===r)});go.disabled=false})});
+  go.addEventListener('click',function(){if(!sel)return;put(sel);apply(sel);close()});
+  dlg.querySelector('.mk-x').addEventListener('click',function(){put('study');apply('study');close()});
+}
+function check(){
+  var q=document.querySelector('.atl-wrap>.atl-q');
+  if(!q){close();return}
+  var k=setKey();
+  if(k!==cur){cur=k;var m=get();if(m)apply(m);else apply('study'),build()}
+}
+function init(){obs=new MutationObserver(function(){if(init.t)return;init.t=requestAnimationFrame(function(){init.t=0;try{check()}catch(e){}})});obs.observe(document.body,{childList:true,subtree:true});setTimeout(function(){try{check()}catch(e){}},2500)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
