@@ -30,7 +30,7 @@ function paint(c){var b=c.bar;if(!b)return;b.classList.toggle('ink-open',S.open)
  if(S.tool==='hl'||S.tool==='pen'){var L=S.tool==='hl'?HC:PC,sel=S.tool==='hl'?S.hc:S.pc;L.forEach(function(k){var bt=document.createElement('button');bt.type='button';bt.className='ink-c'+(k===sel?' on':'');bt.setAttribute('aria-label','لون');bt.setAttribute('data-c',k);var i=document.createElement('i');i.style.background=col(k);bt.appendChild(i);sw.appendChild(bt)});sw.style.display=''}else sw.style.display='none';
  b.querySelector('[data-a="un"]').disabled=!c.st.length;b.querySelector('[data-a="clr"]').disabled=!c.st.length}
 var IC2={all:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'};IC.all=IC2.all;
-function mkBar(c,g){var b=document.createElement('div');b.className='qn-bar ink-bar'+(c.mob?'':' ink-fix');b.setAttribute('dir','rtl');var n=g?g.querySelectorAll('.atl-g'):[];c.n=n.length;
+function mkBar(c,g){var b=document.createElement('div');b.className='qn-bar ink-bar';b.setAttribute('dir','rtl');var n=g?g.querySelectorAll('.atl-g'):[];c.n=n.length;
  var nums='';for(var i=0;i<n.length;i++){var k=n[i].className.replace(/atl-g\s*/,'').trim();nums+='<button type="button" class="qn-n '+k+'" data-i="'+i+'"'+(k.indexOf('cur')>=0?' aria-current="true"':'')+' aria-label="سؤال '+n[i].textContent.trim()+'">'+n[i].textContent.trim()+'</button>';if(k.indexOf('cur')>=0)c.cur=i}
  b.innerHTML=(g?'<button type="button" class="qn-all" data-a="all" aria-expanded="false" aria-label="كل الأسئلة">'+svg('all',20)+'<span>الكل</span></button><div class="qn-vp" dir="ltr"><div class="qn-tr">'+nums+'</div></div>':(c.mob?'<span class="qn-sp"></span>':''))
  +'<button type="button" class="ink-tg" data-a="tg" aria-label="أدوات التظليل والقلم" aria-expanded="false">'+svg('pen',20)+'<span>قلم</span></button>'
@@ -77,7 +77,7 @@ function bind(c){var cv=c.cv,drawing=null;
  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end)}
 function erase(c,e){var p=pos(c,e),x=p[0]*c.w,y=p[1],n=c.st.length;c.st=c.st.filter(function(st){if(st.t==='h2')return !h2hit(c,st,e.clientX,e.clientY);var r=st.t==='h'?st.w/2+10:14;return !st.p.some(function(q){var dx=q[0]*c.w-x,dy=q[1]-y;return dx*dx+dy*dy<r*r})});if(c.st.length!==n){redraw(c);thl(c);paint(c)}}
 function findHdr(){var e=document.elementFromPoint(Math.round(window.innerWidth/2),4);while(e&&e!==document.body){var r=e.getBoundingClientRect(),p=getComputedStyle(e).position;if((p==='fixed'||p==='sticky')&&r.width>=window.innerWidth*.6&&r.height>30&&r.height<200)return e;e=e.parentElement}return null}
-function place(c){var m=0;if(!c.hdr||!c.hdr.isConnected)c.hdr=findHdr();if(c.hdr&&c.hdr.isConnected){var r=c.hdr.getBoundingClientRect();if(r.bottom>0&&r.top<10)m=r.bottom}c.bar.style.top=(m+(c.mob?6:8))+'px'}
+function place(c){var m=0;if(!c.hdr||!c.hdr.isConnected)c.hdr=findHdr();if(c.hdr&&c.hdr.isConnected){var r=c.hdr.getBoundingClientRect();if(r.bottom>0&&r.top<10)m=r.bottom}if(c.mob)c.bar.style.top=(m+6)+'px';else c.bar.style.top=''}
 var pr=0;function pl(){if(pr||!cur)return;pr=requestAnimationFrame(function(){pr=0;if(cur){cur.hdr=findHdr();place(cur);slide(cur)}})}
 window.addEventListener('resize',pl);
 function detach(){[].forEach.call(document.querySelectorAll('.ink-th'),function(x){x.parentNode&&x.parentNode.removeChild(x)});if(cur){if(cur.bar&&cur.bar.parentNode)cur.bar.parentNode.removeChild(cur.bar);if(cur.cv&&cur.cv.parentNode)cur.cv.parentNode.removeChild(cur.cv);if(cur.card){cur.card.classList.remove('ink-host','ink-act','ink-er');if(cur.card.parentNode)cur.card.parentNode.classList.remove('qn-on','qn-open')}if(cur.ro)cur.ro.disconnect();cur=null}
@@ -88,8 +88,16 @@ function attach(){if(!app)return;var cards=app.querySelectorAll('.atl-q');
  var qm=card.querySelector('.atl-qm'),qt=card.querySelector('.atl-qt');if(!qm||!qt||!/Question|Q \d|Slide|سؤال/.test(qm.textContent)){if(cur)detach();return}
  detach();var key='atl.ink.'+hash(qm.textContent+'|'+qt.textContent.slice(0,140));
  var cv=document.createElement('canvas');cv.className='ink-cv';cv.setAttribute('aria-hidden','true');
- var c={card:card,cv:cv,key:key,st:load(key),w:0,raf:0,bar:null,ro:null};var mob=window.matchMedia?window.matchMedia('(max-width:767px)').matches:true,gr=mob?app.querySelector('.atl-grid'):null;c.mob=mob;c.bar=mkBar(c,gr);cur=c;
- card.classList.add('ink-host');card.appendChild(cv);c.hdr=findHdr();if(mob){var wr=card.parentNode;if(gr)wr.classList.add('qn-on');wr.insertBefore(c.bar,gr&&gr.parentNode===wr?gr:card)}else{c.bar.classList.add('ink-fix');document.body.appendChild(c.bar)}place(c);bind(c);
+ var c={card:card,cv:cv,key:key,st:load(key),w:0,raf:0,bar:null,ro:null};var mob=window.matchMedia?window.matchMedia('(max-width:1099px)').matches:true,gr=mob?app.querySelector('.atl-grid'):null;c.mob=mob;c.bar=mkBar(c,gr);cur=c;
+ card.classList.add('ink-host');card.appendChild(cv);c.hdr=findHdr();if(mob){var wr=card.parentNode;if(gr)wr.classList.add('qn-on');wr.insertBefore(c.bar,gr&&gr.parentNode===wr?gr:card)}else{var tp=document.querySelector('.atl-top');
+  if(tp){
+   var pb=document.createElement('button');pb.type='button';pb.className='ink-tp';pb.innerHTML=svg('pen',18);pb.setAttribute('aria-label','أدوات التظليل والقلم');pb.setAttribute('aria-expanded',String(S.open));
+   if(window.innerWidth>=1100&&tp.firstChild&&tp.firstChild.nextSibling){tp.insertBefore(pb,tp.firstChild.nextSibling)}else{tp.insertBefore(pb,tp.firstChild)}
+   var dr=document.createElement('div');dr.className='ink-drow';dr.appendChild(c.bar);
+   tp.parentNode.insertBefore(dr,tp.nextSibling);
+   dr.style.display=S.open?'':'none';
+   pb.addEventListener('click',function(e){e.stopPropagation();S.open=!S.open;s('atl.ink.open',S.open?'1':'0');dr.style.display=S.open?'':'none';pb.setAttribute('aria-expanded',String(S.open));if(!S.open&&cur)setTool(cur,'hand');if(cur)paint(cur)});
+  }else{card.insertBefore(c.bar,card.firstChild)}}place(c);bind(c);
  if(window.ResizeObserver){var t=0;c.ro=new ResizeObserver(function(){if(t)return;t=requestAnimationFrame(function(){t=0;if(cur===c)redraw(c)})});c.ro.observe(card)}
  setTool(c,'hand');redraw(c);paint(c);slide(c)}
 function setOn(v){S.on=v;s('atl.ink.on',v?'1':'0');if(!v){detach()}else attach();[].forEach.call(document.querySelectorAll('[data-ink-sw]'),function(x){x.classList.toggle('on',v);x.setAttribute('aria-checked',String(v))})}
