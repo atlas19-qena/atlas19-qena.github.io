@@ -188,7 +188,7 @@ window.addEventListener('resize',function(){dkInd()});
 function navSync(){try{var v=state.view;if(!v||NAV[NAV.length-1]===v)return;if(NAV.length>=2&&NAV[NAV.length-2]===v)NAV.length=NAV.length-1;else NAV.push(v);if(!ARM&&NAV.length>=2){history.pushState({a:1},'');ARM=1}}catch(e){}}
 function renderCore(){window.__tab='';if(CUR)navSync();renderCore0();syncTabs();lastSet();avRestore();dkInd()}
 var PHM=window.matchMedia('(max-width:767px)'),PMV=null;
-function pmGet(){if(PMV)return PMV;if(!window.__PMX)return null;try{PMV=window.__PMX({X:{navDepth:function(){return NAV.length},navBack:function(){goBack('home')},quizOrig:quiz,state:function(){return state},rqN:rqN,rqT:rqT,rqSet:rqSet,rsubList:rsubList,rsubKeys:rsubKeys,rsubStart:rsubStart,dkKeys:dkKeys,dkTog:dkTog,rtrack:function(){return RTRACK},rtrackSet:function(t){RTRACK=(t==='fin')?'fin':'prac';DKX.m=[]},get DKX(){return DKX},get DKMF(){return DKMF},goalSet:goalSet,drName:drName,avDlg:avDlg,isAdm:function(){return ISADM},logout:function(){ISADM=false;setCur('');go('login')},forget:function(){askYes('هيمسح كل الحسابات والتقدم من الجهاز ده بس (الصور بتفضل)، حسابك على السيرفر مش بيتمسح. متأكد؟',function(){try{var ks=[];for(var i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));ks.forEach(function(k){if(k&&k.indexOf('atlas.')===0&&k.indexOf('atlas.av.')!==0)localStorage.removeItem(k)})}catch(e){}for(var k2 in store)delete store[k2];ISADM=false;setCur('');go('login')})},bdSummary:bdSummary,bdGet:bdGet,srMistSort:srMistSort,save:save,tombAdd:tombAdd,mqStart:mqStart,openQuiz:function(id,idx){state={view:'quiz:'+id,pos:idx,sec:'',wrong:false};render();window.scrollTo(0,0)},profs:profs,rpc:rpc,hpPull:hpPull,hMark:hMark,HKL:HKL,ago:ago},get SETS(){return SETS},get SUBJECTS(){return SUBJECTS},subj:subj,subjOfSet:subjOfSet,mistakesList:mistakesList,dkFind:dkFind,rpGo:rpGo,cur:function(){return CUR},paraExtra:function(){},load:load,go:go,render:render,lsset:lsset,lsget:lsget,themeNow:themeNow,applyTheme:applyTheme,dispName:dispName,drName:drName,atCls:atCls,avGet:avGet,soon:function(){dkSoon()},goalTarget:goalTarget,goalGet:goalGet,lastGet:lastGet,setGoPos:function(p){GOPOS=p},favItems:favItems,hrFmt:hrFmt,sugInfo:sugInfo,sugGo:sugGo,examGet:examGet,examDays:examDays,examDlg:examDlg,news:function(){rpLoad();return srvNews().concat(rpNews(),qnItems(),NEWS).slice(0,4)},newsAll:function(){rpLoad();return srvNews().concat(rpNews(),qnItems(),NEWS).slice(0,8)},newsOpen:function(x){if(x.rp)rpOpen(x.rp);else go(x.v)}})}catch(e){PMV=null}return PMV}
+function pmGet(){if(PMV)return PMV;if(!window.__PMX)return null;try{PMV=window.__PMX({X:{navDepth:function(){return NAV.length},navBack:function(){goBack('home')},quizOrig:quiz,state:function(){return state},rqN:rqN,rqT:rqT,rqSet:rqSet,rsubList:rsubList,rsubKeys:rsubKeys,rsubStart:rsubStart,rndMods:rndMods,rndMod:function(){return RMOD},rndModSet:rndModSet,dkKeys:dkKeys,dkTog:dkTog,rtrack:function(){return RTRACK},rtrackSet:function(t){RTRACK=(t==='fin')?'fin':'prac';DKX.m=[]},get DKX(){return DKX},get DKMF(){return DKMF},goalSet:goalSet,drName:drName,avDlg:avDlg,isAdm:function(){return ISADM},logout:function(){ISADM=false;setCur('');go('login')},forget:function(){askYes('هيمسح كل الحسابات والتقدم من الجهاز ده بس (الصور بتفضل)، حسابك على السيرفر مش بيتمسح. متأكد؟',function(){try{var ks=[];for(var i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));ks.forEach(function(k){if(k&&k.indexOf('atlas.')===0&&k.indexOf('atlas.av.')!==0)localStorage.removeItem(k)})}catch(e){}for(var k2 in store)delete store[k2];ISADM=false;setCur('');go('login')})},bdSummary:bdSummary,bdGet:bdGet,srMistSort:srMistSort,save:save,tombAdd:tombAdd,mqStart:mqStart,openQuiz:function(id,idx){state={view:'quiz:'+id,pos:idx,sec:'',wrong:false};render();window.scrollTo(0,0)},profs:profs,rpc:rpc,hpPull:hpPull,hMark:hMark,HKL:HKL,ago:ago},get SETS(){return SETS},get SUBJECTS(){return SUBJECTS},subj:subj,subjOfSet:subjOfSet,mistakesList:mistakesList,dkFind:dkFind,rpGo:rpGo,cur:function(){return CUR},paraExtra:function(){},load:load,go:go,render:render,lsset:lsset,lsget:lsget,themeNow:themeNow,applyTheme:applyTheme,dispName:dispName,drName:drName,atCls:atCls,avGet:avGet,soon:function(){dkSoon()},goalTarget:goalTarget,goalGet:goalGet,lastGet:lastGet,setGoPos:function(p){GOPOS=p},favItems:favItems,hrFmt:hrFmt,sugInfo:sugInfo,sugGo:sugGo,examGet:examGet,examDays:examDays,examDlg:examDlg,news:function(){rpLoad();return srvNews().concat(rpNews(),qnItems(),NEWS).slice(0,4)},newsAll:function(){rpLoad();return srvNews().concat(rpNews(),qnItems(),NEWS).slice(0,8)},newsOpen:function(x){if(x.rp)rpOpen(x.rp);else go(x.v)}})}catch(e){PMV=null}return PMV}
 try{PHM.addEventListener('change',function(){if(CUR)render()})}catch(e){}
 function bannedView(){var w=h('div',{class:'atl-wrap',style:'padding-top:14px'});var d=h('div');
  w.appendChild(h('div',{class:'atl-lcard'},[h('h2',{class:'atl-lt'},['الحساب محظور']),h('p',{class:'atl-sm'},['الحساب ده اتحظر من المنصة من الأدمن. لو تفتكر إن ده غلط، كلم الأدمن.']),h('button',{type:'button',class:'atl-btn',onclick:function(){BAN=false;ISADM=false;PERMS=[];setCur('');go('login')}},['تسجيل الخروج'])]));
@@ -348,7 +348,7 @@ function modView(){
  if(DKM.matches)return dkMod();
  var tqn=0,tdn=0;SUBJECTS.forEach(function(x){x.quizzes.forEach(function(k){var p=load(k);tqn+=SETS[k].items.length;SETS[k].items.forEach(function(it){if(p[it.n])tdn++})})});
  var w=h('div',{class:'atl-wrap',style:'padding-top:14px'});
- w.appendChild(h('div',{class:'atl-mdh'},[h('div',{class:'atl-mdi'}),h('div',{class:'atl-mdn'},['Blood Module'])]));
+ w.appendChild(h('div',{class:'atl-mdh'},[h('div',{class:'atl-mdi'}),h('div',{class:'atl-mdn'},[rndModName(RMOD)])]));
  var g=h('div',{class:'atl-sg atl-sg2'});
  g.appendChild(h('button',{type:'button',class:'atl-card atl-sc atl-sc-patho',onclick:function(){go('prac')}},[h('span',{class:'atl-st'},['🔬']),h('div',{class:'atl-sn'},['Practical']),h('div',{class:'atl-sa'},['العملي']),h('div',{class:'atl-bar'},[h('i',{style:'width:'+(tqn?Math.round(tdn*100/tqn):0)+'%'})]),h('div',{class:'atl-sp'},[h('span',{},[tdn+' / '+tqn+' سؤال'])])]));
  g.appendChild(partCard('hm-mid','📋','Mid','الميد'));
@@ -657,7 +657,32 @@ function rslView(){var a=rslGet(),w=h('div',{class:'atl-wrap rsl'}),d=h('div');
   tb.appendChild(h('div',{class:'rsl-r'},[h('span',{class:'rsl-n'},['اختبار عشوائي · '+x.n+' سؤال']),h('span',{},[dt]),h('span',{class:'rsl-s'},[x.c+' / '+x.n]),h('span',{class:'rsl-p'},[h('i',{},[h('u',{style:'width:'+p+'%'})])]),h('span',{},[h('em',{class:'rsl-g '+g[1]},[p+'% · '+g[0]])])]))});
  w.appendChild(tb);d.appendChild(w);return d}
 var RSEL=null,RKEYS=null,RTRACK='prac';
-function rsubList(track){var src=(track==='fin')?((window.__ATLPART||{})['hm-fin']||[]):SUBJECTS;return src.filter(function(x){return x.quizzes.some(function(k){return SETS[k]&&SETS[k].items&&SETS[k].items.some(function(i){return i.a&&i.o&&i.o.length})})})}
+function rsubOK(x){return !!(x&&x.quizzes&&x.quizzes.some(function(k){return SETS[k]&&SETS[k].items&&SETS[k].items.some(function(i){return i.a&&i.o&&i.o.length})}))}
+function rsubAdd(out,seen,id,name,quizzes,part){if(!id||seen[id])return;seen[id]=1;out.push({id:id,name:name||id,quizzes:(quizzes||[]).filter(function(k){return SETS[k]}),part:part||''})}
+function rsubPart(out,seen,p){((window.__ATLPART||{})[p]||[]).forEach(function(s){rsubAdd(out,seen,s.id,s.name,(s.quizzes&&s.quizzes.length?s.quizzes:[s.id]),p)})}
+/* Random exam reads the same blocks المذاكرة shows - practical subjects plus every lecture and section
+   inside the module and Vertical 3 parts - so a new lecture turns up here with no list to maintain. */
+/* Modules come from the same data المذاكرة builds its cards from: Blood Module, Vertical 3, and every
+   remote module in window.__ATLMODS (each one owns the bm-<id> section prefix). */
+var RMOD='blood';
+function rndMods(){
+ var out=[{id:'blood',name:'Blood Module'},{id:'v3',name:'Vertical 3'}];
+ (window.__ATLMODS||[]).forEach(function(m){if(m&&m.id)out.push({id:'bm-'+m.id,name:m.name||m.id})});
+ return out}
+function rndModName(id){var n='Blood Module';rndMods().forEach(function(m){if(m.id===id)n=m.name});return n}
+function rndModSet(id){RMOD=id||'blood';RSEL=[];DKX.m=[];return RMOD}
+function rsubList(track){
+ var out=[],seen={},M=RMOD||'blood';
+ if(track==='fin'){
+  if(M==='blood')rsubPart(out,seen,'hm-fin');
+  else if(M==='v3')rsubPart(out,seen,'v3-fin');
+  else rsubPart(out,seen,M);
+ }else{
+  if(M==='blood'){(SUBJECTS||[]).forEach(function(s){rsubAdd(out,seen,s.id,s.name,s.quizzes,'prac')});rsubPart(out,seen,'hm-mid')}
+  else if(M==='v3'){V3SETS.forEach(function(k){if(SETS[k])rsubAdd(out,seen,'v3-'+k,SETS[k].title,[k],'v3-mid')})}
+  else rsubPart(out,seen,M);
+ }
+ return out.filter(rsubOK);}
 function rsubKeys(sj){var o=[];sj.quizzes.forEach(function(k){if(SETS[k]&&SETS[k].items&&SETS[k].items.some(function(i){return i.a&&i.o&&i.o.length}))o.push(k)});return o}
 function rsubStart(keys){RKEYS=keys;RQ=buildRnd(keys);go('rnd')}
 function rsubView(){var L2=rsubList(RTRACK),w=h('div',{class:'atl-wrap atl-tw',style:'padding-top:14px'});
@@ -677,7 +702,7 @@ function rsubView(){var L2=rsubList(RTRACK),w=h('div',{class:'atl-wrap atl-tw',s
  var d=h('div');d.appendChild(top('اختبار عشوائي','الخطوة 4 من 4 · المواد · '+(RTRACK==='fin'?'Final':'Practical'),function(){go('rtype')}));d.appendChild(w);return d}
 function rmodView(){var w=h('div',{class:'atl-wrap atl-tw',style:'padding-top:14px'});
  w.appendChild(h('h2',{},['اختار الموديول']));
- w.appendChild(h('button',{type:'button',class:'atl-card atl-md',onclick:function(){go('rtype')}},[h('div',{class:'atl-mdi'}),h('div',{class:'atl-mdt'},[h('div',{class:'atl-mdn'},['Blood Module']),h('div',{class:'atl-mds'},['اختبار عشوائي'])])]));
+ rndMods().forEach(function(m){w.appendChild(h('button',{type:'button',class:'atl-card atl-md',onclick:function(){rndModSet(m.id);go('rtype')}},[h('div',{class:'atl-mdi'}),h('div',{class:'atl-mdt'},[h('div',{class:'atl-mdn'},[m.name]),h('div',{class:'atl-mds'},['اختبار عشوائي'])])]))});
  var d=h('div');d.appendChild(top('اختبار عشوائي','الخطوة 2 من 4 · الموديول',function(){go('rcfg')}));d.appendChild(w);return d}
 function rtypeView(){var w=h('div',{class:'atl-wrap atl-tw',style:'padding-top:14px'});
  w.appendChild(h('div',{class:'atl-mdh'},[h('div',{class:'atl-mdi'}),h('div',{class:'atl-mdn'},['Blood Module'])]));
