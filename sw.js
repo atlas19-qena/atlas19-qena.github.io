@@ -15,7 +15,7 @@ self.addEventListener('notificationclick',function(e){
 
 /* Asset cache: versioned files (URL has ?v=) are served from the device cache right away and refreshed in the background.
    Pages, data calls and anything without ?v= always go to the network. */
-var AC='atl-assets-2';
+var AC='atl-assets-3';
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('atl-assets-')===0&&k!==AC}).map(function(k){return caches.delete(k)}))}))});
 self.addEventListener('fetch',function(e){
  var r=e.request;if(r.method!=='GET')return;
