@@ -1643,7 +1643,7 @@ function modePick(set,bk){var ov=document.createElement('div');ov.className='atl
   +'<button type="button" class="mk-go" disabled>\u064a\u0644\u0627 \u0646\u0628\u062f\u0623</button></div>';
  var rows=ov.querySelectorAll('.mk-row'),gb=ov.querySelector('.mk-go');
  [].forEach.call(rows,function(r){r.onclick=function(){sel=r.getAttribute('data-m');[].forEach.call(rows,function(o){o.classList.toggle('on',o===r)});gb.disabled=false}});
- gb.onclick=function(){if(!sel)return;state.mode=sel;if(sel==='exam')window.__qtx={id:set.id,left:set.items.length*60,t0:Date.now()};pick()};
+ gb.onclick=function(){if(!sel)return;state.mode=sel;state.exDone=null;if(sel==='exam')window.__qtx={id:set.id,left:set.items.length*60,t0:Date.now()};pick()};
  ov.querySelector('.mk-x').onclick=shut;ov.querySelector('.mk-bd').onclick=shut;document.body.appendChild(ov)}
 function quiz(set){var p=load(set.id),s=null;SUBJECTS.forEach(function(x){if(x.quizzes.indexOf(set.id)>=0)s=x});
  var bk=set.back||(s?'sub:'+s.id:'study'),bkN=s?('الرجوع لمواد '+(s.name||'')):'الرجوع';
@@ -1651,14 +1651,15 @@ function quiz(set){var p=load(set.id),s=null;SUBJECTS.forEach(function(x){if(x.q
  function wrong(q){return set.key&&p[q.n]&&p[q.n]!==q.a}
  var QTK='atlas.qt.'+CUR+'.'+set.id,QT0=null;try{QT0=JSON.parse(lsget(QTK)||'{}')}catch(e){QT0={}}
  function qtTick(nn){try{if(!CUR||CUR==='~guest')return;var W=window.__qtw,now=Date.now();if(W&&W.id===set.id&&W.n!=null){var d=Math.min(now-W.t0,180000);if(d>400){QT0[W.n]=(QT0[W.n]||0)+d;lsset(QTK,JSON.stringify(QT0))}}window.__qtw=nn==null?null:{id:set.id,n:nn,t0:now}}catch(e){}}
- var list=set.items.filter(function(q){return (!state.sec||q.s===state.sec)&&(!state.wrong||wrong(q))});
+ var list=set.items.filter(function(q){return (!state.sec||q.s===state.sec)&&(!state.wrong||(ISADM&&state.mode==='exam'&&!state.res&&state.exDone!==set.id)||wrong(q))});
  var idx=Math.min(state.pos,Math.max(list.length-1,0)),cur=list[idx];
  var answered=set.items.filter(function(q){return p[q.n]}).length;
  var correct=set.items.filter(function(q){return set.key&&p[q.n]&&p[q.n]===q.a}).length;
  qtTick(state.res?null:(cur?cur.n:null));
  var w=h('div',{class:'atl-wrap'});
  if(ISADM&&!state.mode)modePick(set,bk);
- var EXM=!!(ISADM&&state.mode==='exam');
+ if(state.res&&state.mode==='exam')state.exDone=set.id;
+ var EXM=!!(ISADM&&state.mode==='exam'&&state.exDone!==set.id);if(EXM&&!state.res)w.classList.add('exm-on');
  if(EXM&&!state.res){if(!window.__qtx||window.__qtx.id!==set.id)window.__qtx={id:set.id,left:list.length*60,t0:Date.now()};startTm()}else stopTm();
  if(state.res&&set.items.length){var tot=set.items.length,pc=set.key?Math.round(correct*100/tot):0,wl=set.items.filter(wrong);
   if(set.key){var bad=answered-correct,sk=tot-answered,C=2*Math.PI*48.5,gl=C*correct/tot,ol=C*bad/tot,ttl=pc>=90?'دحيح':pc>=75?'شغل كويس':pc>=60?'ماشي كويس':pc>=40?'محتاج تراجع':'محتاج مذاكرة تاني',sub=pc>=90?'مستوى عالي جدا. كمّل كده.':pc>=75?'قريب جدا من القمة.':pc>=60?'كمّل وراجع الأخطاء.':pc>=40?'لسه فيه مجال تتحسن. ابدأ بمراجعة الأخطاء.':'ارجع للدروس الأول وبعدين حاول تاني.';
@@ -1692,7 +1693,7 @@ function quiz(set){var p=load(set.id),s=null;SUBJECTS.forEach(function(x){if(x.q
  w.appendChild(h('div',{class:'atl3-qh'},[h('div',{class:'atl3-qhr'},[h('span',{},['✅ '+correct]),h('span',{},[answered+' / '+set.items.length]),h('span',{},['❌ '+(set.key?answered-correct:0)])]),h('div',{class:'atl-bar'},[h('i',{style:'width:'+Math.round(answered*100/set.items.length)+'%'})])]));
  if(secs.length){var c=h('div',{class:'atl-chips'});[''].concat(secs).forEach(function(x){c.appendChild(h('button',{type:'button',class:'atl-chip','aria-pressed':String(state.sec===x),onclick:function(){state.sec=x;state.pos=0;window.__qin=true;render()}},[x||'All']))});w.appendChild(c)}
  var gtr=h('div',{class:'atl-chips atl-gtrow'});
- if(set.key){gtr.appendChild(h('button',{type:'button',class:'atl-chip','aria-pressed':String(state.wrong),onclick:function(){state.wrong=!state.wrong;state.pos=0;window.__qin=true;render()}},['My mistakes only ('+set.items.filter(wrong).length+')']))}
+ if(set.key&&!(EXM&&!state.res)){gtr.appendChild(h('button',{type:'button',class:'atl-chip','aria-pressed':String(state.wrong),onclick:function(){state.wrong=!state.wrong;state.pos=0;window.__qin=true;render()}},['My mistakes only ('+set.items.filter(wrong).length+')']))}
  var gtw=h('div',{class:'atl-gt'});
  var gtb=h('button',{type:'button',class:'atl-gtb'},['\u21b5 \u0627\u0630\u0647\u0628 \u0644\u0633\u0624\u0627\u0644']);
  var gtf=h('form',{class:'atl-gtf',style:'display:none'});
@@ -1715,7 +1716,7 @@ function quiz(set){var p=load(set.id),s=null;SUBJECTS.forEach(function(x){if(x.q
    (set.images&&set.images[cur.n-1])?h('img',{class:'atl-qi',src:set.images[cur.n-1],decoding:'async',fetchpriority:'high',alt:'Image for question '+cur.n}):null,h('p',{class:'atl-qt'},[cur.q])]);
   cur.o.forEach(function(o,i){var l=L[i],cls='atl-o';
    if(EXM){if(pk===l)cls+=' pk'}else if(set.key&&pk){if(l===cur.a)cls+=' ok';else if(l===pk)cls+=' bad'}else if(pk===l)cls+=' pk';
-   card.appendChild(h('button',{type:'button',class:cls,onclick:function(){if(p[cur.n]&&!EXM&&!window.__atlExam)return;p[cur.n]=l;save(set.id,p);if(set.key){srAns(set.id,cur.n,l===cur.a);if(!EXM)setFx(l===cur.a);if(l===cur.a&&window.__rt===set.id+'|'+cur.n){window.__rt=null;if(bdOn()){var gx=bdGet();gx.fx=(gx.fx||0)+1;bdSet(gx);bdCheck(gx,false)}}}render()}},[h('span',{class:'l'},[l]),h('span',{},[o])]))});
+   card.appendChild(h('button',{type:'button',class:cls,onclick:function(){if(p[cur.n]&&!EXM&&!window.__atlExam)return;p[cur.n]=l;save(set.id,p);if(set.key){srAns(set.id,cur.n,l===cur.a);if(!EXM)setFx(l===cur.a);if(l===cur.a&&window.__rt===set.id+'|'+cur.n){window.__rt=null;if(bdOn()){var gx=bdGet();gx.fx=(gx.fx||0)+1;bdSet(gx);bdCheck(gx,EXM)}}}render()}},[h('span',{class:'l'},[l]),h('span',{},[o])]))});
   if(!EXM&&set.key&&pk)card.appendChild(pk===cur.a?h('div',{class:'atl-note ok'},['إجابة صحيحة ('+cur.a+')']):h('div',{class:'atl-note bad'},['غلط. الإجابة الصحيحة: '+cur.a]));
   if(!EXM&&set.key&&pk&&(cur.x||cur.e))card.appendChild(h('div',{class:'atl-note'},[h('b',{},['التفسير: ']),h('span',{dir:'ltr',style:'display:inline-block;text-align:left;unicode-bidi:isolate'},[cur.x||cur.e])]));
   if(!EXM&&set.key&&pk){var ax=aiExplain(set.id,cur,pk);if(ax)card.appendChild(ax)}
@@ -1725,8 +1726,8 @@ function quiz(set){var p=load(set.id),s=null;SUBJECTS.forEach(function(x){if(x.q
   card.appendChild(reportBtn(set.id,cur.n));
   w.appendChild(card);
   w.appendChild(h('div',{class:'atl-nav atl-pn'},[h('button',{type:'button',class:'atl-btn',disabled:idx===0?'':false,onclick:function(){window.__qin=true;window.__qd='p';state.pos=idx-1;window.__qin=true;render();qTop()}},['← Previous']),h('button',{type:'button',class:'atl-btn p','data-done':idx>=list.length-1?'1':null,onclick:function(){if(idx>=list.length-1){var un=list.filter(function(q){return !p[q.n]}).length,go2=function(){state.res=true;window.__qin=true;render();window.scrollTo(0,0)};if(un>0){askYes('لسه فاضل '+un+' سؤال من غير إجابة. تعرض النتيجة؟',go2,'نعم، اعرض النتيجة');return}go2();return}window.__qin=true;window.__qd='n';state.pos=idx+1;window.__qin=true;render();qTop()}},[idx>=list.length-1?'Done ✓':'Next →'])]))}
- w.appendChild(h('div',{class:'atl-nav'},[h('button',{type:'button',class:'atl-btn atl3-rs',onclick:function(){askYes('تمسح كل اختياراتك في الأسئلة دي؟',function(){save(set.id,{});state.pos=0;state.wrong=false;render()})}},['ابدأ من الأول (يمسح اختياراتك)'])]));
- var d=h('div');d.appendChild(top(set.title,answered+' / '+set.items.length+' answered'+(set.key?' · '+correct+' correct':''),function(){go(bk)}));d.appendChild(w);return d}
+ w.appendChild(h('div',{class:'atl-nav'},[h('button',{type:'button',class:'atl-btn atl3-rs',onclick:function(){askYes('تمسح كل اختياراتك في الأسئلة دي؟',function(){save(set.id,{});state.pos=0;state.wrong=false;state.exDone=null;render()})}},['ابدأ من الأول (يمسح اختياراتك)'])]));
+ var d=h('div');d.appendChild(top(set.title,answered+' / '+set.items.length+' answered'+(set.key&&!(EXM&&!state.res)?' · '+correct+' correct':''),function(){go(bk)}));d.appendChild(w);return d}
 applyContent(contentCache());snapIt();applyQE(qeCache());applyTheme();var _cold=!!cpr()&&(!lsget('atlas.news')||!lsget('atlas.content'));if(_cold)BOOTG=1;var _p=[bgPull(),refreshQE(),refreshContent(),newsPull()];if(_cold){var _d=0,_go=function(){if(_d)return;_d=1;BOOTG=0;render()};setTimeout(_go,700);Promise.all(_p.map(function(p){return Promise.resolve(p).catch(function(){})})).then(_go)}else render();
 /* swipe: left = next, right = previous (nav is ltr) */
 (function(){var x0=null,y0=0;app.addEventListener('touchstart',function(e){var t=e.touches[0];x0=t.clientX;y0=t.clientY;if(e.target&&e.target.closest&&e.target.closest('.atl-grid'))x0=null},{passive:true});
