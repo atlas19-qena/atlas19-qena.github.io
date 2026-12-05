@@ -1617,7 +1617,7 @@ function rndView(){if(!RQ)RQ=rqLoad()||buildRnd();var R=RQ,w=h('div',{class:'atl
  var card=h('div',{class:'atl-q'},[h('div',{class:'atl-qm'},[h('span',{},['Question '+(R.i+1)+' of '+R.list.length]),h('span',{},['· '+nm(x)])]),
   (set.images&&set.images[it.n-1])?h('img',{class:'atl-qi',src:set.images[it.n-1],decoding:'async',fetchpriority:'high',alt:'Image for question'}):null,h('p',{class:'atl-qt'},[it.q])]);
  it.o.forEach(function(o,i){var l=L[i],cls='atl-o';if(x.pick){if(l===it.a)cls+=' ok';else if(l===x.pick)cls+=' bad'}
-  card.appendChild(h('button',{type:'button',class:cls,onclick:function(){if(x.pick)return;x.pick=l;if(SETS[x.k]&&SETS[x.k].key){srAns(x.k,it.n,l===it.a);var pr2=load(x.k);pr2[it.n]=l;save(x.k,pr2,1)}setFx(l===it.a);render()}},[h('span',{class:'l'},[l]),h('span',{},[o])]))});
+  card.appendChild(h('button',{type:'button',class:cls,onclick:function(){if(x.pick===l)return;var _f2=!x.pick;x.pick=l;if(SETS[x.k]&&SETS[x.k].key){if(_f2)srAns(x.k,it.n,l===it.a);var pr2=load(x.k);pr2[it.n]=l;save(x.k,pr2,1)}setFx(l===it.a);render()}},[h('span',{class:'l'},[l]),h('span',{},[o])]))});
  if(x.pick)card.appendChild(x.pick===it.a?h('div',{class:'atl-note ok'},['إجابة صحيحة ('+it.a+')']):h('div',{class:'atl-note bad'},['غلط. الإجابة الصحيحة: '+it.a]));
  if(window.AtlForum){var fmk2=window.AtlForum.mark(x.k,it.n);if(fmk2){var qmk2=card.querySelector('.atl-qm');if(qmk2)qmk2.appendChild(fmk2)}}
  card.appendChild(favBtn(x.k,it.n));
@@ -1716,7 +1716,7 @@ function quiz(set){var p=load(set.id),s=null;SUBJECTS.forEach(function(x){if(x.q
    (set.images&&set.images[cur.n-1])?h('img',{class:'atl-qi',src:set.images[cur.n-1],decoding:'async',fetchpriority:'high',alt:'Image for question '+cur.n}):null,h('p',{class:'atl-qt'},[cur.q])]);
   cur.o.forEach(function(o,i){var l=L[i],cls='atl-o';
    if(EXM||window.__atlExam){if(pk===l)cls+=' pk'}else if(set.key&&pk){if(l===cur.a)cls+=' ok';else if(l===pk)cls+=' bad'}else if(pk===l)cls+=' pk';
-   card.appendChild(h('button',{type:'button',class:cls,onclick:function(){if(p[cur.n]&&!EXM&&!window.__atlExam)return;var _L=this.querySelector('.l');if(_L&&/^[A-Z]$/.test((_L.textContent||'').trim()))l=(_L.textContent||'').trim();p[cur.n]=l;save(set.id,p);if(set.key){srAns(set.id,cur.n,l===cur.a);if(!EXM)setFx(l===cur.a);if(l===cur.a&&window.__rt===set.id+'|'+cur.n){window.__rt=null;if(bdOn()){var gx=bdGet();gx.fx=(gx.fx||0)+1;bdSet(gx);bdCheck(gx,EXM)}}}render()}},[h('span',{class:'l'},[l]),h('span',{},[o])]))});
+   card.appendChild(h('button',{type:'button',class:cls,onclick:function(){var _L=this.querySelector('.l');if(_L&&/^[A-Z]$/.test((_L.textContent||'').trim()))l=(_L.textContent||'').trim();if(p[cur.n]===l)return;var _f=!p[cur.n];p[cur.n]=l;save(set.id,p);if(set.key){if(_f)srAns(set.id,cur.n,l===cur.a);if(!EXM)setFx(l===cur.a);if(l===cur.a&&window.__rt===set.id+'|'+cur.n){window.__rt=null;if(bdOn()){var gx=bdGet();gx.fx=(gx.fx||0)+1;bdSet(gx);bdCheck(gx,EXM)}}}render()}},[h('span',{class:'l'},[l]),h('span',{},[o])]))});
   if(!EXM&&set.key&&pk)card.appendChild(pk===cur.a?h('div',{class:'atl-note ok'},['إجابة صحيحة ('+cur.a+')']):h('div',{class:'atl-note bad'},['غلط. الإجابة الصحيحة: '+cur.a]));
   if(!EXM&&set.key&&pk&&(cur.x||cur.e))card.appendChild(h('div',{class:'atl-note'},[h('b',{},['التفسير: ']),h('span',{dir:'ltr',style:'display:inline-block;text-align:left;unicode-bidi:isolate'},[cur.x||cur.e])]));
   if(!EXM&&set.key&&pk){var ax=aiExplain(set.id,cur,pk);if(ax)card.appendChild(ax)}
