@@ -1481,7 +1481,7 @@ function askYes(msg,yes,lbl){var ov=document.createElement('div');ov.className='
  var q=app.querySelector('.atl-q');if(RM.matches||!q||busy)return;var bt=b.parentNode.querySelectorAll('.atl-btn'),nx=bt[1]===b;
  e.stopPropagation();e.preventDefault();busy=true;q.classList.add(nx?'atl-qon':'atl-qop');setTimeout(function(){b.__go=true;b.click();setTimeout(function(){busy=false},60)},150)},true)})();
 
-function qTop(){var q=app.querySelector('.atl-q');if(!q)return;var r=q.getBoundingClientRect().top;if(r<76)window.scrollTo(0,Math.max(0,(window.scrollY||0)+r-76))}
+function qTop(){var q=app.querySelector('.atl-q');if(!q)return;var to=function(){var r=q.getBoundingClientRect().top;if(r<76)window.scrollTo(0,Math.max(0,(window.scrollY||0)+r-76))};to();requestAnimationFrame(to);setTimeout(to,280);var im=q.querySelector('img.atl-qi');if(im&&!im.complete)im.addEventListener('load',to,{once:true})}
 function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 /* ===== random quiz: optional 30-minute timer ===== */
 var RT_TOTAL=1800,RT_IV=null;
