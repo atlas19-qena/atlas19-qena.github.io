@@ -183,3 +183,4 @@ html.ipad-ui body:has(.atl-wrap.qn-on) .atl-tabs .dk-out{position:absolute;left:
 @media (min-width:768px){html.ipad-ui body:has(.atl-wrap.qn-on) .atl-tabs .atl-tab.on{border-right:3px solid #c9a24a!important;box-shadow:none!important}}
 
 @media (min-width:768px){html.ipad-ui .qn-bar .qn-n.cur{box-shadow:none}html.ipad-ui body:has(.qn-bar.ink-open) .atl-wrap.qn-on>.atl-pn{visibility:hidden!important}}
+@media (min-width:1100px){html.ipad-ui .atl-wrap.qn-on{margin:0!important;max-width:none!important;padding:4px 14px 0!important}html.ipad-ui .atl-wrap.qn-on>.ink-strip{margin:0 0 8px!important}html.ipad-ui .atl:has(.atl-wrap.qn-on) .atl-top{top:104px!important;right:18px!important}html.ipad-ui .atl-wrap.qn-on>.atl-q>img.atl-qi{max-height:min(calc(100vh - 400px),570px)!important}}
