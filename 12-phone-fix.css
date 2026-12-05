@@ -1,3 +1,7 @@
+/* timed exam: the countdown chip (.mk-tm) is absolute at the card's top-left,
+   so the "Question 1 of 60" pill underneath it was half covered. Clear it with
+   left padding on the meta row, the same way the iPad layout does. */
+html:not(.ipad-ui) body .atl-wrap.ph-on>.atl-q.mode-exam>.atl-qm{padding-left:76px!important;box-sizing:border-box!important}
 /* phone numbers strip: whole tiles only, never a clipped number.
    The tile pitch is an integer and the viewport is an exact multiple of it,
    so the JS slider (which steps by the tile's offsetWidth) always lands on a
