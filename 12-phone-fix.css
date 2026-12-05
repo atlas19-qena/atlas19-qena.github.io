@@ -53,8 +53,14 @@ html:not([data-theme="dark"]) .pmq .atl-o{color:#111!important}
 
 /* phone pen, every question surface: the questions strip is pinned to the viewport, so it holds
    whether the page scrolls in the window or inside a container. The tool row stays in normal flow. */
-.qn-bar{position:fixed!important;top:calc(62px + env(safe-area-inset-top,0px) + 6px)!important;bottom:auto!important;left:12px!important;right:12px!important;width:auto!important;max-width:none!important;margin:0!important;z-index:40!important}
-.qn-bar.ink-bar+.ink-rows{margin-top:68px!important}
+/* phone: ONE numbers strip - a full-width opaque band pinned under the header.
+   Edge to edge, no rounded corners, solid background, so no question content can
+   show through it or beside it while the page scrolls behind. */
+@media (max-width:767px){
+html body .qn-bar{position:fixed!important;top:calc(62px + env(safe-area-inset-top,0px))!important;bottom:auto!important;left:0!important;right:0!important;width:auto!important;max-width:none!important;margin:0!important;padding:8px 12px!important;border:0!important;border-bottom:1px solid #d8dfec!important;border-radius:0!important;background:#fff!important;box-shadow:0 6px 16px rgba(20,40,75,.12)!important;z-index:60!important}
+html[data-theme="dark"] body .qn-bar{background:#16223a!important;border-bottom-color:#2c3a5a!important;box-shadow:0 6px 16px rgba(0,0,0,.45)!important}
+html body .qn-bar.ink-bar+.ink-rows{margin-top:74px!important}
+}
 .ink-rows{position:static!important;top:auto!important;bottom:auto!important;z-index:auto!important;height:auto!important;min-height:0!important;overflow:visible!important;padding:0!important;margin:6px 0 4px!important}
 .ink-rows>.ink-tl{flex:none;position:static!important}
 :root{--fixbuild:kl10}
@@ -64,9 +70,9 @@ html body .pmq .atl-wrap.qn-open>.atl-grid{display:grid!important}
 html body .pmq .ink-rows{height:auto!important;min-height:0!important;margin:6px 0 4px!important;padding:0!important;overflow:visible!important;position:static!important;z-index:auto!important}
 html body .pmq .ink-rows>.ink-tl{flex:none!important;position:static!important}
 /* TEMP static marker - no JS */
-body.diag::after{content:"b10";position:fixed;left:6px;bottom:76px;z-index:99999;background:#000;color:#ff0;font:11px/1 monospace;padding:3px 5px;border-radius:4px;pointer-events:none}
+body.diag::after{content:"b11";position:fixed;left:6px;bottom:76px;z-index:99999;background:#000;color:#ff0;font:11px/1 monospace;padding:3px 5px;border-radius:4px;pointer-events:none}
 /* phone: if the strip carries no ink-bar class the tool row is absent, so the card itself takes the offset */
-.qn-bar:not(.ink-bar)+.atl-q{margin-top:68px!important}
+html body .qn-bar:not(.ink-bar)+.atl-q{margin-top:74px!important}
 /* phone: pen trigger moves up into the question header, next to the star */
 html body .pmq .qn-bar .ink-tg{position:fixed!important;top:calc(12px + env(safe-area-inset-top,0px))!important;left:58px!important;right:auto!important;width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;z-index:70!important;margin:0!important;padding:0!important;border-radius:10px!important;background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important;display:flex!important;align-items:center!important;justify-content:center!important}
 html body .pmq .qn-bar .ink-tg>span{display:none!important}
