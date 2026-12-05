@@ -1632,14 +1632,19 @@ function rndView(){if(!RQ)RQ=rqLoad()||buildRnd();var R=RQ,w=h('div',{class:'atl
 function tmFmt(s){s=Math.max(0,s|0);var m=Math.floor(s/60),x=s%60;return (m<10?'0':'')+m+':'+(x<10?'0':'')+x}
 function stopTm(){if(window.__qti){clearInterval(window.__qti);window.__qti=0}}
 function startTm(){stopTm();window.__qti=setInterval(function(){var x=window.__qtx;if(!x){stopTm();return}var now=Date.now();x.left=x.left-Math.round((now-x.t0)/1000);x.t0=now;var el=document.getElementById('atmPill');if(el)el.textContent=tmFmt(x.left);if(x.left<=0){stopTm();if(String(state.view).indexOf('quiz:')===0){state.res=true;window.__qin=true;render();window.scrollTo(0,0)}}},1000)}
-function modePick(set,bk){var ov=document.createElement('div');ov.className='atl-mo-ov';var box=document.createElement('div');box.className='atl-mo-box';
+function modePick(set,bk){var ov=document.createElement('div');ov.className='atl-mo-ov';ov.style.background='none';var sel='';
  function shut(){if(ov.parentNode)ov.parentNode.removeChild(ov);go(bk)}
  function pick(){if(ov.parentNode)ov.parentNode.removeChild(ov);render();window.scrollTo(0,0)}
- box.innerHTML='<button type="button" class="atl-mo-x" aria-label="\u0625\u063a\u0644\u0627\u0642">\u2715</button><h2 class="atl-mo-h">\u0627\u0644\u0637\u0631\u064a\u0642\u0629</h2>';
- function mo(k,t,sb){var b=document.createElement('button');b.type='button';b.className='atl-mo'+(state.mode===k?' on':'');b.innerHTML='<b>'+t+'</b><small>'+sb+'</small>';b.onclick=function(){state.mode=k;if(k==='exam')window.__qtx={id:set.id,left:set.items.length*60,t0:Date.now()};pick()};return b}
- box.appendChild(mo('study','\u0645\u0630\u0627\u0643\u0631\u0629','\u0627\u0644\u0625\u062c\u0627\u0628\u0629 \u0628\u0639\u062f \u0643\u0644 \u0633\u0624\u0627\u0644'));
- box.appendChild(mo('exam','\u0627\u0645\u062a\u062d\u0627\u0646 \u0628\u0627\u0644\u0648\u0642\u062a','\u0627\u0644\u0646\u062a\u064a\u062c\u0629 \u0641\u064a \u0627\u0644\u0622\u062e\u0631'));
- ov.appendChild(box);ov.addEventListener('click',function(e){if(e.target===ov)shut()});box.querySelector('.atl-mo-x').onclick=shut;document.body.appendChild(ov)}
+ var BOOK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',CLOCK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+ function row(k,t,sb,ic){return '<button type="button" class="mk-row" data-m="'+k+'"><span class="mk-r"></span><span class="mk-t"><b>'+t+'</b><small>'+sb+'</small></span><span class="mk-ic">'+ic+'</span></button>'}
+ ov.innerHTML='<div class="mk-bd"></div><div class="mk-dlg" role="dialog" aria-modal="true" dir="rtl"><button type="button" class="mk-x" aria-label="\u0625\u063a\u0644\u0627\u0642">\u2715</button><h3 class="mk-h">\u0627\u0644\u0637\u0631\u064a\u0642\u0629</h3>'
+  +row('study','\u0645\u0630\u0627\u0643\u0631\u0629','\u0627\u0644\u0625\u062c\u0627\u0628\u0629 \u0628\u0639\u062f \u0643\u0644 \u0633\u0624\u0627\u0644',BOOK)
+  +row('exam','\u0627\u0645\u062a\u062d\u0627\u0646 \u0628\u0627\u0644\u0648\u0642\u062a','\u0627\u0644\u0646\u062a\u064a\u062c\u0629 \u0641\u064a \u0627\u0644\u0622\u062e\u0631',CLOCK)
+  +'<button type="button" class="mk-go" disabled>\u064a\u0644\u0627 \u0646\u0628\u062f\u0623</button></div>';
+ var rows=ov.querySelectorAll('.mk-row'),gb=ov.querySelector('.mk-go');
+ [].forEach.call(rows,function(r){r.onclick=function(){sel=r.getAttribute('data-m');[].forEach.call(rows,function(o){o.classList.toggle('on',o===r)});gb.disabled=false}});
+ gb.onclick=function(){if(!sel)return;state.mode=sel;if(sel==='exam')window.__qtx={id:set.id,left:set.items.length*60,t0:Date.now()};pick()};
+ ov.querySelector('.mk-x').onclick=shut;ov.querySelector('.mk-bd').onclick=shut;document.body.appendChild(ov)}
 function quiz(set){var p=load(set.id),s=null;SUBJECTS.forEach(function(x){if(x.quizzes.indexOf(set.id)>=0)s=x});
  var bk=set.back||(s?'sub:'+s.id:'study'),bkN=s?('الرجوع لمواد '+(s.name||'')):'الرجوع';
  var secs=[];set.items.forEach(function(i){if(i.s&&secs.indexOf(i.s)<0)secs.push(i.s)});
