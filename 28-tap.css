@@ -7,3 +7,7 @@ html body .atl-wrap.qn-on .atl-q .atl-o.bad::after{content:"\2715"!important;col
 html[data-theme="dark"] body .atl-wrap.qn-on .atl-q .atl-o.ok::after{color:#7fd6a1!important}
 html[data-theme="dark"] body .atl-wrap.qn-on .atl-q .atl-o.bad::after{color:#ff8a95!important}
 html body .atl-wrap .atl-q.mode-exam .atl-o.ok::after,html body .atl-wrap .atl-q.mode-exam .atl-o.bad::after{content:""!important;color:transparent!important}
+/* Phone bottom bar: the page has no viewport-fit=cover, so env(safe-area-inset-bottom) is 0 on a
+   phone with a gesture bar and the labels end up under it. Give the bar real clearance. */
+.pm .tab.tab{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;min-height:80px!important;box-sizing:border-box!important}
+.pm .tab.tab div{gap:2px!important}
