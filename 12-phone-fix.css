@@ -60,3 +60,6 @@ html:not([data-theme="dark"]) .pmq .atl-o{color:#111!important}
 :root{--fixbuild:kl10}
 /* phone: reveal the الكل grid - needs a stronger selector than the rule that hides it */
 html body .pmq .atl-wrap.qn-open>.atl-grid{display:grid!important}
+/* phone: tool row must stay in normal flow and keep its height (overrides the old overlay rule) */
+html body .pmq .ink-rows{height:auto!important;min-height:0!important;margin:6px 0 4px!important;padding:0!important;overflow:visible!important;position:static!important;z-index:auto!important}
+html body .pmq .ink-rows>.ink-tl{flex:none!important;position:static!important}
