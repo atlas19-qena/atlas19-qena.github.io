@@ -148,8 +148,8 @@ if(!build()){
 /* mode chooser: مذاكرة / امتحان بالوقت, asked once per questions file */
 (function(){
 var LS=null;try{LS=window.localStorage}catch(e){}
-var KEY='ink.mode.', dlg=null, sel='', cur='', obs=null, tm=null;
-function setKey(){var h=document.querySelector('.atl-wrap .atl-qm');var t=h?(h.innerText||'').replace(/\s+/g,' ').trim():'';if(!t)t=(document.querySelector('.atl-wrap .atl-qt')||{}).innerText||'';return (location.pathname+'|'+t).slice(0,140)}
+var KEY='ink.mode.', dlg=null, sel='', cur='', obs=null, tm=null, entered=false, chosen=null;
+function setKey(){var p=location.pathname+(location.search||'');var h=document.querySelector('.atl-wrap .atl-qm');var t=h?(h.innerText||'').replace(/\s+/g,' ').trim():'';var m=t.match(/of\s*(\d+)/i)||t.match(/(\d+)\s*$/);var cnt=m?m[1]:'';var ttl=(document.title||'').replace(/\s+/g,' ').trim().slice(0,60);return (p+'|'+ttl+'|'+cnt).slice(0,140)}
 function get(){try{return LS.getItem(KEY+setKey())}catch(e){return null}}
 function put(v){try{LS.setItem(KEY+setKey(),v)}catch(e){}}
 var BOOK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>';
@@ -182,14 +182,15 @@ function build(){
   document.body.appendChild(dlg);
   var rows=dlg.querySelectorAll('.mk-row'), go=dlg.querySelector('.mk-go');
   [].forEach.call(rows,function(r){r.addEventListener('click',function(){sel=r.getAttribute('data-m');[].forEach.call(rows,function(o){o.classList.toggle('on',o===r)});go.disabled=false})});
-  go.addEventListener('click',function(){if(!sel)return;put(sel);apply(sel);close()});
-  dlg.querySelector('.mk-x').addEventListener('click',function(){put('study');apply('study');close()});
+  go.addEventListener('click',function(){if(!sel)return;chosen=sel;entered=true;apply(sel);close()});
+  dlg.querySelector('.mk-x').addEventListener('click',function(){chosen='study';entered=true;apply('study');close()});
 }
 function check(){
   var q=document.querySelector('.atl-wrap>.atl-q');
   if(!q){close();return}
-  var k=setKey();
-  if(k!==cur){cur=k;var m=get();if(m)apply(m);else apply('study'),build()}
+  if(!entered){if(!dlg){apply('study');build()}return}
+  if(chosen){var need=chosen==='exam'?'mode-exam':'mode-study';
+    if(!q.classList.contains(need)&&!q.classList.contains('mode-end'))apply(chosen)}
 }
 function init(){obs=new MutationObserver(function(){if(init.t)return;init.t=requestAnimationFrame(function(){init.t=0;try{check()}catch(e){}})});obs.observe(document.body,{childList:true,subtree:true});setTimeout(function(){try{check()}catch(e){}},2500)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
