@@ -179,7 +179,10 @@ function build(){
    +'<button type="button" class="mk-row" data-m="study"><span class="mk-r"></span><span class="mk-t"><b>\u0645\u0630\u0627\u0643\u0631\u0629</b><small>\u0627\u0644\u0625\u062c\u0627\u0628\u0629 \u0628\u0639\u062f \u0643\u0644 \u0633\u0624\u0627\u0644</small></span><span class="mk-ic">'+BOOK+'</span></button>'
    +'<button type="button" class="mk-row" data-m="exam"><span class="mk-r"></span><span class="mk-t"><b>\u0627\u0645\u062a\u062d\u0627\u0646 \u0628\u0627\u0644\u0648\u0642\u062a</b><small>\u0627\u0644\u0646\u062a\u064a\u062c\u0629 \u0641\u064a \u0627\u0644\u0622\u062e\u0631</small></span><span class="mk-ic">'+CLOCK+'</span></button>'
    +'<button type="button" class="mk-go" disabled>\u064a\u0644\u0627 \u0646\u0628\u062f\u0623</button></div>';
+  [].forEach.call(document.querySelectorAll('.mk-wrap'),function(n){if(n!==dlg)n.remove()});
+  dlg.style.visibility='hidden';
   document.body.appendChild(dlg);
+  (function waitStyle(n){try{if(getComputedStyle(dlg).position==='fixed'||n>60){dlg.style.visibility='';return}}catch(e){dlg.style.visibility='';return}requestAnimationFrame(function(){waitStyle(n+1)})})(0);
   var rows=dlg.querySelectorAll('.mk-row'), go=dlg.querySelector('.mk-go');
   [].forEach.call(rows,function(r){r.addEventListener('click',function(){sel=r.getAttribute('data-m');[].forEach.call(rows,function(o){o.classList.toggle('on',o===r)});go.disabled=false})});
   go.addEventListener('click',function(){if(!sel)return;chosen=sel;entered=true;apply(sel);close()});
