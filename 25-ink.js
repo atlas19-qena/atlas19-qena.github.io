@@ -115,3 +115,31 @@ function swGuard(e){try{if(!cur||S.tool==='hand')return;var t=e.target;if(!cur.c
 ['touchstart','touchmove','touchend'].forEach(function(n){window.addEventListener(n,swGuard,{capture:true,passive:false})});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()
 })();
+
+/* iPad menu: open the site sidebar (the desktop one) as an overlay drawer (admin only) */
+(function(){
+function host(){return document.querySelector('.dk-top')||document.querySelector('.atl-top')}
+function build(){
+  var h=host();
+  if(!h)return false;
+  if(document.querySelector('.tabs-btn'))return true;
+  var b=document.createElement('button');
+  b.type='button';b.className='tabs-btn';b.setAttribute('aria-label','\u0627\u0644\u0642\u0627\u0626\u0645\u0629');
+  b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+  h.insertBefore(b,h.firstChild);
+  var dim=document.createElement('div');dim.className='tabs-dim';
+  document.body.appendChild(dim);
+  b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();document.body.classList.toggle('tabs-drawer')});
+  dim.addEventListener('click',function(){document.body.classList.remove('tabs-drawer')});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')document.body.classList.remove('tabs-drawer')});
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    if(document.body.classList.contains('tabs-drawer')&&t&&t.closest&&t.closest('.atl-tabs')&&!t.closest('.tabs-btn'))document.body.classList.remove('tabs-drawer');
+  },true);
+  return true;
+}
+if(!build()){
+  try{new MutationObserver(function(){build()}).observe(document.body,{childList:true,subtree:true})}catch(x){}
+  var n=0,iv=setInterval(function(){if(build()||++n>150)clearInterval(iv)},400);
+}
+})();
