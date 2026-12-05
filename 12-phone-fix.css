@@ -71,3 +71,11 @@ body.diag::after{content:"b10";position:fixed;left:6px;bottom:76px;z-index:99999
 html body .pmq .qn-bar .ink-tg{position:fixed!important;top:calc(12px + env(safe-area-inset-top,0px))!important;left:58px!important;right:auto!important;width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;z-index:70!important;margin:0!important;padding:0!important;border-radius:10px!important;background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important;display:flex!important;align-items:center!important;justify-content:center!important}
 html body .pmq .qn-bar .ink-tg>span{display:none!important}
 html body .pmq .qn-bar .ink-tg[aria-expanded="true"]{background:#c8102e!important;border-color:#c8102e!important}
+/* phone: nothing on the question screen may create a containing block for the pinned strip.
+   A transform/filter/will-change on an ancestor silently turns position:fixed into
+   "fixed to that ancestor", which makes the strip scroll away with the page. */
+@media (max-width:767px){
+html body .pmq,html body .pmq .atl-wrap{transform:none!important;filter:none!important;will-change:auto!important;contain:none!important;backdrop-filter:none!important}
+html body .pmq .atl-wrap.mt-screen-in{animation:none!important}
+html body .pmq .atl-wrap.mt-screen-in>.atl-q{animation:none!important}
+}
