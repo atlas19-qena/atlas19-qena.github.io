@@ -1,3 +1,5 @@
+/* menu button and its dim layer: hidden by default everywhere; the iPad question screen is the only place that reveals them */
+.tabs-btn,.tabs-dim{display:none!important}
 .ink-host{position:relative}
 .ink-cv{position:absolute;left:0;top:0;width:100%;height:100%;z-index:6;pointer-events:none;touch-action:none;border-radius:inherit}
 .ink-act .ink-cv{cursor:crosshair}
@@ -131,4 +133,9 @@ body.tabs-drawer .atl-tabs{z-index:31!important}
 @media (max-width:767px),(min-width:1100px),(pointer:fine){.tabs-btn,.tabs-dim{display:none!important}}
 @media (min-width:768px) and (max-width:1099px) and (pointer:coarse){
 .atl-top{padding-block:10px!important}
+}
+
+@media (min-width:768px) and (max-width:1099px) and (pointer:coarse){
+body:has(.atl-wrap.qn-on) .atl-top .tabs-btn{display:flex!important;align-items:center;justify-content:center;width:38px;height:38px;flex:none;border:1px solid #d8dfec;border-radius:12px;background:#fff;color:#14284b;cursor:pointer;padding:0;margin-inline-end:2px}
+body.tabs-drawer .tabs-dim{display:block!important}
 }
