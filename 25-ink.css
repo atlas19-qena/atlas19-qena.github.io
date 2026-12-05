@@ -58,3 +58,15 @@ html:has(.qn-bar) .pm-back{display:none!important}
 .qn-bar.ink-fix .ink-tg{flex-direction:row;gap:6px;height:42px;min-width:44px;padding:0 12px}
 .qn-bar.ink-fix .ink-tg span{display:none}
 .qn-bar.ink-fix .ink-tg{padding:0;min-width:44px;width:44px}
+
+/* mode chooser dialog (admin only) */
+.atl-mo-ov{position:fixed;inset:0;background:rgba(10,14,30,.52);z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px}
+.atl-mo-box{position:relative;width:min(420px,100%);background:#fff;color:#111;border-radius:20px;padding:18px 16px 12px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+[data-theme=dark] .atl-mo-box{background:#1b2130;color:#e9edf6}
+.atl-mo-h{font-size:19px;font-weight:800;margin:0 0 14px;text-align:right}
+.atl-mo-x{position:absolute;top:10px;left:10px;width:32px;height:32px;border:0;border-radius:50%;background:rgba(127,127,127,.16);color:inherit;font-size:15px;line-height:1;cursor:pointer}
+.atl-mo{display:block;width:100%;text-align:right;background:transparent;border:1.5px solid rgba(127,127,127,.4);border-radius:16px;padding:13px 15px;margin:0 0 10px;font:inherit;color:inherit;cursor:pointer}
+.atl-mo b{display:block;font-size:16px;font-weight:700;margin-bottom:3px}
+.atl-mo small{font-size:12.5px;opacity:.72}
+.atl-mo.on{border-color:#2f6bff;box-shadow:0 0 0 2px rgba(47,107,255,.24)}
+.atl-tm{font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:.5px}
