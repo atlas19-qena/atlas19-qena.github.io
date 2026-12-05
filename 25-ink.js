@@ -179,10 +179,10 @@ var BOOK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="cu
 var CLOCK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
 function close(){if(dlg){dlg.remove();dlg=null}}
 function apply(mode){
-  var q=document.querySelector('.atl-wrap>.atl-q');if(!q)return;
+  var q=document.querySelector('.atl-wrap>.atl-q');if(!q){try{window.__atlExam=0;document.documentElement.classList.remove('atl-exam')}catch(e){}return;}
   q.classList.remove('mode-study','mode-exam','mode-end');
-  q.classList.add(mode==='exam'?'mode-exam':'mode-study');try{window.__atlExam=(mode==='exam')?1:0;document.documentElement.classList.toggle('atl-exam',mode==='exam')}catch(e){}
-  if(mode==='exam')startTimer(q);else stopTimer();
+  q.classList.add((mode==='exam'||window.__atlExam===1)?'mode-exam':'mode-study');try{if(mode==='exam'){window.__atlExam=1;document.documentElement.classList.add('atl-exam')}}catch(e){}
+  if(mode==='exam')startTimer(q);else if(!window.__atlExam)stopTimer();
 }
 function stopTimer(){if(tm){clearInterval(tm);tm=null}var c=document.querySelector('.mk-tm');if(c)c.remove()}
 function startTimer(q){
