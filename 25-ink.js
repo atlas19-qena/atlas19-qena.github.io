@@ -118,7 +118,16 @@ function row(){if(!app)return;var bs=app.querySelectorAll('.row .t b,.dk-row .dk
   r.parentNode.insertBefore(n,r.nextSibling);return}}
 function tick(){sch=0;attach();row();if(cur)place(cur);if(cur)tally(cur);if(cur)why(cur)}
 function init(){app=document.getElementById('app');if(!app)return;obs=new MutationObserver(function(){if(!sch)sch=requestAnimationFrame(tick)});obs.observe(app,{childList:true,subtree:true});tick()}
-function swGuard(e){try{if(!cur)return;var t=e.target;if(!cur.card||!cur.card.contains(t))return;var ts=e.touches;if(ts&&ts.length>=2){if(e.type==='touchstart'){cur.mid=[(ts[0].clientX+ts[1].clientX)/2,(ts[0].clientY+ts[1].clientY)/2];try{cur.cv.dispatchEvent(new PointerEvent('pointercancel',{bubbles:false}))}catch(x){}}if(e.type==='touchmove'&&cur.mid){var my=(ts[0].clientY+ts[1].clientY)/2,d=my-cur.mid[1];cur.mid[1]=my;if(d)window.scrollBy(0,-d)}if(e.cancelable)e.preventDefault();return}cur.mid=null;var tp=ts&&ts[0];if(tp&&e.type!=='touchstart'){var dx=Math.abs(tp.clientX-(cur.sx||0)),dy=Math.abs(tp.clientY-(cur.sy||0));if(dy>=dx)return}if(e.type==='touchstart'&&tp){cur.sx=tp.clientX;cur.sy=tp.clientY}e.stopPropagation();if(e.cancelable)e.preventDefault()}catch(x){}}
+function swGuard(e){try{if(!cur)return;var t=e.target;if(!cur.card||!cur.card.contains(t))return;var ts=e.touches;
+ if(ts&&ts.length>=2){if(e.type==='touchstart'){cur.mid=[(ts[0].clientX+ts[1].clientX)/2,(ts[0].clientY+ts[1].clientY)/2];try{cur.cv.dispatchEvent(new PointerEvent('pointercancel',{bubbles:false}))}catch(x){}return}
+  if(e.type==='touchmove'&&cur.mid){var my=(ts[0].clientY+ts[1].clientY)/2,d=my-cur.mid[1];cur.mid[1]=my;if(d)window.scrollBy(0,-d);if(e.cancelable)e.preventDefault()}
+  return}
+ cur.mid=null;var tp=ts&&ts[0];
+ if(e.type==='touchstart'){if(tp){cur.sx=tp.clientX;cur.sy=tp.clientY}return}
+ if(!tp)return;var dx=Math.abs(tp.clientX-(cur.sx||0)),dy=Math.abs(tp.clientY-(cur.sy||0));
+ if(dy>=dx)return;if(!S.open||S.tool==='hand')return;
+ e.stopPropagation();if(e.cancelable)e.preventDefault()
+}catch(x){}}
 ['touchstart','touchmove','touchend'].forEach(function(n){window.addEventListener(n,swGuard,{capture:true,passive:false})});
 function barGuard(e){try{var t=e.target;if(!t||!t.closest)return;if(!t.closest('.qn-bar')&&!t.closest('.ink-rows'))return;var ts=e.touches;if(!ts||ts.length!==1)return;
  if(e.type==='touchstart'){barG={x:ts[0].clientX,y:ts[0].clientY,ax:''};return}
