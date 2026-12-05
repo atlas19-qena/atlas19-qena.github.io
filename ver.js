@@ -21,3 +21,32 @@
  if(window.MutationObserver){try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}}
  soon();
 })();
+/* TEMP diagnostic badge - remove after the phone report is settled */
+(function(){
+  function boot(){
+    if(!document.querySelector('.qn-bar'))return false;
+    if(document.getElementById('fixdiag'))return true;
+    var d=document.createElement('div');
+    d.id='fixdiag';
+    d.style.cssText='position:fixed;left:6px;right:6px;bottom:76px;z-index:9999;background:#000;color:#0f0;font:11px/1.3 monospace;padding:4px 6px;border-radius:6px;pointer-events:none;direction:ltr;text-align:left;opacity:.92';
+    var a=document.createElement('div'),b=document.createElement('div'),c=document.createElement('div'),e=document.createElement('div');
+    d.appendChild(a);d.appendChild(b);d.appendChild(c);d.appendChild(e);
+    document.body.appendChild(d);
+    function num(x){return Math.round(x)}
+    function upd(){
+      var bar=document.querySelector('.qn-bar'),rows=document.querySelector('.ink-rows');
+      var cb=bar?getComputedStyle(bar):null,cr=rows?getComputedStyle(rows):null;
+      var fb=(getComputedStyle(document.documentElement).getPropertyValue('--fixbuild')||'').trim();
+      var rb=bar?bar.getBoundingClientRect():null,rr=rows?rows.getBoundingClientRect():null;
+      a.textContent='v'+innerWidth+'x'+innerHeight+' dpr'+devicePixelRatio+' fb:'+(fb||'none');
+      b.textContent='bar '+(cb?cb.position+' top'+cb.top:'-')+' y'+(rb?num(rb.top)+'..'+num(rb.bottom):'-');
+      c.textContent='rows '+(cr?cr.position+' disp'+cr.display:'-')+' y'+(rr?num(rr.top):'-');
+      e.textContent='html['+(document.documentElement.className||'')+'] sy'+num(window.scrollY);
+    }
+    upd();
+    addEventListener('scroll',function(){requestAnimationFrame(upd)},{passive:true});
+    setInterval(upd,700);
+    return true;
+  }
+  if(!boot()){var n=0,t=setInterval(function(){if(boot()||++n>25)clearInterval(t)},400)}
+})();
