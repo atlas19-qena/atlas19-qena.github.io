@@ -1,3 +1,15 @@
+/* exam mode (25-ink overlay): picking an option only marks it as chosen.
+   Correctness and the answer notes stay hidden until the exam is submitted; the
+   same neutral styling is used whether the pick happens to be right or wrong, and
+   the question strip's tiles show answered (not right/wrong) while the exam runs. */
+html body .atl-q.mode-exam .atl-o.ok,html body .atl-q.mode-exam .atl-o.bad{border-color:var(--r,#2b4a7d)!important;background:#eef2fa!important;color:inherit!important;animation:none!important}
+html body .atl-q.mode-exam .atl-o.ok .l,html body .atl-q.mode-exam .atl-o.bad .l{background:var(--pink,#e8edf6)!important;color:var(--r2,#1b2a4a)!important}
+html body .atl-q.mode-exam .atl-o.ok::after,html body .atl-q.mode-exam .atl-o.bad::after{content:none!important;display:none!important}
+html body .atl-q.mode-exam .atl-note{display:none!important}
+html:has(.atl-q.mode-exam) .atl-grid .atl-g.ok,html:has(.atl-q.mode-exam) .atl-grid .atl-g.bad{background:#e8edf6!important;border-color:var(--r,#2b4a7d)!important;color:var(--r2,#1b2a4a)!important}
+html[data-theme="dark"] body .atl-q.mode-exam .atl-o.ok,html[data-theme="dark"] body .atl-q.mode-exam .atl-o.bad{background:#1f2f52!important;border-color:#9dbbf0!important;color:inherit!important}
+html[data-theme="dark"] body .atl-q.mode-exam .atl-o.ok .l,html[data-theme="dark"] body .atl-q.mode-exam .atl-o.bad .l{background:#223052!important;color:#c9d9f7!important}
+html[data-theme="dark"]:has(.atl-q.mode-exam) .atl-grid .atl-g.ok,html[data-theme="dark"]:has(.atl-q.mode-exam) .atl-grid .atl-g.bad{background:#223052!important;border-color:#9dbbf0!important;color:#c9d9f7!important}
 /* menu button and its dim layer: hidden by default everywhere; the iPad question screen is the only place that reveals them */
 .tabs-btn,.tabs-dim{display:none!important}
 .ink-host{position:relative}
