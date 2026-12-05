@@ -11,3 +11,6 @@ html body .atl-wrap .atl-q.mode-exam .atl-o.ok::after,html body .atl-wrap .atl-q
    phone with a gesture bar and the labels end up under it. Give the bar real clearance. */
 .pm .tab.tab{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;min-height:80px!important;box-sizing:border-box!important}
 .pm .tab.tab div{gap:2px!important}
+html.atl-exam .ink-strip .ink-tally{display:none!important}
+html.atl-exam .ink-strip .ink-tally{display:none!important}
+html.atl-exam .ink-strip .ink-tally{display:none!important}
