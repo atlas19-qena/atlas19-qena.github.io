@@ -509,7 +509,7 @@ function dkRcfg(){var w=h('div',{class:'atl-wrap dkx-pg'});
  var chipL=[];var chip=function(t,on,fn,ic){var b=h('button',{type:'button',class:'dk-chip'+(on?' on':'')+(fn?'':' dis'),'aria-pressed':String(on),onclick:fn||function(){dkSoon()}},[]);if(ic){var i=h('i',{});i.innerHTML=ic;b.appendChild(i)}b.appendChild(document.createTextNode(t));if(fn&&b.className.indexOf('dis')<0)b._k=1;chipL.push(b);return b};
  var step=function(n,lab,chips){return h('div',{class:'dkx-st'},[h('div',{class:'dk-sl'},[h('span',{class:'dk-sn'},[String(n)]),h('b',{},[lab])]),h('div',{class:'dk-chs'},chips)])};
  var mods=['Blood Module'].map(function(m){return chip(m,true,function(){})});['Endocrine','Renal','Gastrointestinal','Respiratory','Cardiovascular'].forEach(function(m){mods.push(chip(m,false,null))});
- var types=[chip('Practical',RTRACK==='prac',function(){if(RTRACK!=='prac'){RTRACK='prac';DKX.m=[];render()}}),chip('Mid',RTRACK==='mid',function(){if(RTRACK!=='mid'){RTRACK='mid';DKX.m=[];render()}}),chip('Final',RTRACK==='fin',function(){if(RTRACK!=='fin'){RTRACK='fin';DKX.m=[];render()}})];
+ var types=[chip('Mid',RTRACK==='mid',function(){if(RTRACK!=='mid'){RTRACK='mid';DKX.m=[];render()}}),chip('Practical',RTRACK==='prac',function(){if(RTRACK!=='prac'){RTRACK='prac';DKX.m=[];render()}}),chip('Final',RTRACK==='fin',function(){if(RTRACK!=='fin'){RTRACK='fin';DKX.m=[];render()}})];
  var subs=[chip('كل المواد',!DKX.m.length,function(){dkTog('all');upd()})];subs[0]._s='all';
  L2.forEach(function(x){var ic=null;try{ic=dkPi(x.id,20)}catch(e){}var cb=chip(x.name,DKX.m.indexOf(x.id)>=0,function(){dkTog(x.id);upd()},ic);cb._s=x.id;subs.push(cb)});
  var bx=h('div',{class:'dk-cd dk-wiz'},[h('div',{class:'dk-wh'},['اختار الامتحان']),h('small',{class:'dk-wsub'},['موديول ثم النوع ثم مادة أو أكتر أو كل المواد']),step(1,'الموديول',mods),step(2,'النوع',types),step(3,'المادة',subs)]);
@@ -608,9 +608,9 @@ function dkStudy(){var tt=dkTot(),w=dkPage('dkx-study','المذاكرة','ال�
 function dkMod(){var tt=dkTot(),w=dkPage('dkx-modp','Blood Module','الخطوة 2 من 3: Practical أو Mid أو Final',dkBc([['المذاكرة',function(){go('study')}],['Blood Module']]));
  var g=h('div',{class:'dkx-tg'});
  var card=function(ic,name,sub,on,btn){var i=h('span',{class:'dkx-ti'});i.innerHTML=dkPi(ic,46);var c=h('div',{class:'dk-cd dkx-ty'+(on?' on':' dis')},[i,h('b',{},[name]),h('small',{},[sub]),h('button',{type:'button',class:on?'dk-go dkx-sel':'dkx-soon',onclick:on?function(){go('prac')}:function(){dkSoon()}},[btn])]);return c};
+ g.appendChild(dkPartCard('hm-mid','mid','Mid','اختبار منتصف الموديول'));
  g.appendChild(card('prac','Practical','عملي · صور وشرائح',true,'اختر · '+tt[0]+' سؤال'));
  g.appendChild(dkPartCard('hm-fin','final','Final','اختبار نهاية الموديول'));
- g.appendChild(dkPartCard('hm-mid','mid','Mid','اختبار منتصف الموديول'));
  w.appendChild(g);var d=h('div');d.appendChild(w);d.appendChild(tabs('study'));return d}
 function dkPrac(){var w=dkPage('dkx-pracp','Blood Module · Practical','الخطوة 3 من 3: اختيار المادة ('+SUBJECTS.length+' مواد)',dkBc([['المذاكرة',function(){go('study')}],['Blood Module',function(){go('mod')}],['Practical']]));
  var sg=h('div',{class:'atl-sg'});fillSubj(sg);w.appendChild(sg);var d=h('div');d.appendChild(w);d.appendChild(tabs('study'));return d}
@@ -709,8 +709,8 @@ function rmodView(){var w=h('div',{class:'atl-wrap atl-tw',style:'padding-top:14
 function rtypeView(){var w=h('div',{class:'atl-wrap atl-tw',style:'padding-top:14px'});
  w.appendChild(h('div',{class:'atl-mdh'},[h('div',{class:'atl-mdi'}),h('div',{class:'atl-mdn'},['Blood Module'])]));
  var g=h('div',{class:'atl-sg atl-sg2'});
- g.appendChild(h('button',{type:'button',class:'atl-card atl-sc atl-sc-patho',onclick:function(){RTRACK='prac';go('rsub')}},[h('span',{class:'atl-st'},['🎲']),h('div',{class:'atl-sn'},['Practical']),h('div',{class:'atl-sa'},['اختار المواد'])]));
  g.appendChild(h('button',{type:'button',class:'atl-card atl-sc atl-sc-bio',onclick:function(){RTRACK='mid';go('rsub')}},[h('span',{class:'atl-st'},['📋']),h('div',{class:'atl-sn'},['Mid']),h('div',{class:'atl-sa'},['الميد'])]));
+ g.appendChild(h('button',{type:'button',class:'atl-card atl-sc atl-sc-patho',onclick:function(){RTRACK='prac';go('rsub')}},[h('span',{class:'atl-st'},['🎲']),h('div',{class:'atl-sn'},['Practical']),h('div',{class:'atl-sa'},['اختار المواد'])]));
  g.appendChild(h('button',{type:'button',class:'atl-card atl-sc atl-sc-bio',onclick:function(){RTRACK='fin';go('rsub')}},[h('span',{class:'atl-st'},['📝']),h('div',{class:'atl-sn'},['Final']),h('div',{class:'atl-sa'},['النهائي'])]));
  w.appendChild(g);var d=h('div');d.appendChild(top('اختبار عشوائي','الخطوة 3 من 4 · عملي ولا نهائي',function(){go('rmod')}));d.appendChild(w);return d}
 function pageHead(t){return h('div',{class:'atl-top'},[h('div',{},[h('div',{class:'tt'},[t])]),thBtn()])}
