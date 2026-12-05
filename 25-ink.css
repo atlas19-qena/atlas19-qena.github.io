@@ -164,3 +164,19 @@ html.ipad-ui .ink-sw .ink-z+.ink-c{margin-left:8px}
 }
 @media (min-width:768px){html.ipad-ui body:has(.atl-wrap.qn-on) .dk-top .dk-tgl{order:-1}html.ipad-ui body:has(.atl-wrap.qn-on) .dk-top .tabs-btn{order:5;margin-inline:0 12px}html.ipad-ui body:has(.atl-wrap.qn-on) .dk-top .dk-user{order:6}}
 @media (min-width:1200px){html.ipad-ui .atl-wrap.qn-on>.atl-q{grid-template-columns:minmax(0,2.4fr) minmax(0,1fr)!important}html.ipad-ui .atl-wrap.qn-on>.atl-q>img.atl-qi{max-height:min(calc(100vh - 300px),570px)!important;min-height:380px}}
+/* drawer + full-width header on the iPad question screen */
+@media (min-width:768px){
+html.ipad-ui body:has(.atl-wrap.qn-on) .dk-top{width:100%!important;left:0!important;right:0!important;inset-inline:0!important}
+html.ipad-ui body:has(.atl-wrap.qn-on) .atl-tabs{width:340px!important;padding:108px 0 0!important;display:block;box-sizing:border-box}
+html.ipad-ui body:has(.atl-wrap.qn-on) .atl-tabs .dk-ind{display:none!important}
+html.ipad-ui body:has(.atl-wrap.qn-on) .atl-tabs::before{content:"";position:absolute;top:96px;left:16px;right:16px;height:424px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);pointer-events:none}
+html.ipad-ui body:has(.atl-wrap.qn-on) .atl-tabs .dk-brand{position:absolute;top:0;left:0;right:0;height:80px;display:flex;align-items:center;justify-content:flex-end;padding:0 18px!important;gap:12px;box-sizing:border-box;direction:ltr}
+html.ipad-ui body:has(.atl-wrap.qn-on) .atl-tabs .dk-logo{width:48px;height:48px;order:2}
+html.ipad-ui body:has(.atl-wrap.qn-on) .atl-tabs .dk-brand .tabs-nm{order:1;text-align:right;color:#fff;font-weight:800;font-size:17px;line-height:1.2}
+html.ipad-ui body:has(.atl-wrap.qn-on) .atl-tabs .dk-brand .tabs-nm small{display:block;font-weight:500;font-size:13px;color:#aab6d0}
+html.ipad-ui body:has(.atl-wrap.qn-on) .atl-tabs .tabs-x{position:absolute;top:20px;left:16px;width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;z-index:3}
+html.ipad-ui body:has(.atl-wrap.qn-on) .atl-tabs .atl-tab{position:relative;z-index:2;display:flex;align-items:center;justify-content:flex-start;gap:12px;flex-direction:row;width:calc(100% - 56px);height:50px;margin:0 28px;padding:0 14px;border-radius:12px;box-sizing:border-box;font-size:17px;font-weight:700;background:transparent}
+html.ipad-ui body:has(.atl-wrap.qn-on) .atl-tabs .atl-tab:first-of-type{margin-top:0}
+html.ipad-ui body:has(.atl-wrap.qn-on) .atl-tabs .atl-tab.on{background:#1d3a6e!important;box-shadow:inset -3px 0 0 #c9a24a;color:#f3dca3!important}
+html.ipad-ui body:has(.atl-wrap.qn-on) .atl-tabs .dk-out{position:absolute;left:16px;right:16px;bottom:24px;width:auto;height:50px;margin:0;border:1px solid #c9a24a;border-radius:14px;background:transparent;color:#f3dca3;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800;font-size:17px;flex-direction:row-reverse}
+}
