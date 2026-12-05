@@ -121,3 +121,11 @@ html[data-theme="dark"] .ink-strip .ink-tools button:hover,
 html.ipad-ui[data-theme="dark"] .ink-strip .ink-tools button:hover{background:#223052}
 html[data-theme="dark"] .ink-strip .ink-pb,
 html.ipad-ui[data-theme="dark"] .ink-strip .ink-pb{background:#223052}
+
+
+/* theme flip: the two root snapshots stack with no default crossfade (same as the phone) */
+@media (prefers-reduced-motion:no-preference){
+  ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+  ::view-transition-old(root){z-index:1}
+  ::view-transition-new(root){z-index:2}
+}
