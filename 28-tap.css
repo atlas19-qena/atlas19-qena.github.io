@@ -1,9 +1,9 @@
-/* Answer state must not reflow the option row: reserve the tick column for every option,
-   so picking an answer never changes the text width or the card height. */
+/* Answer state must not reflow the option row: every option carries the same 18px tick box
+   in every state, so picking an answer never changes the text width or the card height. */
 .atl-q .atl-o{position:relative}
-html body .atl-wrap .atl-q .atl-o::after{content:""!important;display:block!important;flex:none!important;width:18px!important;min-width:18px!important;margin-inline-start:auto!important;position:static!important;transform:none!important;text-align:center;font-weight:800;font-size:16px;line-height:1;color:transparent}
-html body .atl-wrap .atl-q .atl-o.ok::after{content:"\2713"!important;color:#2f9e5b}
-html body .atl-wrap .atl-q .atl-o.bad::after{content:"\2715"!important;color:#e05252}
-html[data-theme="dark"] body .atl-wrap .atl-q .atl-o.ok::after{color:#7fd6a1}
-html[data-theme="dark"] body .atl-wrap .atl-q .atl-o.bad::after{color:#ff8a95}
+html body .atl-wrap.qn-on .atl-q .atl-o::after,html body .atl-wrap .atl-q .atl-o::after{content:""!important;display:block!important;flex:none!important;width:18px!important;min-width:18px!important;max-width:18px!important;height:18px!important;margin:0 0 0 auto!important;margin-inline-start:auto!important;position:static!important;inset:auto!important;transform:none!important;text-align:center;font-weight:800;font-size:15px;line-height:18px;color:transparent!important;overflow:hidden}
+html body .atl-wrap.qn-on .atl-q .atl-o.ok::after{content:"\2713"!important;color:#2f9e5b!important}
+html body .atl-wrap.qn-on .atl-q .atl-o.bad::after{content:"\2715"!important;color:#e05252!important}
+html[data-theme="dark"] body .atl-wrap.qn-on .atl-q .atl-o.ok::after{color:#7fd6a1!important}
+html[data-theme="dark"] body .atl-wrap.qn-on .atl-q .atl-o.bad::after{color:#ff8a95!important}
 html body .atl-wrap .atl-q.mode-exam .atl-o.ok::after,html body .atl-wrap .atl-q.mode-exam .atl-o.bad::after{content:""!important;color:transparent!important}
