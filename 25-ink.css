@@ -180,3 +180,4 @@ html.ipad-ui body:has(.atl-wrap.qn-on) .atl-tabs .atl-tab:first-of-type{margin-t
 html.ipad-ui body:has(.atl-wrap.qn-on) .atl-tabs .atl-tab.on{background:#1d3a6e!important;box-shadow:inset -3px 0 0 #c9a24a;color:#f3dca3!important}
 html.ipad-ui body:has(.atl-wrap.qn-on) .atl-tabs .dk-out{position:absolute;left:16px;right:16px;bottom:24px;width:auto;height:50px;margin:0;border:1px solid #c9a24a;border-radius:14px;background:transparent;color:#f3dca3;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800;font-size:17px;flex-direction:row-reverse}
 }
+@media (min-width:768px){html.ipad-ui body:has(.atl-wrap.qn-on) .atl-tabs .atl-tab.on{border-right:3px solid #c9a24a!important;box-shadow:none!important}}
