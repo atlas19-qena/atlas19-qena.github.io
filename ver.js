@@ -22,18 +22,62 @@
  soon();
 })();
 
-/* TEMP diagnostic badge (ES5, cannot throw) */
+/* TEMP identifier badge (ES5, cannot throw) */
 try {
   (function () {
     var tries = 0, timer = null;
-    function num(x) { return Math.round(x); }
+    function nm(el) {
+      var c = (el.className || '') + '';
+      c = c.replace(/^\s+|\s+$/g, '');
+      return c.length > 26 ? c.slice(0, 26) : c;
+    }
     function boot() {
       try {
         if (!document.querySelector('.qn-bar')) return false;
         if (document.getElementById('fixdiag')) return true;
         var d = document.createElement('div');
         d.id = 'fixdiag';
-        d.style.cssText = 'position:fixed;left:6px;right:6px;bottom:76px;z-index:9999;background:#000;color:#0f0;font:11px/1.3 monospace;padding:4px 6px;border-radius:6px;pointer-events:none;direction:ltr;text-align:left;opacity:.92';
+        d.style.cssText = 'position:fixed;left:4px;right:4px;bottom:70px;z-index:99999;background:#000;color:#0f0;font:10px/1.25 monospace;padding:3px 5px;border-radius:5px;pointer-events:none;direction:ltr;text-align:left;opacity:.95';
+        document.body.appendChild(d);
+        function upd() {
+          try {
+            var out = [];
+            var w = window.innerWidth, h = window.innerHeight;
+            var fb = (getComputedStyle(document.documentElement).getPropertyValue('--fixbuild') || '').replace(/^\s+|\s+$/g, '');
+            out.push('v' + w + 'x' + h + ' fb:' + (fb || 'none') + ' sy' + Math.round(window.scrollY));
+            var el = document.elementFromPoint(Math.round(w / 2), 100);
+            if (el) { var r = el.getBoundingClientRect(); out.push('p100 ' + el.tagName + '.' + nm(el) + ' ' + getComputedStyle(el).position + ' ' + Math.round(r.top) + '..' + Math.round(r.bottom)); }
+            var all = document.querySelectorAll('body *'), hits = [], i, e, txt;
+            for (i = 0; i < all.length && hits.length < 6; i++) {
+              e = all[i];
+              txt = e.textContent || '';
+              if (txt.indexOf('\u0627\u0644\u0643\u0644') < 0 && txt.indexOf('\u0642\u0644\u0645') < 0) continue;
+              var p = e.parentNode, dup = false;
+              while (p && p !== document.body) {
+                var pt = p.textContent || '';
+                if (pt.indexOf('\u0627\u0644\u0643\u0644') >= 0 || pt.indexOf('\u0642\u0644\u0645') >= 0) { dup = true; break; }
+                p = p.parentNode;
+              }
+              if (!dup) hits.push(e);
+            }
+            for (i = 0; i < hits.length; i++) {
+              e = hits[i];
+              var rr = e.getBoundingClientRect();
+              out.push('s' + i + ' ' + e.tagName + '.' + nm(e) + ' ' + getComputedStyle(e).position + ' ' + Math.round(rr.top) + '..' + Math.round(rr.bottom));
+            }
+            d.textContent = out.join('\n');
+            d.style.whiteSpace = 'pre';
+          } catch (er) {}
+        }
+        upd();
+        window.addEventListener('scroll', function () { requestAnimationFrame(upd); }, { passive: true });
+        setInterval(upd, 700);
+        return true;
+      } catch (er) { return false; }
+    }
+    if (!boot()) { timer = setInterval(function () { if (boot() || (++tries > 25)) clearInterval(timer); }, 400); }
+  })();
+} catch (e) {}
         var a = document.createElement('div'), b = document.createElement('div'), c = document.createElement('div'), e = document.createElement('div');
         d.appendChild(a); d.appendChild(b); d.appendChild(c); d.appendChild(e);
         document.body.appendChild(d);
