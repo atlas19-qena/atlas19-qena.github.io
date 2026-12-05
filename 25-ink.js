@@ -58,7 +58,7 @@ function wmap(c){var out=[],blocks=[];var qt=c.card.querySelector('.atl-qt');if(
  blocks.forEach(function(b){var idx=0,wk=document.createTreeWalker(b.el,4,null),n;
   while((n=wk.nextNode())){var t=n.nodeValue,m,re=/\S+/g;while((m=re.exec(t))){var r=document.createRange();r.setStart(n,m.index);r.setEnd(n,m.index+m[0].length);out.push({b:b.id,i:idx++,r:r})}}});
  return out}
-function wAt(c,x,y){var ws=c.__ws||(c.__ws=wmap(c));for(var i=0;i<ws.length;i++){var rs=ws[i].r.getClientRects();for(var j=0;j<rs.length;j++){var q=rs[j];if(q.width&&x>=q.left-1&&x<=q.right+1&&y>=q.top-1&&y<=q.bottom+1)return ws[i]}}return null}
+function wAt(c,x,y){var ws=c.__ws||(c.__ws=wmap(c)),best=null,bd=1e9;for(var i=0;i<ws.length;i++){var rs=ws[i].r.getClientRects();for(var j=0;j<rs.length;j++){var q=rs[j];if(!q.width)continue;var dx=0,dy=0;if(x<q.left)dx=q.left-x;else if(x>q.right)dx=x-q.right;if(y<q.top)dy=q.top-y;else if(y>q.bottom)dy=y-q.bottom;if(dx>8||dy>14)continue;var d=dx*2+dy;if(d<bd){bd=d;best=ws[i]}}}return best}
 function thl(c){if(!c||!c.card)return;[].forEach.call(c.card.querySelectorAll('.ink-th'),function(e){e.parentNode&&e.parentNode.removeChild(e)});
  var ws=c.__ws||(c.__ws=wmap(c)),by={};ws.forEach(function(w){if(!by[w.b])by[w.b]=[];by[w.b][w.i]=w});
  var cr=c.card.getBoundingClientRect();
