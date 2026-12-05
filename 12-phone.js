@@ -220,7 +220,7 @@ window.__PMX=function(A){
   function chips(L){return '<div class="cp">'+L.map(function(c){return '<span class="'+(c.on?'on':(c.off?'off':''))+'" data-a="'+(c.a||'soon')+'" data-i="'+(c.i||'')+'" role="button" tabindex="0">'+(c.on?ti('check',14,2.4):'')+esc(c.t)+'</span>'}).join('')+'</div>'}
   var mods=X.rndMods?X.rndMods():[],curM=X.rndMod?X.rndMod():'blood';
   var s1='<div class="card cs"><div class="hd"><span class="nb">1</span><b>اختار الموديول</b></div>'+chips(mods.map(function(m){return {t:m.name,on:m.id===curM?1:0,a:'mod',i:m.id}}))+'</div>';
-  var s1b='<div class="card cs"><div class="hd"><span class="nb">2</span><b>اختار النوع</b></div>'+chips([{t:'Practical',on:TR!=='fin'?1:0,a:'trk',i:'prac'},{t:'Final',on:TR==='fin'?1:0,a:'trk',i:'fin'},{t:'Mid',off:1}])+'</div>';
+  var s1b='<div class="card cs"><div class="hd"><span class="nb">2</span><b>اختار النوع</b></div>'+chips([{t:'Practical',on:TR==='prac'?1:0,a:'trk',i:'prac'},{t:'Mid',on:TR==='mid'?1:0,a:'trk',i:'mid'},{t:'Final',on:TR==='fin'?1:0,a:'trk',i:'fin'}])+'</div>';
   var sl=[{t:'كل المواد',on:!D.m.length,a:'subj',i:'all'}].concat(L2.map(function(x){return {t:AR[x.id]||x.name,on:D.m.indexOf(x.id)>=0,a:'subj',i:x.id}}));
   var s2='<div class="card cs"><div class="hd"><span class="nb">3</span><b>اختار المادة</b><small>'+(D.m.length?D.m.map(function(id){return esc(AR[id]||id)}).join(' + '):'كل المواد')+'</small></div>'+chips(sl)+'</div>';
   function sr(ic,t,sm,v,d,i){return '<div class="sr">'+tile(ic,38,22)+'<div class="t"><b>'+t+'</b><small>'+sm+'</small></div>'+stp(v,d,i)+'</div>'}
@@ -228,7 +228,7 @@ window.__PMX=function(A){
   var s3='<div class="card cs"><div class="hd"><span class="nb">4</span><b>الوقت وعدد الأسئلة</b></div>'+sr('clock','الوقت','من 10 إلى 100 دقيقة',tm+' د','tm-','tm+')+sr('list-check','عدد الأسئلة','من 10 إلى 100 سؤال',n,'n-','n+')+'</div>';
   var ks=X.dkKeys(L2,all),avail=0;ks.forEach(function(k){avail+=A.SETS[k].items.length});
   var note=avail<n?'<div class="note">المتاح '+avail+' سؤال بس في الاختيار ده</div>':'';
-  var cta='<button type="button" class="cta" data-a="start" style="border:0;font:inherit;cursor:pointer;width:100%">'+ti('player-play',18)+' ابدأ الاختبار</button>';
+  var cta='<button type="button" class="cta" data-a="start" style="border:0;font:inherit;cursor:pointer;width:100%'+(ks.length?'':';opacity:.45')+'"'+(ks.length?'':' disabled aria-disabled="true"')+'>'+ti('player-play',18)+' ابدأ الاختبار</button>';
   var pg=page(0,hd2('الاختبار العشوائي','اضبط اختبارك في 4 خطوات',[['الرئيسية','home'],['الاختبار العشوائي']])+s1+s1b+s2+s3+note+cta);
   wire(pg.con,{soon:function(){A.soon()},nop:function(){},mod:function(b){if(X.rndModSet)X.rndModSet(b.getAttribute('data-i'));A.render()},trk:function(b){if(X.rtrackSet)X.rtrackSet(b.getAttribute('data-i'));A.render()},subj:function(b){X.dkTog(b.getAttribute('data-i'));A.render()},
    'tm-':function(){X.rqSet('atlas.rq.t',tm-5,10,100)},'tm+':function(){X.rqSet('atlas.rq.t',tm+5,10,100)},'n-':function(){X.rqSet('atlas.rq.n',n-5,10,100)},'n+':function(){X.rqSet('atlas.rq.n',n+5,10,100)},
