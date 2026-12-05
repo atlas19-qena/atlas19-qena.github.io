@@ -67,3 +67,7 @@ html body .pmq .ink-rows>.ink-tl{flex:none!important;position:static!important}
 body.diag::after{content:"b10";position:fixed;left:6px;bottom:76px;z-index:99999;background:#000;color:#ff0;font:11px/1 monospace;padding:3px 5px;border-radius:4px;pointer-events:none}
 /* phone: if the strip carries no ink-bar class the tool row is absent, so the card itself takes the offset */
 .qn-bar:not(.ink-bar)+.atl-q{margin-top:68px!important}
+/* phone: pen trigger moves up into the question header, next to the star */
+html body .pmq .qn-bar .ink-tg{position:fixed!important;top:calc(12px + env(safe-area-inset-top,0px))!important;left:58px!important;right:auto!important;width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;z-index:70!important;margin:0!important;padding:0!important;border-radius:10px!important;background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important;display:flex!important;align-items:center!important;justify-content:center!important}
+html body .pmq .qn-bar .ink-tg>span{display:none!important}
+html body .pmq .qn-bar .ink-tg[aria-expanded="true"]{background:#c8102e!important;border-color:#c8102e!important}
