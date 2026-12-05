@@ -220,7 +220,7 @@ window.__PMX=function(A){
   function chips(L){return '<div class="cp">'+L.map(function(c){return '<span class="'+(c.on?'on':(c.off?'off':''))+'" data-a="'+(c.a||'soon')+'" data-i="'+(c.i||'')+'" role="button" tabindex="0">'+(c.on?ti('check',14,2.4):'')+esc(c.t)+'</span>'}).join('')+'</div>'}
   var mods=X.rndMods?X.rndMods():[],curM=X.rndMod?X.rndMod():'blood';
   var s1='<div class="card cs"><div class="hd"><span class="nb">1</span><b>اختار الموديول</b></div>'+chips(mods.map(function(m){return {t:m.name,on:m.id===curM?1:0,a:'mod',i:m.id}}))+'</div>';
-  var s1b='<div class="card cs"><div class="hd"><span class="nb">2</span><b>اختار النوع</b></div>'+chips([{t:'Practical',on:TR==='prac'?1:0,a:'trk',i:'prac'},{t:'Mid',on:TR==='mid'?1:0,a:'trk',i:'mid'},{t:'Final',on:TR==='fin'?1:0,a:'trk',i:'fin'}])+'</div>';
+  var s1b='<div class="card cs"><div class="hd"><span class="nb">2</span><b>اختار النوع</b></div>'+chips([{t:'Mid',on:TR==='mid'?1:0,a:'trk',i:'mid'},{t:'Practical',on:TR==='prac'?1:0,a:'trk',i:'prac'},{t:'Final',on:TR==='fin'?1:0,a:'trk',i:'fin'}])+'</div>';
   var sl=[{t:'كل المواد',on:!D.m.length,a:'subj',i:'all'}].concat(L2.map(function(x){return {t:AR[x.id]||x.name,on:D.m.indexOf(x.id)>=0,a:'subj',i:x.id}}));
   var s2='<div class="card cs"><div class="hd"><span class="nb">3</span><b>اختار المادة</b><small>'+(D.m.length?D.m.map(function(id){return esc(AR[id]||id)}).join(' + '):'كل المواد')+'</small></div>'+chips(sl)+'</div>';
   function sr(ic,t,sm,v,d,i){return '<div class="sr">'+tile(ic,38,22)+'<div class="t"><b>'+t+'</b><small>'+sm+'</small></div>'+stp(v,d,i)+'</div>'}
