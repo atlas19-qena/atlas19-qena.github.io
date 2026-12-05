@@ -1,4 +1,4 @@
-(function(){try{var u=navigator.userAgent||'',p=navigator.platform||'',t=navigator.maxTouchPoints||0;if(/iPad/.test(u)||(p==='MacIntel'&&t>1))document.documentElement.classList.add('ipad-ui')}catch(e){}})();
+(function(){try{var u=navigator.userAgent||'',p=navigator.platform||'',t=navigator.maxTouchPoints||0,h=document.documentElement,ip=/iPad/.test(u)||(p==='MacIntel'&&t>1),dk=!ip&&window.matchMedia&&!matchMedia('(pointer:coarse)').matches&&!/Mobi|Android|iPhone/.test(u)&&innerWidth>=900;if(ip||dk)h.classList.add('ipad-ui');if(dk)h.classList.add('desk-ui')}catch(e){}})();
 /* Highlighter and pen on the open question. Strokes are kept on this device only. */
 (function(){
 var LS=null;try{LS=window.localStorage}catch(e){}
