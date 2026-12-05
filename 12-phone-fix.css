@@ -1,3 +1,8 @@
+/* phone: the numbers strip sits directly above the question card, so the chips
+   row comes before it. The tool row stays first and the strip still sticks under
+   the header once the rows above it have scrolled past. */
+html:not(.ipad-ui) body .atl-wrap.ph-on>.atl-chips.atl-chips{order:2!important}
+html:not(.ipad-ui) body .atl-wrap.ph-on>.qn-bar.qn-bar.qn-bar{order:3!important}
 /* phone: pen tool row and question strip swapped. The tool row sits first in
    the page, directly under the header, and scrolls away with the content; the
    strip follows it and sticks under the header at 62px once the row has gone.
