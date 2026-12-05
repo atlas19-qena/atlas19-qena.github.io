@@ -1,32 +1,7 @@
-/* build beacon + phone pen order guard.
-   The strip (pen + numbers + الكل) is the pinned element; the tool row belongs under it in normal flow.
-   This keeps that order even if the pen markup is inserted the other way round. */
-window.ATL_BUILD='20261205kl8';
+/* phone pen order guard. The questions strip (pen + numbers + الكل) is the pinned element and the
+   tool row belongs under it in normal flow; this keeps that order even if the pen markup is
+   inserted the other way round. No reloads: the site must never reload under a student mid-question. */
 (function(){
- var B='20261205kl8', last=Date.now(), done=false;
- ['touchstart','pointerdown','keydown','wheel','scroll'].forEach(function(ev){
-  document.addEventListener(ev,function(){last=Date.now()},{passive:true,capture:true});
- });
- function reloadOnce(){
-  if(done)return;done=true;
-  try{var k='atl-rl-'+B;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
-  location.reload();
- }
- function check(){
-  if(document.hidden)return;
-  var s=document.createElement('script');
-  s.src='ver.js?x='+Date.now();
-  s.onload=function(){
-   if(window.ATL_BUILD&&window.ATL_BUILD!==B&&Date.now()-last>20000)reloadOnce();
-   if(s.parentNode)s.parentNode.removeChild(s);
-  };
-  s.onerror=function(){if(s.parentNode)s.parentNode.removeChild(s)};
-  document.head.appendChild(s);
- }
- setInterval(check,300000);
- document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(check,2000)});
-
- /* order guard */
  function fixOrder(){
   try{
    if(document.documentElement.classList.contains('ipad-ui'))return;
