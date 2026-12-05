@@ -1,5 +1,5 @@
 /* phone: the الكل button reveals the full question grid (25-ink.css hides .atl-grid on the phone question page) */
-html:not(.ipad-ui) .pmq .atl-wrap.qn-open>.atl-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(44px,1fr))!important;gap:7px!important;overflow:visible!important;margin:8px 0 6px!important;width:100%;box-sizing:border-box;align-self:stretch}
+.pmq .atl-wrap.qn-open>.atl-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(44px,1fr))!important;gap:7px!important;overflow:visible!important;margin:8px 0 6px!important;width:100%;box-sizing:border-box;align-self:stretch}
 html:not([data-theme="dark"]) .pmq .atl-o{color:#111!important}
 /* pen tool row: overlay under the pinned strip, adds no document height */
 .pmq .ink-rows{height:0!important;min-height:0!important;overflow:visible!important;padding:0!important;margin:0 0 -12px!important}
@@ -53,7 +53,7 @@ html:not([data-theme="dark"]) .pmq .atl-o{color:#111!important}
 
 /* phone pen, every question surface: the questions strip is pinned to the viewport, so it holds
    whether the page scrolls in the window or inside a container. The tool row stays in normal flow. */
-html:not(.ipad-ui) .qn-bar.ink-bar{position:fixed!important;top:calc(62px + env(safe-area-inset-top,0px) + 6px)!important;bottom:auto!important;left:12px!important;right:12px!important;width:auto!important;max-width:none!important;margin:0!important;z-index:40!important}
-html:not(.ipad-ui) .qn-bar.ink-bar+.ink-rows{margin-top:68px!important}
-html:not(.ipad-ui) .ink-rows{position:static!important;top:auto!important;bottom:auto!important;z-index:auto!important;height:auto!important;min-height:0!important;overflow:visible!important;padding:0!important;margin:6px 0 4px!important}
-html:not(.ipad-ui) .ink-rows>.ink-tl{flex:none;position:static!important}
+.qn-bar.ink-bar{position:fixed!important;top:calc(62px + env(safe-area-inset-top,0px) + 6px)!important;bottom:auto!important;left:12px!important;right:12px!important;width:auto!important;max-width:none!important;margin:0!important;z-index:40!important}
+.qn-bar.ink-bar+.ink-rows{margin-top:68px!important}
+.ink-rows{position:static!important;top:auto!important;bottom:auto!important;z-index:auto!important;height:auto!important;min-height:0!important;overflow:visible!important;padding:0!important;margin:6px 0 4px!important}
+.ink-rows>.ink-tl{flex:none;position:static!important}
