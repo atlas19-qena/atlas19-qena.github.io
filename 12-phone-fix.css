@@ -2,7 +2,30 @@
 html:not(.ipad-ui) .pmq .atl-wrap.qn-open>.atl-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(44px,1fr))!important;gap:7px!important;overflow:visible!important;margin:8px 0 6px!important;width:100%;box-sizing:border-box;align-self:stretch}
 html:not([data-theme="dark"]) .pmq .atl-o{color:#111!important}
 /* pen tool row: overlay under the pinned strip, adds no document height */
-.pmq .ink-rows{position:relative!important;z-index:60!important;height:0!important;min-height:0!important;overflow:visible!important;padding:0!important;margin:0 0 -12px!important}
+.pmq .ink-rows{height:0!important;min-height:0!important;overflow:visible!important;padding:0!important;margin:0 0 -12px!important}
 .pmq .ink-rows>.ink-tl{flex:none}
-/* pen open: drop the card clear of the overlaid tool row */
-.pmq:has(.ink-bar.ink-open) .atl-q{margin-top:60px!important}
+
+/* phone: النتائج والتقارير (rsl) was desktop-only - give it a real 390 layout */
+@media(max-width:767px){
+ .rsl{padding:0 2px}
+ .rsl-cs{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;direction:rtl}
+ .rsl-c{padding:10px 12px!important;border-radius:14px!important;gap:2px!important;box-shadow:0 2px 10px rgba(20,40,75,.05)!important}
+ .rsl-c small{font-size:11.5px!important;line-height:1.3}
+ .rsl-c b{font-size:22px!important;line-height:1.2}
+ .rsl-t{margin-top:12px!important;border-radius:14px!important;background:transparent!important;box-shadow:none!important;border:0!important;overflow:visible!important}
+ .rsl-r.rsl-h{display:none!important}
+ .rsl-r{display:grid!important;grid-template-columns:1fr auto!important;grid-template-areas:"n g" "d g" "sc g" "p p"!important;
+   gap:3px 10px!important;padding:11px 12px!important;font-size:13px!important;align-items:center!important;
+   background:#fff;border:1px solid #dde4f2!important;border-radius:14px!important;margin-bottom:8px;box-shadow:0 2px 10px rgba(20,40,75,.05)}
+ .rsl-r>span:nth-child(1){grid-area:n}
+ .rsl-r>span:nth-child(2){grid-area:d;color:#6b7a99;font-size:11.5px!important}
+ .rsl-r>span:nth-child(3){grid-area:sc}
+ .rsl-r>span:nth-child(4){grid-area:p;margin-top:4px}
+ .rsl-r>span:nth-child(5){grid-area:g;justify-self:end}
+ .rsl-n{font-size:13px!important;font-weight:700!important;line-height:1.45!important;white-space:normal!important}
+ .rsl-s{font-size:12.5px!important;color:#24498c!important;font-weight:700}
+ .rsl-p i{height:6px!important}
+ .rsl-g{font-size:11px!important;padding:3px 8px!important}
+ html[data-theme="dark"] .rsl-r{background:#16264a!important;border-color:#25345a!important}
+ html[data-theme="dark"] .rsl-n{color:#e6ebf5!important}
+}
