@@ -1,3 +1,4 @@
+(function(){try{var u=navigator.userAgent||'',p=navigator.platform||'',t=navigator.maxTouchPoints||0;if(/iPad/.test(u)||(p==='MacIntel'&&t>1))document.documentElement.classList.add('ipad-ui')}catch(e){}})();
 /* Highlighter and pen on the open question. Strokes are kept on this device only. */
 (function(){
 var LS=null;try{LS=window.localStorage}catch(e){}
@@ -88,7 +89,7 @@ function attach(){if(!app)return;var cards=app.querySelectorAll('.atl-q');
  var qm=card.querySelector('.atl-qm'),qt=card.querySelector('.atl-qt');if(!qm||!qt||!/Question|Q \d|Slide|سؤال/.test(qm.textContent)){if(cur)detach();return}
  detach();var key='atl.ink.'+hash(qm.textContent+'|'+qt.textContent.slice(0,140));
  var cv=document.createElement('canvas');cv.className='ink-cv';cv.setAttribute('aria-hidden','true');
- var c={card:card,cv:cv,key:key,st:load(key),w:0,raf:0,bar:null,ro:null};var mob=window.matchMedia?window.matchMedia('(max-width:1099px)').matches:true,gr=mob?app.querySelector('.atl-grid'):null;c.mob=mob;c.bar=mkBar(c,gr);cur=c;
+ var c={card:card,cv:cv,key:key,st:load(key),w:0,raf:0,bar:null,ro:null};var mob=document.documentElement.classList.contains('ipad-ui'),gr=mob?app.querySelector('.atl-grid'):null;c.mob=mob;c.bar=mkBar(c,gr);cur=c;
  card.classList.add('ink-host');card.appendChild(cv);c.hdr=findHdr();if(mob){var wr=card.parentNode;if(gr)wr.classList.add('qn-on');wr.insertBefore(c.bar,gr&&gr.parentNode===wr?gr:card)}else{var tp=document.querySelector('.atl-top');
   if(tp){
    var pb=document.createElement('button');pb.type='button';pb.className='ink-tp';pb.innerHTML=svg('pen',18);pb.setAttribute('aria-label','أدوات التظليل والقلم');pb.setAttribute('aria-expanded',String(S.open));
