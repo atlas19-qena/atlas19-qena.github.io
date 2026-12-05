@@ -1,3 +1,14 @@
+/* phone numbers strip: whole tiles only, never a clipped number.
+   The tile pitch is an integer and the viewport is an exact multiple of it,
+   so the JS slider (which steps by the tile's offsetWidth) always lands on a
+   tile edge. 25-ink.css gives the phone bar --qn-c:40px and lets .qn-vp
+   stretch to 299px, which cut the 8th tile in half. */
+html:not(.ipad-ui) body .atl-wrap.ph-on>.qn-bar{--qn-vis:8;--qn-c:37px}
+html:not(.ipad-ui) body .atl-wrap.ph-on>.qn-bar .qn-vp{flex:0 0 auto!important;width:calc(var(--qn-vis)*var(--qn-c))!important;min-width:0!important;max-width:none!important}
+@media (max-width:359px){html:not(.ipad-ui) body .atl-wrap.ph-on>.qn-bar{--qn-vis:7;--qn-c:34px}}
+@media (min-width:360px) and (max-width:374px){html:not(.ipad-ui) body .atl-wrap.ph-on>.qn-bar{--qn-vis:8;--qn-c:35px}}
+@media (min-width:390px) and (max-width:413px){html:not(.ipad-ui) body .atl-wrap.ph-on>.qn-bar{--qn-vis:8;--qn-c:39px}}
+@media (min-width:414px) and (max-width:767px){html:not(.ipad-ui) body .atl-wrap.ph-on>.qn-bar{--qn-vis:8;--qn-c:41px}}
 /* phone: the الكل button reveals the full question grid (25-ink.css hides .atl-grid on the phone question page) */
 .pmq .atl-wrap.qn-open>.atl-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(44px,1fr))!important;gap:7px!important;overflow:visible!important;margin:8px 0 6px!important;width:100%;box-sizing:border-box;align-self:stretch}
 html:not([data-theme="dark"]) .pmq .atl-o{color:#111!important}
