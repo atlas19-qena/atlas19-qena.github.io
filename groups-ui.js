@@ -2,6 +2,8 @@
 (function(){window.__GRPINIT=function(U){var rpc=U.rpc,profs=U.profs,h=U.h,top=U.top,pageHead=U.pageHead,tabs=U.tabs,go=U.go,goBack=U.goBack,render=U.render,askYes=U.askYes,bdToast=U.bdToast,preAround=U.preAround,app=U.app,SETS=U.SETS,L='ABCDE';
 /* v21: Groups (server checks name+PIN on every call; answers stay on the server) */
 var GS={c:{},f:{}},GP=null,GSUB=[['all','كل المحاضرات']],GNEW={name:'',photo:'',ch:{sub:'all',n:10}};
+/* v26: مفتاح الكؤوس. false = الكؤوس مخفية مؤقتاً من الموقع. رجّعها true عشان ترجع زي ما كانت. */
+var CUPS_ON=false;
 function gSubs(){var l=GSUB.slice();Object.keys(SETS).filter(function(k){var s=SETS[k];return s&&s.dyn&&s.items&&s.items.length&&k.indexOf('hm-')!==0&&k.indexOf('v3')!==0}).sort().forEach(function(k){l.push([k,SETS[k].title||k])});return l}
 function gSubName(k){if(k&&k.indexOf(',')>0)return k.split(',').length+' محاضرات';var l=gSubs();for(var i=0;i<l.length;i++)if(l[i][0]===k)return l[i][1];var s=SETS[k];return s?s.title:k}
 var GITLEC=[['physio','Physiology',4],['anat','Anatomy',4],['micro','Microbiology',4],['pharma','Pharmacology',4],['histo','Histology',3],['patho','Pathology',3],['bio','Biochemistry',3],['para','Parasitology',3]];
@@ -90,7 +92,7 @@ function gSearchBox(id){var box=h('div'),inp=h('input',{class:'atl-in',type:'tex
   r.rows.forEach(function(x){var b=h('button',{type:'button',class:'atl-card atl-gi gx-sri',onclick:function(){b.disabled=true;gcall('atlas_g_invite',{p_id:+id,p_target:x.name}).then(function(z){if(z.status==='ok'){bdToast('اتبعتت الدعوة لـ '+x.name);if(b.parentNode)b.parentNode.removeChild(b);gClear()}else{b.disabled=false;bdToast(gErr(z))}},function(){b.disabled=false;bdToast(gErr({status:'net'}))})}},[gAv('',x.name,32),h('div',{class:'atl-gt'},[h('div',{class:'atl-gn'},[x.name])]),h('span',{class:'atl-gb ok'},['دعوة'])]);res.appendChild(b)})},function(){})},250)});
  box.appendChild(inp);box.appendChild(res);return box}
 function groupView(v){var id=v.slice(2),w=gWrap(),r=gData(v,'g'+id,'atlas_g_get_np',{p_id:+id},3000),gname='المجموعة';gPollStart();
- var cf=gData(v,'cfg'+id,'atlas_g_cfg',{p_id:+id},4000),cp=gData(v,'cups'+id,'atlas_c_list',{p_gid:+id},4000);gData(v,'bell','atlas_g_bell',{},8000);gSettle(id);
+ var cf=gData(v,'cfg'+id,'atlas_g_cfg',{p_id:+id},4000),cp=CUPS_ON?gData(v,'cups'+id,'atlas_c_list',{p_gid:+id},4000):null;gData(v,'bell','atlas_g_bell',{},8000);gSettle(id);
  if(!r)w.appendChild(gLoading());
  else if(r.status!=='ok'){w.appendChild(h('div',{class:'atl-note bad'},[gErr(r)]))}
  else{var g=r.group,own=g.role==='owner',mng=own||g.role==='moderator',cfo=cf&&cf.status==='ok'?cf:null;gname=g.name;
@@ -99,10 +101,11 @@ function groupView(v){var id=v.slice(2),w=gWrap(),r=gData(v,'g'+id,'atlas_g_get_
   var pd=gPodium(act);if(pd)w.appendChild(pd);
   if(r.live&&r.live.my&&(r.live.state==='lobby'||r.live.state==='playing'))w.appendChild(h('button',{type:'button',class:'atl-card atl-gi atl-gl gx-lv',onclick:function(){go('glive:'+r.live.id)}},[h('span',{class:'gx-bi'},['⚡']),h('div',{class:'atl-gt'},[h('div',{class:'atl-gn'},['تحدي لايف شغال']),h('div',{class:'atl-gs'},[r.live.by+' · '+gSubName(r.live.subject)])]),h('span',{class:'atl-gb ok'},['ادخل'])]));
   w.appendChild(h('button',{type:'button',class:'atl-btn p',style:'width:100%;margin:12px 0',onclick:function(){go('gch:'+id)}},['⚔️ ابدأ تحدي جديد']));
+  if(CUPS_ON){
   w.appendChild(h('div',{class:'gx-hrow'},[h('h3',{class:'atl-gh'},['الكؤوس']),mng?h('button',{type:'button',class:'atl-gb',onclick:function(){go('cupnew:'+id)}},['＋ كأس جديد']):null]));
   if(cp&&cp.status==='ok'){if(!cp.cups.length)w.appendChild(h('div',{class:'atl-note warn',style:'text-align:center'},[own?'لسه مفيش كؤوس. اعمل كأس لمجموعتك.':'لسه مفيش كؤوس.']));
    cp.cups.forEach(function(c){var ST={signup:'تسجيل',groups:'دور المجموعات',knockout:'خروج المغلوب',done:'انتهى'};w.appendChild(h('button',{type:'button',class:'atl-card atl-gi atl-gl',onclick:function(){go('cup:'+c.id)}},[h('span',{class:'gx-bi'},['🏆']),h('div',{class:'atl-gt'},[h('div',{class:'atl-gn'},[c.name]),h('div',{class:'atl-gs'},[(CFMT[c.fmt]||'')+' · '+c.players+' لاعب'+(c.state==='done'&&c.champion?' · 🥇 '+c.champion:'')])]),c.todo>0?h('span',{class:'gx-bn2'},['عليك '+c.todo]):h('span',{class:'gx-tag'},[ST[c.state]||c.state])]))})}
-  else if(!cp)w.appendChild(gLoading());
+  else if(!cp)w.appendChild(gLoading());}
   tvSection(w,id,own,mng,v);
   w.appendChild(h('h3',{class:'atl-gh'},['التحديات']));
   if(!r.challenges.length)w.appendChild(h('div',{class:'atl-note warn',style:'text-align:center'},['لسه مفيش تحديات.']));
@@ -345,7 +348,7 @@ function gbellView(){var w=gWrap(),r=gData('gbell','bell','atlas_g_bell',{},4000
   else if(x.k==='live'){ic='⚡';tx=x.by+' بدأ تحدي لايف في «'+x.t+'»';go_=function(){go('glive:'+x.room)}}
   else if(x.k==='req'){ic='🙋';tx=x.by+' عايز ينضم لمجموعة «'+x.t+'»';go_=function(){go('g:'+x.gid)}}
   else if(x.k==='ch'){ic='⚔️';tx='تحدي جديد في «'+x.t+'» من '+x.by;go_=function(){go('g:'+x.gid)}}
-  else if(x.k==='cup'){ic='🏆';tx='عندك ماتش في «'+x.t+'»'+(x.by?' ضد '+x.by:'');go_=function(){go('cupm:'+x.cup+':'+x.mid)}}
+  else if(x.k==='cup'){if(!CUPS_ON)return;ic='🏆';tx='عندك ماتش في «'+x.t+'»'+(x.by?' ضد '+x.by:'');go_=function(){go('cupm:'+x.cup+':'+x.mid)}}
   w.appendChild(h('button',{type:'button',class:'atl-card atl-gi atl-gl',onclick:go_},[h('span',{class:'gx-bi'},[ic]),h('div',{class:'atl-gt'},[h('div',{class:'atl-gn'},[tx])]),h('span',{class:'atl-gc'},['‹'])]))});
  return gShell('الإشعارات',null,function(){go('groups')},w)}
 /* ---- challenge review ---- */
@@ -445,7 +448,8 @@ function cupmView(v){var pp=v.split(':'),cid=+pp[1],mid=+pp[2],w=gWrap(),back=fu
 
 function has(v){return v==='groups'||v==='gnew'||v==='gbell'||/^(g|gset|gch|gplay|gboard|glive|grev|cup|cupnew|cupm|tvn|tvm|tvp):/.test(v)}
 function pmView(v){PMX=true;LAST=null;try{view(v);return LAST}finally{PMX=false}}
-function view(v){if(v==='groups')return groupsView();if(v.indexOf('tvn:')===0)return tvnView(v);if(v.indexOf('tvm:')===0)return tvmView(v);if(v.indexOf('tvp:')===0)return tvpView(v);if(v==='gnew')return gnewView();if(v.indexOf('gch:')===0)return gchView(v);if(v.indexOf('gplay:')===0)return gplayView(v);if(v.indexOf('gboard:')===0)return gboardView(v);if(v.indexOf('glive:')===0)return gliveView(v);if(v==='gbell')return gbellView();if(v.indexOf('grev:')===0)return grevView(v);if(v.indexOf('cupnew:')===0)return cupNewView(v);if(v.indexOf('cupm:')===0)return cupmView(v);if(v.indexOf('cup:')===0)return cupView(v);if(v.indexOf('gset:')===0)return gsetView(v);if(v.indexOf('g:')===0)return groupView(v);return h('div')}
+function gCupsOff(){var w=gWrap();w.appendChild(h('div',{class:'atl-note warn',style:'text-align:center'},['الكؤوس متقفلة مؤقتاً. هترجع تاني قريب.']));return gShell('الكؤوس',null,function(){goBack('groups')},w)}
+function view(v){if(!CUPS_ON&&/^(cupnew|cup|cupm):/.test(v))return gCupsOff();if(v==='groups')return groupsView();if(v.indexOf('tvn:')===0)return tvnView(v);if(v.indexOf('tvm:')===0)return tvmView(v);if(v.indexOf('tvp:')===0)return tvpView(v);if(v==='gnew')return gnewView();if(v.indexOf('gch:')===0)return gchView(v);if(v.indexOf('gplay:')===0)return gplayView(v);if(v.indexOf('gboard:')===0)return gboardView(v);if(v.indexOf('glive:')===0)return gliveView(v);if(v==='gbell')return gbellView();if(v.indexOf('grev:')===0)return grevView(v);if(v.indexOf('cupnew:')===0)return cupNewView(v);if(v.indexOf('cupm:')===0)return cupmView(v);if(v.indexOf('cup:')===0)return cupView(v);if(v.indexOf('gset:')===0)return gsetView(v);if(v.indexOf('g:')===0)return groupView(v);return h('div')}
 return {has:has,view:view,pmView:pmView}}})();
 
 
