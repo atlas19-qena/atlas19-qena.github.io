@@ -8,7 +8,7 @@ var GITLEC=[['physio','Physiology',4],['anat','Anatomy',4],['micro','Microbiolog
 var V3G=[['Past Exams',[['v3mid2','محاضرة 1'],['v3mid1','محاضرة 2'],['v3mid3','محاضرة 3']]],['Additional Questions',[['v3aq2','Cardiology'],['v3aq1','General Examination']]]];function gLecId(k,n){return 'git-'+k+'-'+n}
 function gLecOk(id){var s=SETS[id];return !!(s&&s.items&&s.items.length)}
 function gOtherLecs(){return gSubs().filter(function(x){return x[0]!=='all'&&x[0].indexOf('git-')!==0})}
-function gAvail(){var a=[];GITLEC.forEach(function(g){for(var n=1;n<=g[2];n++)if(gLecOk(gLecId(g[0],n)))a.push(gLecId(g[0],n))});V3G.forEach(function(g){g[1].forEach(function(x){if(gLecOk(x[0]))a.push(x[0])})});gOtherLecs().forEach(function(x){a.push(x[0])});return a}
+function gAvail(){var a=[];GITLEC.forEach(function(g){for(var n=1;n<=g[2];n++)if(gLecOk(gLecId(g[0],n)))a.push(gLecId(g[0],n))});return a}
 function gAuth(){var pr=profs()[U.cur()];if(!pr||!pr.dh)return null;return {p_name:pr.name,p_pin:pr.dh}}
 /* group photos: list/get return only a short version tag; photos are fetched once per version and cached */
 var GPH={},GPF={};try{GPH=JSON.parse(localStorage.getItem('atl_gph')||'{}')||{}}catch(e){GPH={}}
@@ -145,7 +145,6 @@ function gchView(v){var id=v.slice(4),w=gWrap(),C=GNEW.ch;if(!C.mode)C.mode='sol
   var cnt=ids.filter(function(i){return C.sel[i]}).length,all=av.length>0&&cnt===av.length;
   var row=h('div',{class:'gx-subj'+(av.length?'':' none')},[h('div',{class:'gx-sh'},[h('b',{},[g[1]]),h('span',{class:'gx-sc'},[av.length?(cnt+' / '+av.length):'قريباً']),av.length?h('button',{type:'button',class:'atl-gb',onclick:function(){av.forEach(function(i){if(all)delete C.sel[i];else C.sel[i]=true});render()}},[all?'إلغاء الكل':'اختار الكل']):null]),
    h('div',{class:'atl-chips'},ids.map(function(i,ix){return lbtn(i,'محاضرة '+(ix+1),gLecOk(i))}))]);pk.appendChild(row)});
- V3G.forEach(function(g){var av=g[1].filter(function(x){return gLecOk(x[0])}).map(function(x){return x[0]}),cnt=av.filter(function(i){return C.sel[i]}).length,all=av.length>0&&cnt===av.length;pk.appendChild(h('div',{class:'gx-subj'+(av.length?'':' none')},[h('div',{class:'gx-sh'},[h('b',{},['Vertical 3 Mid · '+g[0]]),h('span',{class:'gx-sc'},[av.length?(cnt+' / '+av.length):'قريباً']),av.length?h('button',{type:'button',class:'atl-gb',onclick:function(){av.forEach(function(i){if(all)delete C.sel[i];else C.sel[i]=true});render()}},[all?'إلغاء الكل':'اختار الكل']):null]),h('div',{class:'atl-chips'},g[1].map(function(x){return lbtn(x[0],x[1],gLecOk(x[0]))}))]))});var oth=gOtherLecs();if(oth.length){pk.appendChild(h('div',{class:'gx-subj'},[h('div',{class:'gx-sh'},[h('b',{},['محاضرات تانية'])]),h('div',{class:'atl-chips'},oth.map(function(x){return lbtn(x[0],x[1],true)}))]))}
  w.appendChild(step(4,'اختار المحاضرات (تقدر تخلط أكتر من مادة)',pk));
  if(!AV.length)w.appendChild(h('div',{class:'atl-note warn'},['لسه مفيش أسئلة GIT مرفوعة. المحاضرات هتفتح هنا أول ما تترفع.']));
  var SUBS=[0,0];C.sub=Object.keys(C.sel).filter(function(k){return C.sel[k]}).join(',');
@@ -261,8 +260,6 @@ function gBellBtn(){var n=gBellN();return h('button',{type:'button',class:'gx-be
    function lb(id,t){var on=!!sel[id];return h('button',{type:'button',class:'atl-chip gx-lec',"aria-pressed":String(on),onclick:function(){if(on)delete sel[id];else sel[id]=true;again()}},[(on?'✓ ':'')+t])}
    function row(title,items){if(!items.length)return;wrap.appendChild(h('div',{class:'gx-subj'},[h('div',{class:'gx-sh'},[h('b',{},[title])]),h('div',{class:'atl-chips'},items.map(function(x){return lb(x[0],x[1])}))]))}
    GITLEC.forEach(function(g){var it=[];for(var n=1;n<=g[2];n++)if(gLecOk(gLecId(g[0],n)))it.push([gLecId(g[0],n),'محاضرة '+n]);row(g[1],it)});
-   V3G.forEach(function(g){row('Vertical 3 Mid · '+g[0],g[1].filter(function(x){return gLecOk(x[0])}))});
-   row('محاضرات تانية',gOtherLecs());
    if(!wrap.firstChild)wrap.appendChild(h('div',{class:'atl-note warn'},['مفيش محاضرات متاحة دلوقتي.']));
    return wrap}
   function tvSection(w,id,own,mng,v){
