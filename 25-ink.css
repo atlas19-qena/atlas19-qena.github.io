@@ -138,7 +138,7 @@ html.ipad-ui .atl-wrap.qn-on>.atl-pn{background:transparent!important;box-shadow
 @media screen{
 html.ipad-ui .qn-bar.ink-open>.qn-ms,html.ipad-ui .qn-bar.ink-open>.qn-all,html.ipad-ui .qn-bar.ink-open>.qn-vp{display:none!important}
 html.ipad-ui .qn-bar.ink-open{align-items:center;justify-content:center;gap:10px}
-html.ipad-ui .qn-bar.ink-open::before{content:"\0634\063a\0627\0644 \0628\0627\0644\0642\0644\0645 \0623\0648 \0627\0644\0635\0628\0627\0639";order:0!important;flex:1 1 0;color:#6b7690;font-size:14px;font-weight:600;text-align:left;white-space:nowrap}
+html.ipad-ui .qn-bar.ink-open::before{content:"\0634\063a\0627\0644\20 \0628\0627\0644\0642\0644\0645\20 \0623\0648\20 \0627\0644\0635\0628\0627\0639";order:0!important;flex:1 1 0;color:#6b7690;font-size:14px;font-weight:600;text-align:left;white-space:nowrap}
 html.ipad-ui .qn-bar.ink-open>.ink-tl{display:contents!important}
 html.ipad-ui .qn-bar.ink-open>.ink-tl>[data-t=hand],html.ipad-ui .qn-bar.ink-open>.ink-tl>[data-a=clr]{display:none!important}
 html.ipad-ui .qn-bar.ink-open>.ink-sw{order:4!important;flex:0 0 auto!important;gap:8px;padding-right:12px;margin-right:4px;border-right:1px solid #e3e8f2;display:flex}
@@ -166,7 +166,7 @@ html.ipad-ui .ink-sw .ink-z+.ink-c{margin-left:8px}
 @media (min-width:1200px){html.ipad-ui .atl-wrap.qn-on>.atl-q{grid-template-columns:minmax(0,2.4fr) minmax(0,1fr)!important}html.ipad-ui .atl-wrap.qn-on>.atl-q>img.atl-qi{max-height:min(calc(100vh - 300px),570px)!important;min-height:380px}}
 /* drawer + full-width header on the iPad question screen */
 @media (min-width:768px){
-html.ipad-ui body:has(.atl-wrap.qn-on) .dk-top{width:100%!important;left:0!important;right:0!important;inset-inline:0!important}
+html.ipad-ui body:has(.atl-wrap.qn-on) .dk-top{width:auto!important;left:0!important;right:0!important;min-width:0!important;gap:14px!important}html.ipad-ui body:has(.atl-wrap.qn-on) .dk-top .pts-pill{display:none!important}html.ipad-ui body:has(.atl-wrap.qn-on) .dk-top .dk-sp{flex:1 1 0!important;min-width:0!important;width:auto!important}
 html.ipad-ui body:has(.atl-wrap.qn-on) .atl-tabs{width:340px!important;padding:108px 0 0!important;display:block;box-sizing:border-box}
 html.ipad-ui body:has(.atl-wrap.qn-on) .atl-tabs .dk-ind{display:none!important}
 html.ipad-ui body:has(.atl-wrap.qn-on) .atl-tabs::before{content:"";position:absolute;top:96px;left:16px;right:16px;height:424px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);pointer-events:none}
