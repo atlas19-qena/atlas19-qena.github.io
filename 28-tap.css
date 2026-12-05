@@ -12,8 +12,11 @@ html body .atl-wrap .atl-q.mode-exam .atl-o.ok::after,html body .atl-wrap .atl-q
 .pm .tab.tab{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;min-height:80px!important;box-sizing:border-box!important}
 .pm .tab.tab div{gap:2px!important}
 html.atl-exam .ink-strip .ink-tally{display:none!important}
-html.atl-exam .ink-strip .ink-tally{display:none!important}
-html.atl-exam .ink-strip .ink-tally{display:none!important}
+html body .atl-q .atl-qt{min-height:2lh}
+html body .atl-q .atl-o{min-height:calc(2lh + 22px)}
+ 
+ 
+ 
  
  
  
