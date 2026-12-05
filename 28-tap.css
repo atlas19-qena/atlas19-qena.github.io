@@ -9,7 +9,7 @@ html[data-theme="dark"] body .atl-wrap.qn-on .atl-q .atl-o.bad::after{color:#ff8
 html body .atl-wrap .atl-q.mode-exam .atl-o.ok::after,html body .atl-wrap .atl-q.mode-exam .atl-o.bad::after{content:""!important;color:transparent!important}
 /* Phone bottom bar: the page has no viewport-fit=cover, so env(safe-area-inset-bottom) is 0 on a
    phone with a gesture bar and the labels end up under it. Give the bar real clearance. */
-@media (max-width:767px){.atl-tabs .atl-tab{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;min-height:80px!important;box-sizing:border-box!important}.atl-tabs .atl-tab div{gap:2px!important}}
+.pm .tab.tab{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;min-height:80px!important;box-sizing:border-box!important}.pm .tab.tab div{gap:2px!important}
  
 html.atl-exam .ink-strip .ink-tally{display:none!important}
 html body .atl-q .atl-qt{min-height:2lh}
