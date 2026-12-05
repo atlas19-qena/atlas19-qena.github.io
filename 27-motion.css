@@ -95,3 +95,16 @@
 
 /* exam mode: no running tally of wrong answers while the exam is open */
 .atl-wrap.exm-on .qn-ms{display:none!important}
+
+
+/* question-screen header: the set name must never sit under the pen or the ink tools.
+   phone: the pen toggle is fixed at the top-left of the shell, so reserve that column.
+   ipad: the ink strip (tools + tally) gets its own row below the title band. */
+@media screen{
+  .qtop .tt{padding-left:46px}
+  .qtop .tt span{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  html.ipad-ui .atl-wrap.qn-on .ink-strip{margin-top:56px!important}
+  html.ipad-ui .atl:has(.atl-wrap.qn-on) .atl-top{max-width:calc(100% - 88px)}
+}
+/* exam mode: no right/wrong tally of any kind while the paper is open */
+.atl-wrap.exm-on .ink-tally{display:none!important}
