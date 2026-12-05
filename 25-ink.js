@@ -71,7 +71,7 @@ function bind(c){var cv=c.cv,drawing=null,lp=null;function lpClr(){if(lp&&lp.tim
   drawing={t:S.tool==='hl'?'h':'p',c:S.tool==='hl'?S.hc:S.pc,w:S.tool==='hl'?(c.w<500?20:24):SZ[S.sz],p:[p]};
   if(drawing.t==='h')drawing.p.push(p);c.st.push(drawing);redraw(c)}
  cv.addEventListener('pointerdown',function(e){if(S.tool==='hand'||e.isPrimary===false||(e.pointerType==='mouse'&&e.button!==0))return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}
-  if(e.pointerType==='mouse'){start(e);return}
+  if(e.pointerType==='mouse'||document.documentElement.classList.contains('ipad-ui')||window.innerWidth>=768){start(e);return}
   lpClr();var st={x:e.clientX,y:e.clientY,mode:'wait',e0:e,timer:0};lp=st;
   st.timer=setTimeout(function(){if(lp!==st||st.mode!=='wait')return;st.mode='draw';try{start(st.e0)}catch(x){}},280)});
  cv.addEventListener('pointermove',function(e){if(lp&&lp.mode==='wait'){if(Math.abs(e.clientX-lp.x)+Math.abs(e.clientY-lp.y)>8){lp.mode='scroll';if(lp.timer)clearTimeout(lp.timer);lp.y=e.clientY;e.preventDefault();return}}
