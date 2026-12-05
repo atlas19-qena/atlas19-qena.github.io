@@ -112,7 +112,7 @@ function row(){if(!app)return;var bs=app.querySelectorAll('.row .t b,.dk-row .dk
   r.parentNode.insertBefore(n,r.nextSibling);return}}
 function tick(){sch=0;attach();row();if(cur)place(cur);if(cur)tally(cur);if(cur)why(cur)}
 function init(){app=document.getElementById('app');if(!app)return;obs=new MutationObserver(function(){if(!sch)sch=requestAnimationFrame(tick)});obs.observe(app,{childList:true,subtree:true});tick()}
-function swGuard(e){try{if(!cur||S.tool==='hand')return;var t=e.target;if(!cur.card||!cur.card.contains(t))return;e.stopPropagation();if(e.cancelable)e.preventDefault()}catch(x){}}
+function swGuard(e){try{if(!cur||S.tool==='hand')return;var t=e.target;if(!cur.card||!cur.card.contains(t))return;var tp=e.touches&&e.touches[0];if(tp&&e.type!=='touchstart'){var dx=Math.abs(tp.clientX-(cur.sx||0)),dy=Math.abs(tp.clientY-(cur.sy||0));if(dy>=dx)return}if(e.type==='touchstart'&&tp){cur.sx=tp.clientX;cur.sy=tp.clientY}e.stopPropagation();if(e.cancelable)e.preventDefault()}catch(x){}}
 ['touchstart','touchmove','touchend'].forEach(function(n){window.addEventListener(n,swGuard,{capture:true,passive:false})});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()
 })();
