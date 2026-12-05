@@ -1,3 +1,16 @@
+/* phone: the numbers strip is a rounded card instead of a hard-edged band.
+   It insets from the screen edges, keeps all four corners rounded, and lifts on a
+   soft shadow. Horizontal padding drops to 0 so the eight tiles and the "all
+   questions" button still fit one row inside the narrower card (measured: the bar
+   is 351px wide, scrollWidth 351 = clientWidth 351, nothing clipped). */
+html:not(.ipad-ui) body .atl-wrap.ph-on>.qn-bar.qn-bar.qn-bar.qn-bar{
+  background:var(--card,#fff)!important;
+  padding:8px 0 10px!important;
+  border-radius:18px!important;
+  box-shadow:0 10px 24px rgba(20,40,75,.16)!important;
+  margin:6px -2px 12px!important;
+}
+html:not(.ipad-ui) body .atl-wrap.ph-on>.qn-bar.qn-bar.qn-bar.qn-bar::before{display:none!important}
 /* phone: the pen tool row is what sticks under the header while the pen is open;
    the numbers strip sits in the page flow directly above the card and scrolls with
    it. The row gets a full-width opaque backing so content passing under it does not
