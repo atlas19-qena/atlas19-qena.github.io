@@ -1,3 +1,18 @@
+/* phone: pen tool row and question strip swapped. The tool row sits first in
+   the page, directly under the header, and scrolls away with the content; the
+   strip follows it and sticks under the header at 62px once the row has gone.
+   The strip is sticky (in flow) rather than fixed so it can start below the
+   tool row, and it pulls itself back to full width with negative side margins
+   because the wrap is padded by 14px. */
+html:not(.ipad-ui) body .atl-wrap.ph-on{margin-top:-6px!important;padding-top:0!important}
+html:not(.ipad-ui) body .atl-wrap.ph-on>.atl3-qh{order:0!important}
+html:not(.ipad-ui) body .atl-wrap.ph-on>.ink-rows{order:1!important;margin:0!important;height:auto!important;min-height:0!important;overflow:visible!important}
+html:not(.ipad-ui) body .atl-wrap.ph-on>.qn-bar.qn-bar{order:2!important;position:sticky!important;top:calc(62px + env(safe-area-inset-top,0px))!important;left:auto!important;right:auto!important;width:auto!important;max-width:none!important;margin:0 -14px!important;padding:8px 12px!important;border:0!important;border-bottom:1px solid #d8dfec!important;border-radius:0!important;background:#fff!important;box-shadow:0 6px 16px rgba(20,40,75,.12)!important;z-index:60!important;box-sizing:border-box!important}
+html:not(.ipad-ui) body .atl-wrap.ph-on>.atl-chips{order:3!important}
+html:not(.ipad-ui) body .atl-wrap.ph-on>.atl-grid{order:4!important}
+html:not(.ipad-ui) body .atl-wrap.ph-on>.atl-q{order:5!important}
+html:not(.ipad-ui) body .atl-wrap.ph-on>.atl-nav.atl-pn{order:6!important}
+html:not(.ipad-ui) body .atl-wrap.ph-on>.atl-nav{order:7!important}
 /* timed exam: the countdown chip (.mk-tm) is absolute at the card's top-left,
    so the "Question 1 of 60" pill underneath it was half covered. Clear it with
    left padding on the meta row, the same way the iPad layout does. */
