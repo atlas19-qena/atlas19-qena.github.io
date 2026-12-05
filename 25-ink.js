@@ -194,3 +194,18 @@ function check(){
 function init(){obs=new MutationObserver(function(){if(init.t)return;init.t=requestAnimationFrame(function(){init.t=0;try{check()}catch(e){}})});obs.observe(document.body,{childList:true,subtree:true});setTimeout(function(){try{check()}catch(e){}},2500)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+/* no-image questions: detect and lay the card out as one column */
+(function(){
+  function mark(){
+    var cs=document.querySelectorAll('.atl-wrap>.atl-q');
+    for(var i=0;i<cs.length;i++){
+      var c=cs[i],im=c.querySelector('img.atl-qi');
+      var bad=!im||!im.getAttribute('src')||(im.complete&&im.naturalWidth===0);
+      if(bad){if(!c.classList.contains('noimg'))c.classList.add('noimg');}
+      else if(c.classList.contains('noimg'))c.classList.remove('noimg');
+    }
+  }
+  mark();
+  try{new MutationObserver(mark).observe(document.body,{childList:true,subtree:true});}catch(e){}
+  setInterval(mark,1200);
+})();
