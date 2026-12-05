@@ -349,7 +349,7 @@ html[data-theme="dark"] .rsl-h{background:#1b2d56}
 .dk-bcont b{font-size:14.5px;color:#fff!important;font-weight:700;display:inline!important}.dk-bcont span{font-size:10px}
 }
 @media (min-width:768px) and (max-width:1023px){
-:root{--dk-side:178px;--dk-pad:24px}
+:root{--dk-side:178px;--dk-pad:24px}.dk-top{right:0!important}
 .dk-ecg{display:none}
 .dk-art{width:250px!important}
 .dk-bant b{font-size:21px!important}
