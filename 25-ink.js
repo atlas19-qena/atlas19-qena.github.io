@@ -128,6 +128,7 @@ function build(){
   b.type='button';b.className='tabs-btn';b.setAttribute('aria-label','\u0627\u0644\u0642\u0627\u0626\u0645\u0629');
   b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
   h.insertBefore(b,h.firstChild);
+  try{var nv=document.querySelector('.atl-tabs');if(nv&&!nv.querySelector('.tabs-x')){var xb=document.createElement('button');xb.type='button';xb.className='tabs-x';xb.setAttribute('aria-label','\u0625\u063a\u0644\u0627\u0642');xb.textContent='\u00d7';xb.addEventListener('click',function(){document.body.classList.remove('tabs-drawer')});nv.appendChild(xb);var br=nv.querySelector('.dk-brand');var un=document.querySelector('.dk-user');var nm='';if(un){var cs=[].slice.call(un.querySelectorAll('*'));for(var q=0;q<cs.length;q++){var tx=(cs[q].children.length?'':(cs[q].textContent||'')).trim();if(tx.length>2&&tx!=='ATLAS 19'&&!/^pts|^\d/.test(tx)){nm=tx;break}}}if(br){var sp=document.createElement('span');sp.className='tabs-nm';sp.textContent='ATLAS 19';if(nm){var sm=document.createElement('small');sm.textContent=nm;sp.appendChild(sm)}br.appendChild(sp)}}}catch(e){}
   var dim=document.createElement('div');dim.className='tabs-dim';
   document.body.appendChild(dim);
   b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();document.body.classList.toggle('tabs-drawer')});
