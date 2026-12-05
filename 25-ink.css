@@ -222,3 +222,5 @@ html.ipad-ui .atl-wrap.qn-on>.atl-q>img.atl-qi{max-height:none!important;width:1
 html.ipad-ui .atl-wrap.qn-on>.atl-q>.atl-qt{margin-top:30px}
 }
 @media (max-width:767px){html:not(.ipad-ui) .atl-wrap.ph-on{overflow:visible!important}html:not(.ipad-ui) .atl-wrap.ph-on>.qn-bar{position:sticky;top:68px;z-index:40}}
+/* desktop: a roomier الكل button */
+html.desk-ui .atl-wrap.qn-on>.qn-bar .qn-all{height:46px!important;min-width:96px!important;padding:0 22px!important;font-size:15px!important;border-radius:16px!important;gap:8px!important}
