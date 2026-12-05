@@ -108,3 +108,16 @@
 }
 /* exam mode: no right/wrong tally of any kind while the paper is open */
 .atl-wrap.exm-on .ink-tally{display:none!important}
+
+
+/* dark mode: the ink tools card and its tally follow the theme (outranks the injected 25-ink.css) */
+html[data-theme="dark"] .ink-strip .ink-tools,
+html[data-theme="dark"] .ink-strip .ink-tally,
+html.ipad-ui[data-theme="dark"] .ink-strip .ink-tools,
+html.ipad-ui[data-theme="dark"] .ink-strip .ink-tally{background:#18233b;border-color:#2c3a5a;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+html[data-theme="dark"] .ink-strip .ink-tools button,
+html.ipad-ui[data-theme="dark"] .ink-strip .ink-tools button{color:#e6ebf5}
+html[data-theme="dark"] .ink-strip .ink-tools button:hover,
+html.ipad-ui[data-theme="dark"] .ink-strip .ink-tools button:hover{background:#223052}
+html[data-theme="dark"] .ink-strip .ink-pb,
+html.ipad-ui[data-theme="dark"] .ink-strip .ink-pb{background:#223052}
