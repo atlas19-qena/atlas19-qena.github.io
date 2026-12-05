@@ -1,6 +1,0 @@
-/* phone: the الكل button reveals the full question grid (25-ink.css hides .atl-grid on the phone question page) */
-html:not(.ipad-ui) .pmq .atl-wrap.qn-open>.atl-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(44px,1fr))!important;gap:7px!important;overflow:visible!important;margin:8px 0 6px!important;width:100%;box-sizing:border-box;align-self:stretch}
-html:not([data-theme="dark"]) .pmq .atl-o{color:#111!important}
-/* pen tool row: overlay under the pinned strip, adds no document height */
-.pmq .ink-rows{height:0!important;min-height:0!important;overflow:visible!important;padding:0!important;margin:0 0 -12px!important}
-.pmq .ink-rows>.ink-tl{flex:none}
