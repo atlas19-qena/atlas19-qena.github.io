@@ -63,5 +63,3 @@ html body .pmq .atl-wrap.qn-open>.atl-grid{display:grid!important}
 /* phone: tool row must stay in normal flow and keep its height (overrides the old overlay rule) */
 html body .pmq .ink-rows{height:auto!important;min-height:0!important;margin:6px 0 4px!important;padding:0!important;overflow:visible!important;position:static!important;z-index:auto!important}
 html body .pmq .ink-rows>.ink-tl{flex:none!important;position:static!important}
-/* TEMP static marker - no JS */
-body::after{content:"b10";position:fixed;left:6px;bottom:76px;z-index:99999;background:#000;color:#ff0;font:11px/1 monospace;padding:3px 5px;border-radius:4px;pointer-events:none}
