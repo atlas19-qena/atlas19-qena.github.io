@@ -192,7 +192,8 @@ function check(){
   if(chosen){var need=chosen==='exam'?'mode-exam':'mode-study';
     if(!q.classList.contains(need)&&!q.classList.contains('mode-end'))apply(chosen)}
 }
-function init(){obs=new MutationObserver(function(){if(init.t)return;init.t=requestAnimationFrame(function(){init.t=0;try{check()}catch(e){}})});obs.observe(document.body,{childList:true,subtree:true});setTimeout(function(){try{check()}catch(e){}},2500)}
+var MK_ENABLED=false; /* chooser switched off for everyone until it is proven */
+function init(){if(!MK_ENABLED){try{close()}catch(e){}return}obs=new MutationObserver(function(){if(init.t)return;init.t=requestAnimationFrame(function(){init.t=0;try{check()}catch(e){}})});obs.observe(document.body,{childList:true,subtree:true});setTimeout(function(){try{check()}catch(e){}},2500)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 /* no-image questions: detect and lay the card out as one column */
