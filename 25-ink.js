@@ -25,7 +25,7 @@ function redraw(c){try{thl(c)}catch(e){}var cv=c.cv,w=c.card.clientWidth,h=c.car
  if(!w||!h)return;if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
  var ctx=cv.getContext('2d');ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);c.st.forEach(function(x){stroke(ctx,x,w)});c.w=w}
 function setTool(c,t){S.tool=t;c.card.classList.toggle('ink-act',t!=='hand');c.card.classList.toggle('ink-er',t==='er');c.cv.style.pointerEvents=t==='hand'?'none':'auto';paint(c)}
-function paint(c){var b=c.bar;if(!b)return;b.classList.toggle('ink-open',S.open);var tgb=b.querySelector('.ink-tg');if(tgb)tgb.setAttribute('aria-expanded',String(S.open));
+function paint(c){var b=c.bar;if(!b)return;b.classList.toggle('ink-open',S.open);var tgb=b.querySelector('.ink-tg');if(tgb)tgb.setAttribute('aria-expanded',String(S.open));if(tgb&&document.documentElement.classList.contains('ipad-ui')){var tsp=tgb.querySelector('span');if(tsp)tsp.textContent=S.open?'\u062a\u0645':'\u0642\u0644\u0645'}
  [].forEach.call(b.querySelectorAll('[data-t]'),function(x){var on=x.getAttribute('data-t')===S.tool;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});
  var sw=b.querySelector('.ink-sw');sw.innerHTML='';
  if(S.tool==='hl'||S.tool==='pen'){var L=S.tool==='hl'?HC:PC,sel=S.tool==='hl'?S.hc:S.pc;L.forEach(function(k){var bt=document.createElement('button');bt.type='button';bt.className='ink-c'+(k===sel?' on':'');bt.setAttribute('aria-label','لون');bt.setAttribute('data-c',k);var i=document.createElement('i');i.style.background=col(k);bt.appendChild(i);sw.appendChild(bt)});sw.style.display=''}else sw.style.display='none';
@@ -39,7 +39,7 @@ function mkBar(c,g){var b=document.createElement('div');b.className='qn-bar ink-
  b.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;var a=t.getAttribute('data-a'),k=t.getAttribute('data-t'),cc=t.getAttribute('data-c'),ix=t.getAttribute('data-i');
   if(ix!==null){var gb=g&&g.querySelectorAll('.atl-g')[+ix];if(gb&&+ix!==c.cur)gb.click();return}
   if(a==='ms'){var ch=document.querySelector('.atl-chips .atl-chip');if(ch){ch.click();t.setAttribute('aria-pressed',String(ch.getAttribute('aria-pressed')==='true'))}return}if(a==='all'){var w=c.card.parentNode,o=w.classList.toggle('qn-open');t.setAttribute('aria-expanded',String(o));if(o&&g){var cg=g.querySelector('.atl-g.cur');if(cg&&cg.scrollIntoView)try{cg.scrollIntoView({block:'nearest'})}catch(x){}}return}
-  if(a==='tg'){S.open=!S.open;s('atl.ink.open',S.open?'1':'0');if(!S.open)setTool(c,'hand');paint(c);return}
+  if(a==='tg'){S.open=!S.open;s('atl.ink.open',S.open?'1':'0');if(!S.open)setTool(c,'hand');else if(S.tool==='hand'&&document.documentElement.classList.contains('ipad-ui'))setTool(c,'pen');paint(c);return}
   if(k){setTool(c,S.tool===k&&k!=='hand'?'hand':k);return}
   if(cc){if(S.tool==='hl'){S.hc=cc;s('atl.ink.hc',cc)}else{S.pc=cc;s('atl.ink.pc',cc)}paint(c);return}
   if(a==='un'){c.st.pop();redraw(c);persist(c);paint(c)}
