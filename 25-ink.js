@@ -181,7 +181,7 @@ function close(){if(dlg){dlg.remove();dlg=null}}
 function apply(mode){
   var q=document.querySelector('.atl-wrap>.atl-q');if(!q)return;
   q.classList.remove('mode-study','mode-exam','mode-end');
-  q.classList.add(mode==='exam'?'mode-exam':'mode-study');
+  q.classList.add(mode==='exam'?'mode-exam':'mode-study');try{window.__atlExam=(mode==='exam')?1:0;document.documentElement.classList.toggle('atl-exam',mode==='exam')}catch(e){}
   if(mode==='exam')startTimer(q);else stopTimer();
 }
 function stopTimer(){if(tm){clearInterval(tm);tm=null}var c=document.querySelector('.mk-tm');if(c)c.remove()}
@@ -191,7 +191,7 @@ function startTimer(q){
   var c=document.createElement('div');c.className='mk-tm';c.dir='ltr';q.appendChild(c);
   var draw=function(){var m=Math.floor(left/60),s=left%60;c.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s};
   draw();
-  tm=setInterval(function(){left--;if(left<=0){clearInterval(tm);tm=null;q.classList.remove('mode-exam');q.classList.add('mode-end');c.textContent='انتهى الوقت';return}draw()},1000);
+  tm=setInterval(function(){left--;if(left<=0){clearInterval(tm);tm=null;q.classList.remove('mode-exam');q.classList.add('mode-end');try{window.__atlExam=0;document.documentElement.classList.remove('atl-exam')}catch(e){}c.textContent='انتهى الوقت';return}draw()},1000);
 }
 function build(){
   if(dlg)return;
