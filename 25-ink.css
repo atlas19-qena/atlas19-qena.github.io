@@ -125,13 +125,10 @@ html:has(.qn-bar) .pm-back{display:none!important}
 html[data-theme="dark"] .tabs-btn{background:#18233b;border-color:#2c3a5a;color:#e6ebf5}
 .tabs-dim{position:fixed;inset:0;background:rgba(13,27,54,.45);z-index:29;opacity:0;pointer-events:none;transition:opacity .18s}
 body:not(.tabs-drawer) .atl-tabs{display:none!important}
-body:not(.tabs-drawer) #app{padding-inline-start:0!important}
 body.tabs-drawer .tabs-dim{opacity:1;pointer-events:auto}
 body.tabs-drawer .atl-tabs{z-index:31!important}
 }
 @media not all and (min-width:768px) and (max-width:1099px){.tabs-btn,.tabs-dim{display:none!important}}
 @media (min-width:768px) and (max-width:1099px){
-#app{padding-block-start:87px!important}
-.atl-wrap{padding-block-start:10px!important}
 .atl-top{padding-block:10px!important}
 }
