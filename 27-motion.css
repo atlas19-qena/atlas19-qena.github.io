@@ -92,3 +92,6 @@
   html.mt-theme,html.mt-theme *{transition:none!important}
   .atl-wrap.mt-screen-in,.atl-wrap.mt-screen-in>*{animation:none!important}
 }
+
+/* exam mode: no running tally of wrong answers while the exam is open */
+.atl-wrap.exm-on .qn-ms{display:none!important}
