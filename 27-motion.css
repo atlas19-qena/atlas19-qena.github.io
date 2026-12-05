@@ -13,6 +13,8 @@
 @keyframes mtListIn{from{opacity:0;transform:translate3d(0,-16px,0) scale(.99)}to{opacity:1;transform:none}}
 @keyframes mtItemIn{from{opacity:0;transform:translate3d(0,-6px,0) scale(.96)}to{opacity:1;transform:none}}
 @keyframes mtCardIn{from{opacity:0;transform:translate3d(0,-10px,0) scale(.985)}to{opacity:1;transform:none}}
+@keyframes mtScreenIn{from{opacity:0}to{opacity:1}}
+@keyframes mtScreenRise{from{opacity:0;transform:translate3d(0,7px,0)}to{opacity:1;transform:none}}
 
 /* iPad and desktop: the list drops down over the question instead of pushing it
    off the screen, so its first row is never hidden under the sticky header. */
@@ -71,6 +73,15 @@
     transition:background-color var(--mt-t2) ease,color var(--mt-t2) ease,border-color var(--mt-t2) ease;
   }
 
+  /* screen to screen: a real screen change fades in, a re-render of the same
+     screen does not. 27-motion.js sets the flag only when the screen key
+     changes, so answering a question or opening the list never flashes. */
+  .atl-wrap.mt-screen-in{animation:mtScreenIn .16s ease both}
+  .atl-wrap.mt-screen-in>.atl-q,
+  .atl-wrap.mt-screen-in>.atl3-sh,
+  .atl-wrap.mt-screen-in>.dk-home,
+  .atl-wrap.mt-screen-in>.dk-pt{animation:mtScreenRise .2s var(--mt-ease-out) both}
+
   /* taps stay crisp */
   .atl-g,.atl-o,.atl-chip,.atl-btn,.qn-bar button{transition:transform var(--mt-t1) ease,background-color var(--mt-t1) ease,border-color var(--mt-t1) ease}
   .atl-g:active,.atl-chip:active,.atl-btn:active{transform:scale(.96)}
@@ -79,4 +90,5 @@
 @media (prefers-reduced-motion:reduce){
   .atl-wrap.qn-open>.atl-grid,.atl-wrap.qn-open>.atl-grid>.atl-g,.mk-wrap{animation:none!important}
   html.mt-theme,html.mt-theme *{transition:none!important}
+  .atl-wrap.mt-screen-in,.atl-wrap.mt-screen-in>*{animation:none!important}
 }
