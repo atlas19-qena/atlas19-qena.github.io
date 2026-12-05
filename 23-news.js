@@ -19,7 +19,7 @@ var CSS=`
 .nwd{font-size:11px;color:#c3d1f2}
 .nwh h3{margin:7px 0 7px;font-size:15.5px;line-height:1.5;color:#fff;font-weight:800;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .nwb{display:inline-block;align-self:flex-start;background:#ffd24a;color:#0b1a3d;font-weight:800;font-size:12.5px;padding:6px 16px;border-radius:11px;border:0;font-family:inherit;cursor:pointer}
-.nwdts{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:9px;height:8px}
+.nwdts{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:9px;height:8px;margin-bottom:7px}
 .nwdts i{width:6px;height:6px;border-radius:50%;background:#9fb0d6;opacity:.55;transition:width .25s,background .25s,opacity .25s;cursor:pointer}
 .nwdts i.on{width:18px;border-radius:4px;background:#ffd24a;opacity:1}
 .nwt{display:flex;align-items:center;gap:0;height:32px;border-radius:11px;overflow:hidden;background:#0f2147;margin:8px 0 10px;color:#ffd24a;font-size:12px;font-weight:700}
