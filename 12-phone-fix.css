@@ -58,3 +58,5 @@ html:not([data-theme="dark"]) .pmq .atl-o{color:#111!important}
 .ink-rows{position:static!important;top:auto!important;bottom:auto!important;z-index:auto!important;height:auto!important;min-height:0!important;overflow:visible!important;padding:0!important;margin:6px 0 4px!important}
 .ink-rows>.ink-tl{flex:none;position:static!important}
 :root{--fixbuild:kl10}
+/* phone: reveal the الكل grid - needs a stronger selector than the rule that hides it */
+html body .pmq .atl-wrap.qn-open>.atl-grid{display:grid!important}
