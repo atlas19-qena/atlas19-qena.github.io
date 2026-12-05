@@ -1,3 +1,12 @@
+/* phone: the pen tool row is what sticks under the header while the pen is open;
+   the numbers strip sits in the page flow directly above the card and scrolls with
+   it. The row gets a full-width opaque backing so content passing under it does not
+   show in the 14px gutters, and the page keeps its vertical scroll while the pen is
+   open: only the canvas captures touches, and only when a drawing tool is picked. */
+html:not(.ipad-ui) body .atl-wrap.ph-on>.ink-rows.ink-rows{position:sticky!important;top:calc(62px + env(safe-area-inset-top,0px))!important;z-index:56!important}
+html:not(.ipad-ui) body .atl-wrap.ph-on>.ink-rows.ink-rows::before{content:"";position:absolute;top:0;bottom:0;left:-14px;right:-14px;background:var(--card,#fff);z-index:-1;box-shadow:0 6px 16px rgba(20,40,75,.10)}
+html:not(.ipad-ui) body .atl-wrap.ph-on>.qn-bar.qn-bar.qn-bar.qn-bar{position:static!important;top:auto!important;z-index:auto!important}
+html.ink-pen-lock body .ink-host.ink-host{touch-action:auto!important}
 /* phone: the numbers strip sits directly above the question card, so the chips
    row comes before it. The tool row stays first and the strip still sticks under
    the header once the rows above it have scrolled past. */
