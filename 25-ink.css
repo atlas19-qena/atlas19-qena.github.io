@@ -224,25 +224,44 @@ html.ipad-ui .atl-wrap.qn-on>.atl-q>.atl-qt{margin-top:30px}
 @media (max-width:767px){html:not(.ipad-ui) .atl-wrap.ph-on{overflow:visible!important}html:not(.ipad-ui) .atl-wrap.ph-on>.qn-bar{position:sticky;top:68px;z-index:40}}
 /* desktop: a roomier الكل button */
 html.desk-ui .atl-wrap.qn-on>.qn-bar .qn-all{height:46px!important;min-width:96px!important;padding:0 22px!important;font-size:15px!important;border-radius:16px!important;gap:8px!important}
-/* mode chooser */
+/* mode chooser - new question-screen language: 18px card, #d8dfec borders,
+   30px pill rows, navy CTA with the gold lip, gold ring on the picked row. */
 .mk-wrap{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:16px}
 .mk-bd{position:absolute;inset:0;background:rgba(12,26,50,.45)}
-.mk-dlg{position:relative;width:min(420px,94vw);background:#fff;border-radius:22px;padding:16px 14px 14px;box-shadow:0 24px 60px rgba(10,25,50,.28);box-sizing:border-box}
-.mk-x{position:absolute;left:14px;right:auto;top:14px;width:42px;height:42px;border:0;border-radius:13px;background:#eef2f9;color:#33405c;font-size:17px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.mk-h{margin:6px 4px 16px;font-size:21px;font-weight:800;color:#14284b;text-align:right}
-.mk-row{display:flex;direction:ltr;align-items:center;gap:12px;width:100%;box-sizing:border-box;background:#fff;border:1px solid #e3e8f2;border-radius:16px;padding:13px 12px;margin-bottom:12px;cursor:pointer;font-family:inherit}
-.mk-r{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #cfd8e6;position:relative}
+.mk-dlg{position:relative;width:min(420px,94vw);background:#fff;color:#14284b;border:1px solid #d8dfec;border-radius:18px;padding:16px 14px 14px;box-shadow:0 10px 30px rgba(20,40,75,.18);box-sizing:border-box}
+.mk-x{position:absolute;left:14px;right:auto;top:14px;width:40px;height:40px;border:0;border-radius:11px;background:#e8edf6;color:#14284b;font-size:16px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(20,40,75,.05);transition:transform .16s ease,background-color .16s ease}
+.mk-x:active{transform:scale(.96)}
+.mk-h{margin:6px 4px 16px;font-size:17px;font-weight:800;color:#14284b;text-align:right;letter-spacing:0}
+.mk-row{display:flex;direction:ltr;align-items:center;gap:12px;width:100%;box-sizing:border-box;background:#fff;border:1px solid #d8dfec;border-radius:30px;padding:12px 14px;margin-bottom:10px;cursor:pointer;font-family:inherit;box-shadow:0 2px 6px rgba(20,40,75,.04);transition:border-color .16s ease,background-color .16s ease,box-shadow .16s ease,transform .16s ease}
+.mk-row:active{transform:scale(.99)}
+.mk-r{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #cfd8e6;position:relative;transition:border-color .16s ease,background-color .16s ease}
 .mk-t{flex:1 1 auto;min-width:0;text-align:right;direction:rtl;display:block}
-.mk-t b{display:block;font-size:16.5px;font-weight:800;color:#14284b;margin-bottom:3px}
-.mk-t small{display:block;font-size:13px;color:#7d8798}
-.mk-ic{flex:none;width:44px;height:44px;border-radius:12px;background:#eef2f9;color:#3b4b68;display:flex;align-items:center;justify-content:center}
-.mk-row.on{border-color:#d8b567;background:#fdf7ea}
-.mk-row.on .mk-r{border-color:#c9a227;background:#c9a227}
+.mk-t b{display:block;font-size:15.5px;font-weight:800;color:#14284b;margin-bottom:3px}
+.mk-t small{display:block;font-size:12.5px;color:#5d6b86;font-weight:600}
+.mk-ic{flex:none;width:44px;height:44px;border-radius:11px;background:#e8edf6;color:#14284b;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(20,40,75,.05)}
+.mk-row.on{border-color:#c9a46a;background:#fdf7ea;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #c9a46a}
+.mk-row.on .mk-r{border-color:#c9a46a;background:#c9a46a}
 .mk-row.on .mk-r::after{content:'';position:absolute;left:5px;top:5px;width:8px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg)}
 .mk-row.on .mk-ic{background:#f6ecd5;color:#a9832a}
-.mk-go{width:100%;height:50px;border:0;border-radius:15px;background:#14284b;color:#fff;font-size:17px;font-weight:800;font-family:inherit;cursor:pointer}
-.mk-go[disabled]{background:#e9eef7;color:#aab6c9;cursor:default}
+.mk-go{width:100%;height:52px;border:1px solid #14284b;border-radius:15px;background:#14284b;color:#fff;font-size:16px;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 8px 18px rgba(20,40,75,.28),inset 0 -3px 0 rgba(201,164,106,.7);transition:transform .16s ease,background-color .16s ease,box-shadow .16s ease}
+.mk-go:active{transform:scale(.99)}
+.mk-go[disabled]{background:#e9eef7;border-color:#e9eef7;color:#aab6c9;cursor:default;box-shadow:none}
+html[data-theme="dark"] .mk-bd{background:rgba(6,12,24,.62)}
+html[data-theme="dark"] .mk-dlg{background:#18233b;color:#e6ebf5;border-color:#2c3a5a;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+html[data-theme="dark"] .mk-h{color:#e6ebf5}
+html[data-theme="dark"] .mk-x{background:#22304e;color:#e6ebf5;box-shadow:none}
+html[data-theme="dark"] .mk-row{background:#18233b;border-color:#2c3a5a;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+html[data-theme="dark"] .mk-t b{color:#e6ebf5}
+html[data-theme="dark"] .mk-t small{color:#9aa8c2}
+html[data-theme="dark"] .mk-r{border-color:#3a4a6e}
+html[data-theme="dark"] .mk-ic{background:#22304e;color:#c9d9f7;box-shadow:none}
+html[data-theme="dark"] .mk-row.on{border-color:#c9a46a;background:#1e2a44;box-shadow:0 0 0 2px #18233b,0 0 0 3.5px #c9a46a}
+html[data-theme="dark"] .mk-row.on .mk-ic{background:#2a3550;color:#e6c88f}
+html[data-theme="dark"] .mk-go{background:#e6c88f;border-color:#e6c88f;color:#14284b;box-shadow:0 8px 18px rgba(0,0,0,.35),inset 0 -3px 0 rgba(20,40,75,.25)}
+html[data-theme="dark"] .mk-go[disabled]{background:#22304e;border-color:#22304e;color:#6d7c99;box-shadow:none}
 .mk-tm{position:absolute;top:14px;left:16px;right:auto;background:#14284b;color:#fff;border-radius:10px;padding:5px 10px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.mk-row,.mk-x,.mk-go,.mk-r{transition:none!important}}
+
 .atl-q.mode-exam .atl-o.ok,.atl-q.mode-exam .atl-o.bad{background:#fff!important;border-color:#dfe5f0!important;color:#14284b!important}
 .atl-q.mode-exam .atl-o.ok::after,.atl-q.mode-exam .atl-o.bad::after{content:none!important}
 /* desktop: card ends just above the pinned strip */
@@ -267,3 +286,18 @@ html.ipad-ui:not(.desk-ui) .atl-wrap.qn-on>.atl-q.noimg>img.atl-qi{display:none!
 html.ipad-ui:not(.desk-ui) .atl-wrap.qn-on>.atl-q.noimg>.atl-qt{text-align:center;font-size:20px;margin-top:6px}
 html.ipad-ui:not(.desk-ui) .atl-wrap.qn-on>.atl-q.noimg>.atl-o{width:100%}html.desk-ui .atl-wrap.qn-on>.atl-q.noimg{grid-template-columns:minmax(0,1fr)!important}html.desk-ui .atl-wrap.qn-on>.atl-q.noimg>*{grid-column:1/-1!important}html.desk-ui .atl-wrap.qn-on>.atl-q.noimg>img.atl-qi{display:none!important}html.desk-ui .atl-wrap.qn-on>.atl-q.noimg>.atl-qt{text-align:center;font-size:22px;margin-top:6px}html.desk-ui .atl-wrap.qn-on>.atl-q.noimg>.atl-o{width:100%}
 }
+
+/* dark mode on the question screen: the iPad option rules above force light colours
+   (#14284b text, #f1faf4 / #fdf2f2 cards), which makes the answer text invisible on
+   the dark card. Same layout, dark palette. */
+html.ipad-ui[data-theme="dark"] .atl-wrap.qn-on .atl-o:not(.ok):not(.bad){color:#e6ebf5;border-color:#2c3a5a}
+html.ipad-ui[data-theme="dark"] .atl-wrap.qn-on .atl-o.ok{background:#17382a;border-color:#3aa564}
+html.ipad-ui[data-theme="dark"] .atl-wrap.qn-on .atl-o.bad{background:#451d26;border-color:#d9354a}
+html.ipad-ui[data-theme="dark"] .atl-wrap.qn-on .atl-o.ok::after{color:#7fd6a1}
+html.ipad-ui[data-theme="dark"] .atl-wrap.qn-on .atl-o.bad::after{color:#ff8f9b}
+html.ipad-ui[data-theme="dark"] .atl-wrap.qn-on .ink-why{border-top-color:#2c3a5a}
+html.ipad-ui[data-theme="dark"] .atl-wrap.qn-on .ink-why-h b{color:#e6ebf5}
+html.ipad-ui[data-theme="dark"] .atl-wrap.qn-on .ink-why-h small{color:#9aa8c2}
+html.ipad-ui[data-theme="dark"] .atl-wrap.qn-on .ink-why-c button{background:#18233b;border-color:#2c3a5a;color:#c9d9f7}
+html.ipad-ui[data-theme="dark"] .atl-wrap.qn-on .ink-why-c button:hover{background:#223052}
+html.ipad-ui[data-theme="dark"] .atl-wrap.qn-on .ink-why-c button.on{background:#e6c88f;border-color:#e6c88f;color:#14284b}
