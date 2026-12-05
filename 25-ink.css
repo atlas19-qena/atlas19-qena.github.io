@@ -265,5 +265,5 @@ html.ipad-ui:not(.desk-ui) .atl-wrap.qn-on>.atl-q.noimg{grid-template-columns:mi
 html.ipad-ui:not(.desk-ui) .atl-wrap.qn-on>.atl-q.noimg>*{grid-column:1/-1!important}
 html.ipad-ui:not(.desk-ui) .atl-wrap.qn-on>.atl-q.noimg>img.atl-qi{display:none!important}
 html.ipad-ui:not(.desk-ui) .atl-wrap.qn-on>.atl-q.noimg>.atl-qt{text-align:center;font-size:20px;margin-top:6px}
-html.ipad-ui:not(.desk-ui) .atl-wrap.qn-on>.atl-q.noimg>.atl-o{width:100%}
+html.ipad-ui:not(.desk-ui) .atl-wrap.qn-on>.atl-q.noimg>.atl-o{width:100%}html.desk-ui .atl-wrap.qn-on>.atl-q.noimg{grid-template-columns:minmax(0,1fr)!important}html.desk-ui .atl-wrap.qn-on>.atl-q.noimg>*{grid-column:1/-1!important}html.desk-ui .atl-wrap.qn-on>.atl-q.noimg>img.atl-qi{display:none!important}html.desk-ui .atl-wrap.qn-on>.atl-q.noimg>.atl-qt{text-align:center;font-size:22px;margin-top:6px}html.desk-ui .atl-wrap.qn-on>.atl-q.noimg>.atl-o{width:100%}
 }
