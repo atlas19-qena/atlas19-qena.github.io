@@ -192,7 +192,7 @@ html.ipad-ui .qn-bar.ink-open::before{min-width:0;overflow:hidden}
 @media (min-width:1200px){html.ipad-ui .atl-wrap.qn-on>.atl-q{grid-template-columns:minmax(0,2.8fr) minmax(0,1fr)!important}html.ipad-ui .atl-wrap.qn-on>.atl-q .atl-o{font-size:14px}}
 @media (max-width:767px){html:not(.ipad-ui) .atl-wrap.ph-on>.qn-bar:not(.ink-open){flex-wrap:nowrap}html:not(.ipad-ui) .atl-wrap.ph-on>.qn-bar .qn-vp{flex:1 1 0!important;width:0!important}}
 
-@media (min-width:768px){html.ipad-ui .atl-wrap.qn-on{box-sizing:border-box;padding-bottom:78px!important}}
+
 @media (min-width:768px){html.desk-ui .atl:has(.atl-wrap.qn-on) .atl-top{position:relative!important;top:auto!important;right:auto!important;margin:14px 18px 0!important;text-align:right}}
 html.desk-ui body:has(.atl-wrap.qn-on) .atl-tabs .dk-brand .tabs-nm{display:block;color:#fff!important;font-family:inherit!important;font-weight:800;font-size:15px;line-height:1.25;text-align:right}
 html.desk-ui body:has(.atl-wrap.qn-on) .atl-tabs .dk-brand .tabs-nm small{display:block;font-weight:500;font-size:12px;color:#aab6d0!important;font-family:inherit!important}
@@ -204,3 +204,8 @@ html.desk-ui body:has(.atl-wrap.qn-on) .atl-tabs .dk-brand .tabs-nm{flex:1 1 0;m
 html.desk-ui body:has(.atl-wrap.qn-on) .atl-tabs .dk-brand .tabs-nm small{font-size:11px;white-space:normal;line-height:1.2}
 html.desk-ui body:has(.atl-wrap.qn-on) .dk-top .pts-pill{margin-inline:22px 10px}
 html.desk-ui body:has(.atl-wrap.qn-on) .atl-tabs .dk-brand{min-height:110px;box-sizing:border-box;align-items:center}
+html.desk-ui body:has(.atl-wrap.qn-on) .atl-tabs .dk-brand .dk-logo{width:54px;height:54px}
+html.desk-ui body:has(.atl-wrap.qn-on) .atl-tabs .dk-brand .tabs-nm{font-size:12.5px}
+html.desk-ui body:has(.atl-wrap.qn-on) .atl-tabs .dk-brand .tabs-nm small{font-size:10.5px;white-space:nowrap}
+html.desk-ui body:has(.atl-wrap.qn-on) .atl-tabs .dk-brand .dk-logo{width:54px!important;height:54px!important;min-width:54px!important}
+html.desk-ui body:has(.atl-wrap.qn-on) .atl-tabs .dk-brand .tabs-nm small{white-space:nowrap!important;font-size:10.5px!important}
