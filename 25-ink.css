@@ -221,3 +221,4 @@ html.ipad-ui .atl-wrap.qn-on>.atl-q>.atl-o{padding-top:8px!important;padding-bot
 html.ipad-ui .atl-wrap.qn-on>.atl-q>img.atl-qi{max-height:none!important;width:100%!important}
 html.ipad-ui .atl-wrap.qn-on>.atl-q>.atl-qt{margin-top:30px}
 }
+@media (max-width:767px){html:not(.ipad-ui) .atl-wrap.ph-on{overflow:visible!important}html:not(.ipad-ui) .atl-wrap.ph-on>.qn-bar{position:sticky;top:68px;z-index:40}}
