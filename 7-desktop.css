@@ -825,3 +825,11 @@ html[data-theme="dark"] .dk-strip6 .dk-st:nth-child(n+4){border-top-color:#25345
 @media (min-width:768px){.atl-tw:has(.dk-home)>.atl-qh,.atl-tw:has(.dk-home)>.atl-sqg{display:none!important}}
 @media (min-width:768px){.atl-tw:has(.dk-home)>.atl-stats3{display:none!important}}
 @media (min-width:768px){@keyframes atlThIn{from{opacity:0}to{opacity:1}}html[data-th]::view-transition-old(root){animation:none;mix-blend-mode:normal}html[data-th]::view-transition-new(root){animation:atlThIn .28s ease both;mix-blend-mode:normal}}
+
+/* TABLET BAND 768-1023: no fixed sidebar; nav becomes a bottom bar */
+@media (min-width:768px) and (max-width:1023px){
+.atl{padding-right:0!important;padding-bottom:72px!important}
+body>.atl-tabs,.atl-tabs{position:fixed!important;inset:auto 0 0 0!important;width:100%!important;height:auto!important;max-height:72px!important;flex-direction:row!important;transform:none!important;overflow-x:auto!important;overflow-y:hidden!important;border-radius:0!important}
+.atl-tabs::before,.atl-tabs::after,.dk-brand,.dk-ind,.tabs-x{display:none!important}
+.atl-tab{flex:0 0 auto!important;min-width:88px!important}
+}
