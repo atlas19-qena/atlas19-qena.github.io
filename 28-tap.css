@@ -19,6 +19,9 @@ html body .atl-q .atl-o{min-height:calc(2lh + 22px)}
 html body .atl-q img.atl-qi{height:min(30vh,240px)!important;max-height:min(30vh,240px)!important;width:100%!important;object-fit:contain!important;border-radius:12px!important;background:#edf0f6!important;margin-bottom:10px!important}
 html body .atl-q:has(img.atl-qi) .atl-qt{min-height:4lh!important}
 html body .atl-q:has(img.atl-qi) .atl-o{min-height:calc(3lh + 22px)!important}
+/* Question cards: after a number-strip jump the entrance animation re-runs about a second late, so the card
+   lands 8px low and then slides up. Land it in place instead of animating. */
+html body .atl-q.atl-qin{animation:none!important}
 @media(min-width:768px){html body .atl-q img.atl-qi{height:min(34vh,320px)!important;max-height:min(34vh,320px)!important}}
  
  
