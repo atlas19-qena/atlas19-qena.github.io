@@ -83,3 +83,10 @@ html body .atl-nav.atl-pn{flex-direction:row-reverse!important}
 /* drawer close button must not leak into the desktop sidebar */
 html:not(.ipad-ui) .tabs-x,html.desk-ui .tabs-x{display:none!important}
 
+/* phone: bigger touch areas without moving anything (pseudo-elements only) */
+@media(max-width:767px){
+html body .thm,html body .bell{position:relative}
+html body .thm::after,html body .bell::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%);border-radius:50%}
+html body .go{position:relative}
+html body .go::before{content:"";position:absolute;left:0;right:0;top:-5px;bottom:-5px}
+}
