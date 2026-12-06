@@ -116,7 +116,7 @@ function row(){if(!app)return;var bs=app.querySelectorAll('.row .t b,.dk-row .dk
   var ic=n.querySelector('.ic,.dk-ri,svg,span:first-child');var ib=n.firstElementChild;if(ib&&ib!==n.querySelector('.t')&&ib!==n.querySelector('.dk-rt')){ib.innerHTML=svg('pen',22)}
   n.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();setOn(!S.on)},true);
   r.parentNode.insertBefore(n,r.nextSibling);return}}
-function tick(){sch=0;attach();row();if(cur)place(cur);if(cur)tally(cur);if(cur)why(cur)}
+function tick(){sch=0;attach();row();if(cur)place(cur);if(cur)tally(cur);if(cur)why(cur)}window.__inkTick=tick;
 function init(){app=document.getElementById('app');if(!app)return;obs=new MutationObserver(function(){if(!sch)sch=requestAnimationFrame(tick)});obs.observe(app,{childList:true,subtree:true});tick()}
 function swGuard(e){try{if(!cur)return;var t=e.target;if(!cur.card||!cur.card.contains(t))return;var ts=e.touches;
  if(ts&&ts.length>=2){if(e.type==='touchstart'){cur.mid=[(ts[0].clientX+ts[1].clientX)/2,(ts[0].clientY+ts[1].clientY)/2];try{cur.cv.dispatchEvent(new PointerEvent('pointercancel',{bubbles:false}))}catch(x){}return}
