@@ -1,0 +1,84 @@
+/* Answer state must not reflow the option row: every option carries the same 18px tick box
+   in every state, so picking an answer never changes the text width or the card height. */
+.atl-q .atl-o{position:relative}
+html body .atl-wrap.qn-on .atl-q .atl-o::after,html body .atl-wrap .atl-q .atl-o::after{content:""!important;display:block!important;flex:none!important;width:18px!important;min-width:18px!important;max-width:18px!important;height:18px!important;margin:0 0 0 auto!important;margin-inline-start:auto!important;position:static!important;inset:auto!important;transform:none!important;text-align:center;font-weight:800;font-size:15px;line-height:18px;color:transparent!important;overflow:hidden}
+html body .atl-wrap.qn-on .atl-q .atl-o.ok::after{content:"\2713"!important;color:#2f9e5b!important}
+html body .atl-wrap.qn-on .atl-q .atl-o.bad::after{content:"\2715"!important;color:#e05252!important}
+html[data-theme="dark"] body .atl-wrap.qn-on .atl-q .atl-o.ok::after{color:#7fd6a1!important}
+html[data-theme="dark"] body .atl-wrap.qn-on .atl-q .atl-o.bad::after{color:#ff8a95!important}
+html body .atl-wrap .atl-q.mode-exam .atl-o.ok::after,html body .atl-wrap .atl-q.mode-exam .atl-o.bad::after{content:""!important;color:transparent!important}
+/* Phone bottom bar: the page has no viewport-fit=cover, so env(safe-area-inset-bottom) is 0 on a
+   phone with a gesture bar and the labels end up under it. Give the bar real clearance. */
+.pm .tab.tab{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;min-height:80px!important;box-sizing:border-box!important}.pm .tab.tab div{gap:2px!important}
+ 
+html.atl-exam .ink-strip .ink-tally{display:none!important}
+html body .atl-q .atl-qt{min-height:2lh}
+html body .atl-q .atl-o{min-height:calc(2lh + 22px)}
+/* Image questions: the picture used to render at its own natural height, so every question in an image set
+   had a different card height. Fix the media frame and reserve enough lines that the whole card is one height. */
+html body .atl-q img.atl-qi{height:min(30vh,240px)!important;max-height:min(30vh,240px)!important;width:100%!important;object-fit:contain!important;border-radius:12px!important;background:#edf0f6!important;margin-bottom:10px!important}
+html body .atl-q:has(img.atl-qi) .atl-qt{min-height:4lh!important}
+html body .atl-q:has(img.atl-qi) .atl-o{min-height:calc(3lh + 22px)!important}
+/* Question cards: after a number-strip jump the entrance animation re-runs about a second late, so the card
+   lands 8px low and then slides up. Land it in place instead of animating. */
+html body .atl-q.atl-qin{animation:none!important}
+/* Phone: the question meta row is 33px on the first paint and 61px once the timer chip attaches, so the card
+   grew 28px one frame after every move. Reserve the settled height from the start. */
+@media(max-width:767px){html body .atl-q .atl-qm{min-height:61px!important}}
+/* Tablet and desktop: the card also carries atlQN / atlQON entry animations that move it 7px for about
+   400ms after every move. The deck is fully positioned already, so the entry motion only reads as a shake. */
+html body .atl-q.atl-qn,html body .atl-q.atl-qon{animation:none!important}
+/* Tablet and desktop: the set header above the card also rises 22px over 400ms (atlRise) after a jump,
+   which reads as the page settling under the card. Show it in place instead. */
+html body .atl3-qh{animation:none!important}
+/* Timed exam screen (the Qena University screen, .atl-ex / .atl-exo): the picked answer is the same navy
+   selection as the deck, with a white radio dot, and no correctness colour. The horizontal padding is set in
+   both states so filling the row cannot re-wrap the option text. */
+html body .atl-ex .atl-exo{padding-left:10px!important;padding-right:10px!important}
+html body .atl-ex .atl-exo.on{background:#14284b!important;border-radius:10px!important;color:#fff!important}
+html body .atl-ex .atl-exo.on i{border-color:#fff!important;background:radial-gradient(#fff 0 42%,#14284b 46%)!important}
+html[data-theme="dark"] body .atl-ex .atl-exo.on{background:#2b4a7d!important;color:#e6ebf5!important}
+html[data-theme="dark"] body .atl-ex .atl-exo.on i{border-color:#e6ebf5!important;background:radial-gradient(#e6ebf5 0 42%,#2b4a7d 46%)!important}
+/* Exam mode: a picked answer is a neutral BLUE selection - no green, no red, no tick, no cross, nothing that
+   reveals correctness. Covers the timed exam screen and the in-deck shaded mode at every width, including a
+   resumed question that was already answered (those carry .ok/.bad instead of .pk). */
+html body .atl-wrap .atl-q.mode-exam .atl-o.pk,html body .atl-wrap .atl-q.mode-exam .atl-o.ok,html body .atl-wrap .atl-q.mode-exam .atl-o.bad{border-color:#14284b!important;background:#14284b!important;color:#fff!important}
+html body .atl-wrap .atl-q.mode-exam .atl-o.pk .l,html body .atl-wrap .atl-q.mode-exam .atl-o.ok .l,html body .atl-wrap .atl-q.mode-exam .atl-o.bad .l{background:#fff!important;color:#14284b!important}
+html body .atl-wrap .atl-q.mode-exam .atl-o.pk::after,html body .atl-wrap .atl-q.mode-exam .atl-o.ok::after,html body .atl-wrap .atl-q.mode-exam .atl-o.bad::after{content:""!important;color:transparent!important}
+html.atl-exam .pmq .atl-o.pk{border-color:#14284b!important;background:#14284b!important;color:#fff!important}
+html.atl-exam .pmq .atl-o.pk .l{background:#fff!important;color:#14284b!important}
+html[data-theme="dark"] body .atl-wrap .atl-q.mode-exam .atl-o.pk,html[data-theme="dark"] body .atl-wrap .atl-q.mode-exam .atl-o.ok,html[data-theme="dark"] body .atl-wrap .atl-q.mode-exam .atl-o.bad{background:#2b4a7d!important;border-color:#7ea6e8!important;color:#e6ebf5!important}
+html[data-theme="dark"] body .atl-wrap .atl-q.mode-exam .atl-o.pk .l,html[data-theme="dark"] body .atl-wrap .atl-q.mode-exam .atl-o.ok .l,html[data-theme="dark"] body .atl-wrap .atl-q.mode-exam .atl-o.bad .l{background:#e6ebf5!important;color:#14284b!important}
+html[data-theme="dark"] html.atl-exam .pmq .atl-o.pk{background:#2b4a7d!important;border-color:#7ea6e8!important;color:#e6ebf5!important}
+/* A question that has already been answered grows by the report button (fr-btn) under its options, so an
+   answered card was ~56px taller than an unanswered one and the card jumped on every move. Reserve the slot
+   on cards that do not have the button yet, so every card is one height whether answered or not. */
+
+
+@media(min-width:768px){html body .atl-q img.atl-qi{height:min(34vh,320px)!important;max-height:min(34vh,320px)!important}}
+
+/* desktop deck: the bottom bar used to sit over the last answer option (53px at 1366). Give the card a
+   real band under its content for the bar, so the bar sits below the content instead of over it. */
+html.desk-ui body .atl-wrap.qn-on>.atl-q.atl-q{min-height:0!important;max-height:none!important;height:auto!important;flex:0 0 auto!important;padding-bottom:96px!important}
+
+
+/* Dark mode: the question image plate stayed light in both themes (white on the timed exam screen, #edf0f6 in the
+   deck), so a contain-fitted picture showed light bars at its sides on a dark page. Follow the theme. */
+html[data-theme="dark"] body img.atl-qi{background:#18233b!important}
+
+
+/* Dark mode: the result screens kept white cards while their text followed the theme, so every number, label and
+   subject line was light text on white. Give those surfaces the same dark card colour as the rest of the app. */
+html[data-theme="dark"] body .atl4-hero,html[data-theme="dark"] body .atl4-t,html[data-theme="dark"] body .atl4-card{background:#18233b!important;border-color:#2c3c5c!important}
+
+
+/* Forum composer: with an empty box the send button looked live and did nothing. Dim it and drop it from the tap path while the box is empty. */
+.fr-box:has(.fr-in:placeholder-shown) .fr-send{opacity:.45!important;pointer-events:none!important}
+
+/* Search: an English snippet in the RTL page reordered its own words and punctuation, so let each snippet set its direction. */
+html body .srch-t{unicode-bidi:plaintext!important}
+/* Phone settings: the daily-goal stepper was 28x28, too small to tap. */
+@media(max-width:767px){html body .dk-stp .dk-sb,html body span.step u{min-width:40px!important;min-height:40px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}}
+html body .atl-nav.atl-pn{flex-direction:row-reverse!important}
+/* drawer close button must not leak into the desktop sidebar */
+html:not(.ipad-ui) .tabs-x,html.desk-ui .tabs-x{display:none!important}
