@@ -79,3 +79,4 @@ html[data-theme="dark"] body .atl4-hero,html[data-theme="dark"] body .atl4-t,htm
 html body .srch-t{unicode-bidi:plaintext!important}
 /* Phone settings: the daily-goal stepper was 28x28, too small to tap. */
 @media(max-width:767px){html body .dk-stp .dk-sb,html body span.step u{min-width:40px!important;min-height:40px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}}
+html body .atl-nav.atl-pn{flex-direction:row-reverse}
