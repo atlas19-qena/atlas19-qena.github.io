@@ -22,6 +22,9 @@ html body .atl-q:has(img.atl-qi) .atl-o{min-height:calc(3lh + 22px)!important}
 /* Question cards: after a number-strip jump the entrance animation re-runs about a second late, so the card
    lands 8px low and then slides up. Land it in place instead of animating. */
 html body .atl-q.atl-qin{animation:none!important}
+/* Phone: the question meta row is 33px on the first paint and 61px once the timer chip attaches, so the card
+   grew 28px one frame after every move. Reserve the settled height from the start. */
+@media(max-width:767px){html body .atl-q .atl-qm{min-height:61px!important}}
 /* A question that has already been answered grows by the report button (fr-btn) under its options, so an
    answered card was ~56px taller than an unanswered one and the card jumped on every move. Reserve the slot
    on cards that do not have the button yet, so every card is one height whether answered or not. */
