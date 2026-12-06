@@ -25,6 +25,9 @@ html body .atl-q.atl-qin{animation:none!important}
 /* Phone: the question meta row is 33px on the first paint and 61px once the timer chip attaches, so the card
    grew 28px one frame after every move. Reserve the settled height from the start. */
 @media(max-width:767px){html body .atl-q .atl-qm{min-height:61px!important}}
+/* Tablet and desktop: the card also carries atlQN / atlQON entry animations that move it 7px for about
+   400ms after every move. The deck is fully positioned already, so the entry motion only reads as a shake. */
+html body .atl-q.atl-qn,html body .atl-q.atl-qon{animation:none!important}
 /* A question that has already been answered grows by the report button (fr-btn) under its options, so an
    answered card was ~56px taller than an unanswered one and the card jumped on every move. Reserve the slot
    on cards that do not have the button yet, so every card is one height whether answered or not. */
