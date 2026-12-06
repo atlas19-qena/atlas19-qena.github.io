@@ -74,3 +74,8 @@ html[data-theme="dark"] body .atl4-hero,html[data-theme="dark"] body .atl4-t,htm
 
 /* Forum composer: with an empty box the send button looked live and did nothing. Dim it and drop it from the tap path while the box is empty. */
 .fr-box:has(.fr-in:placeholder-shown) .fr-send{opacity:.45!important;pointer-events:none!important}
+
+/* Search: an English snippet in the RTL page reordered its own words and punctuation, so let each snippet set its direction. */
+html body .srch-t{unicode-bidi:plaintext!important}
+/* Phone settings: the daily-goal stepper was 28x28, too small to tap. */
+@media(max-width:767px){html body .dk-stp .dk-sb{min-width:40px!important;min-height:40px!important}}
