@@ -56,12 +56,6 @@ html[data-theme="dark"] html.atl-exam .pmq .atl-o.pk{background:#2b4a7d!importan
 
 
 @media(min-width:768px){html body .atl-q img.atl-qi{height:min(34vh,320px)!important;max-height:min(34vh,320px)!important}}
- 
- 
- 
- 
- 
- 
 
 /* desktop deck: the bottom bar used to sit over the last answer option (53px at 1366). Give the card a
    real band under its content for the bar, so the bar sits below the content instead of over it. */
