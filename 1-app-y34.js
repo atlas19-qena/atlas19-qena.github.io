@@ -33,7 +33,7 @@ var SETS={
 ['micro','atlas','iron'].forEach(function(k){SETS[k].items.forEach(function(it){it.src='f'})});
 function srcTag(it){return null}
 function brandEl(){var k=[];if(window.LOGO)k.push(h('img',{src:window.LOGO,alt:'ATLAS 19',class:'atl-logo'}));k.push(h('b',{},['ATLAS 19']));return h('div',{class:'atl-brand'},k)}
-(function(){var st=document.createElement('style');st.textContent='.atl-brand{flex-direction:column;gap:8px}.atl-logo{width:116px;height:116px;border-radius:50%;background:#fff;border:3px solid #fff;box-shadow:0 0 0 2px #c9a46a,0 6px 18px rgba(0,0,0,.28);object-fit:cover}';document.head.appendChild(st);if(window.FAV){var l=document.querySelector('link[rel=icon]');if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l)}l.type='image/jpeg';l.href=window.FAV}})();
+(function(){var st=document.createElement('style');st.textContent='.atl-brand{flex-direction:column;gap:8px}.atl-logo{width:116px;height:116px;border-radius:50%;background:#fff;border:3px solid #fff;box-shadow:0 0 0 2px #c9a46a,0 6px 18px rgba(0,0,0,.28);object-fit:cover}';document.head.appendChild(st);})();
 var SUBJECTS=[
  {id:'patho',name:'Patho',quizzes:['patho'],pages:[{id:'pt',title:'Patho practical slides',pages:seq('pt',5),note:'Reactive hyperplasia, TB lymphadenitis, Hodgkin lymphoma.'}]},
  {id:'micro',name:'Micro',quizzes:['micro'],pages:[]},
