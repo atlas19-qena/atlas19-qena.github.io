@@ -1711,7 +1711,7 @@ function quiz(set){var p=load(set.id),s=null;SUBJECTS.forEach(function(x){if(x.q
  w.appendChild(g);
  if(!cur)w.appendChild(h('div',{class:'atl-note warn'},['مفيش أسئلة هنا. اتصفّى الفلتر.']));
  else{buildQ(w,cur,idx)}
- var QSW=location.search.indexOf('qswap=1')>=0;
+ var QSW=location.search.indexOf('qswap=0')<0;
  function moveQ(d){var ni=idx+d;if(ni<0||ni>=list.length)return false;
   var oc=w.querySelector('.atl-q'),ob=w.querySelector('.atl-pn');
   if(!oc||!ob||!oc.parentNode||!ob.parentNode)return false;
