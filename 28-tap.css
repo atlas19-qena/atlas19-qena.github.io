@@ -31,6 +31,14 @@ html body .atl-q.atl-qn,html body .atl-q.atl-qon{animation:none!important}
 /* Tablet and desktop: the set header above the card also rises 22px over 400ms (atlRise) after a jump,
    which reads as the page settling under the card. Show it in place instead. */
 html body .atl3-qh{animation:none!important}
+/* Timed exam screen (the Qena University screen, .atl-ex / .atl-exo): the picked answer is the same navy
+   selection as the deck, with a white radio dot, and no correctness colour. The horizontal padding is set in
+   both states so filling the row cannot re-wrap the option text. */
+html body .atl-ex .atl-exo{padding-left:10px!important;padding-right:10px!important}
+html body .atl-ex .atl-exo.on{background:#14284b!important;border-radius:10px!important;color:#fff!important}
+html body .atl-ex .atl-exo.on i{border-color:#fff!important;background:radial-gradient(#fff 0 42%,#14284b 46%)!important}
+html[data-theme="dark"] body .atl-ex .atl-exo.on{background:#2b4a7d!important;color:#e6ebf5!important}
+html[data-theme="dark"] body .atl-ex .atl-exo.on i{border-color:#e6ebf5!important;background:radial-gradient(#e6ebf5 0 42%,#2b4a7d 46%)!important}
 /* Exam mode: a picked answer is a neutral BLUE selection - no green, no red, no tick, no cross, nothing that
    reveals correctness. Covers the timed exam screen and the in-deck shaded mode at every width, including a
    resumed question that was already answered (those carry .ok/.bad instead of .pk). */
