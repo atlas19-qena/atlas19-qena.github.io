@@ -1724,6 +1724,7 @@ function quiz(set){var p=load(set.id),s=null;SUBJECTS.forEach(function(x){if(x.q
   var g=w.querySelector('.atl-grid');
   if(g){var c1=g.querySelector('.atl-g.cur');if(c1)c1.classList.remove('cur');var t1=g.querySelectorAll('.atl-g')[ni];if(t1)t1.classList.add('cur')}
   try{qtTick(list[ni].n)}catch(e2){}
+  try{var ht=document.querySelector('.pmq .qtop .tt b');if(ht)ht.textContent='السؤال '+list[ni].n+' من '+set.items.length}catch(e6){}
   if(!RM.matches)bq.card.classList.add(d>0?'atl-qn':'atl-qp');
   try{atlStrip()}catch(e3){}
   try{qTop()}catch(e4){}
