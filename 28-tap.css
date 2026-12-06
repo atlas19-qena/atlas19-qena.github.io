@@ -89,3 +89,8 @@ html body .thm::after,html body .bell::after{content:"";position:absolute;left:5
 html body .go{position:relative}
 html body .go::before{content:"";position:absolute;left:0;right:0;top:-5px;bottom:-5px}
 }
+/* Exam mode: the deck header showed a live "correct" and "wrong" counter (the two outer spans of
+   .atl3-qhr) while the exam was still running. That is the one thing an exam must not reveal before the
+   result screen. Keep the answered/total line, drop the two correctness counters. */
+html.atl-exam .atl3-qhr>span:first-child,html.atl-exam .atl3-qhr>span:last-child,
+html body .atl-wrap.exm-on .atl3-qhr>span:first-child,html body .atl-wrap.exm-on .atl3-qhr>span:last-child{display:none!important}
