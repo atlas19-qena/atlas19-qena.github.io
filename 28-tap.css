@@ -71,3 +71,8 @@ html.desk-ui body .atl-wrap.qn-on>.atl-q.atl-q{min-height:0!important;max-height
 /* Dark mode: the question image plate stayed light in both themes (white on the timed exam screen, #edf0f6 in the
    deck), so a contain-fitted picture showed light bars at its sides on a dark page. Follow the theme. */
 html[data-theme="dark"] body img.atl-qi{background:#18233b!important}
+
+
+/* Dark mode: the result screens kept white cards while their text followed the theme, so every number, label and
+   subject line was light text on white. Give those surfaces the same dark card colour as the rest of the app. */
+html[data-theme="dark"] body .atl4-hero,html[data-theme="dark"] body .atl4-t,html[data-theme="dark"] body .atl4-card{background:#18233b!important;border-color:#2c3c5c!important}
