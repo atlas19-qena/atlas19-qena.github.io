@@ -14,6 +14,12 @@ html body .atl-wrap .atl-q.mode-exam .atl-o.ok::after,html body .atl-wrap .atl-q
 html.atl-exam .ink-strip .ink-tally{display:none!important}
 html body .atl-q .atl-qt{min-height:2lh}
 html body .atl-q .atl-o{min-height:calc(2lh + 22px)}
+/* Image questions: the picture used to render at its own natural height, so every question in an image set
+   had a different card height. Fix the media frame and reserve enough lines that the whole card is one height. */
+html body .atl-q img.atl-qi{height:min(30vh,240px)!important;max-height:min(30vh,240px)!important;width:100%!important;object-fit:contain!important;border-radius:12px!important;background:#edf0f6!important;margin-bottom:10px!important}
+html body .atl-q:has(img.atl-qi) .atl-qt{min-height:4lh!important}
+html body .atl-q:has(img.atl-qi) .atl-o{min-height:calc(3lh + 22px)!important}
+@media(min-width:768px){html body .atl-q img.atl-qi{height:min(34vh,320px)!important;max-height:min(34vh,320px)!important}}
  
  
  
