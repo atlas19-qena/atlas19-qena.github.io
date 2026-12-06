@@ -82,8 +82,4 @@ html body .srch-t{unicode-bidi:plaintext!important}
 html body .atl-nav.atl-pn{flex-direction:row-reverse!important}
 /* drawer close button must not leak into the desktop sidebar */
 html:not(.ipad-ui) .tabs-x,html.desk-ui .tabs-x{display:none!important}
-/* phone: 44px tap targets for the two header icons, 40px for the continue button */
-@media(max-width:767px){
-html body .thm,html body .bell{min-width:44px!important;min-height:44px!important}
-html body .go{min-height:40px!important}
-}
+
