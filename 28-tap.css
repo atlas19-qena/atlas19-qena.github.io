@@ -37,11 +37,11 @@ html body .atl3-qh{animation:none!important}
 html body .atl-wrap .atl-q.mode-exam .atl-o.pk,html body .atl-wrap .atl-q.mode-exam .atl-o.ok,html body .atl-wrap .atl-q.mode-exam .atl-o.bad{border-color:#2b4a7d!important;background:#e8f0fe!important;color:#14284b!important}
 html body .atl-wrap .atl-q.mode-exam .atl-o.pk .l,html body .atl-wrap .atl-q.mode-exam .atl-o.ok .l,html body .atl-wrap .atl-q.mode-exam .atl-o.bad .l{background:#2b4a7d!important;color:#fff!important}
 html body .atl-wrap .atl-q.mode-exam .atl-o.pk::after,html body .atl-wrap .atl-q.mode-exam .atl-o.ok::after,html body .atl-wrap .atl-q.mode-exam .atl-o.bad::after{content:""!important;color:transparent!important}
-html.atl-exam .pmq .atl-o.pk{border-color:#2b4a7d!important;background:#e8f0fe!important;color:#14284b!important}
-html.atl-exam .pmq .atl-o.pk .l{background:#2b4a7d!important;color:#fff!important}
-html[data-theme="dark"] body .atl-wrap .atl-q.mode-exam .atl-o.pk,html[data-theme="dark"] body .atl-wrap .atl-q.mode-exam .atl-o.ok,html[data-theme="dark"] body .atl-wrap .atl-q.mode-exam .atl-o.bad{background:#1f2f52!important;border-color:#7ea6e8!important;color:#e6ebf5!important}
-html[data-theme="dark"] body .atl-wrap .atl-q.mode-exam .atl-o.pk .l,html[data-theme="dark"] body .atl-wrap .atl-q.mode-exam .atl-o.ok .l,html[data-theme="dark"] body .atl-wrap .atl-q.mode-exam .atl-o.bad .l{background:#223052!important;color:#c9d9f7!important}
-html[data-theme="dark"] html.atl-exam .pmq .atl-o.pk{background:#1f2f52!important;border-color:#7ea6e8!important;color:#e6ebf5!important}
+html.atl-exam .pmq .atl-o.pk{border-color:#14284b!important;background:#14284b!important;color:#fff!important}
+html.atl-exam .pmq .atl-o.pk .l{background:#fff!important;color:#14284b!important}
+html[data-theme="dark"] body .atl-wrap .atl-q.mode-exam .atl-o.pk,html[data-theme="dark"] body .atl-wrap .atl-q.mode-exam .atl-o.ok,html[data-theme="dark"] body .atl-wrap .atl-q.mode-exam .atl-o.bad{background:#2b4a7d!important;border-color:#7ea6e8!important;color:#e6ebf5!important}
+html[data-theme="dark"] body .atl-wrap .atl-q.mode-exam .atl-o.pk .l,html[data-theme="dark"] body .atl-wrap .atl-q.mode-exam .atl-o.ok .l,html[data-theme="dark"] body .atl-wrap .atl-q.mode-exam .atl-o.bad .l{background:#e6ebf5!important;color:#14284b!important}
+html[data-theme="dark"] html.atl-exam .pmq .atl-o.pk{background:#2b4a7d!important;border-color:#7ea6e8!important;color:#e6ebf5!important}
 /* A question that has already been answered grows by the report button (fr-btn) under its options, so an
    answered card was ~56px taller than an unanswered one and the card jumped on every move. Reserve the slot
    on cards that do not have the button yet, so every card is one height whether answered or not. */
