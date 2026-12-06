@@ -1722,7 +1722,7 @@ function quiz(set){var p=load(set.id),s=null;SUBJECTS.forEach(function(x){if(x.q
   if(!EXM&&!(window.__atlExam&&!state.res)&&set.key&&pk){var ax=aiExplain(set.id,cur,pk);if(ax)card.appendChild(ax)}
   if(set.key&&window.AtlForum){var fmk=window.AtlForum.mark(set.id,cur.n);if(fmk){var qmk=card.querySelector('.atl-qm');if(qmk)qmk.appendChild(fmk)}}
   card.appendChild(favBtn(set.id,cur.n));
-  if(set.key&&pk&&window.AtlForum){var fb=window.AtlForum.btn(set.id,cur.n);if(fb)card.appendChild(fb)}
+  if(set.key&&window.AtlForum){var fb=window.AtlForum.btn(set.id,cur.n);if(fb)card.appendChild(fb)}
   card.appendChild(reportBtn(set.id,cur.n));
   w.appendChild(card);
   w.appendChild(h('div',{class:'atl-nav atl-pn'},[h('button',{type:'button',class:'atl-btn',disabled:idx===0?'':false,onclick:function(){window.__qin=true;window.__qd='p';state.pos=idx-1;window.__qin=true;render();qTop()}},['← Previous']),h('button',{type:'button',class:'atl-btn p','data-done':idx>=list.length-1?'1':null,onclick:function(){if(idx>=list.length-1){var un=list.filter(function(q){return !p[q.n]}).length,go2=function(){state.res=true;window.__qin=true;render();window.scrollTo(0,0)};if(un>0){askYes('لسه فاضل '+un+' سؤال من غير إجابة. تعرض النتيجة؟',go2,'نعم، اعرض النتيجة');return}go2();return}window.__qin=true;window.__qd='n';state.pos=idx+1;window.__qin=true;render();qTop()}},[idx>=list.length-1?'Done ✓':'Next →'])]))}
