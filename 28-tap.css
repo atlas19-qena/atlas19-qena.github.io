@@ -66,3 +66,8 @@ html[data-theme="dark"] html.atl-exam .pmq .atl-o.pk{background:#2b4a7d!importan
 /* desktop deck: the bottom bar used to sit over the last answer option (53px at 1366). Give the card a
    real band under its content for the bar, so the bar sits below the content instead of over it. */
 html.desk-ui body .atl-wrap.qn-on>.atl-q.atl-q{min-height:0!important;max-height:none!important;height:auto!important;flex:0 0 auto!important;padding-bottom:96px!important}
+
+
+/* Dark mode: the question image plate stayed light in both themes (white on the timed exam screen, #edf0f6 in the
+   deck), so a contain-fitted picture showed light bars at its sides on a dark page. Follow the theme. */
+html[data-theme="dark"] body img.atl-qi{background:#18233b!important}
