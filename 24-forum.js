@@ -61,7 +61,7 @@ function thread(qid){
  if(!answered(qi.k,qi.n))s.body.appendChild(banner('لسه ما جاوبتش على السؤال ده. النقاش ممكن يحرق عليك الإجابة.','تنبيه','wrn'));
  var anon=banner('كل المشاركات مجهولة. محدش من الطلبة بيشوف اسم حد.','مجهول تماماً');s.body.appendChild(anon);
  var list=el('div','fr-list');s.body.appendChild(list);
- var bar=el('div','fr-bar'),ta=el('textarea','fr-in');ta.rows=2;ta.maxLength=600;ta.placeholder='اكتب سؤال أو نصيحة أو طريقة حفظ...';var sb=el('button','fr-send','إرسال');sb.type='button';bar.appendChild(ta);bar.appendChild(sb);s.box.appendChild(bar);
+ var bar=el('div','fr-bar'),ta=el('textarea','fr-in');ta.rows=2;ta.maxLength=600;ta.placeholder='اكتب سؤال أو نصيحة أو طريقة حفظ...';var sb=el('button','fr-send','إرسال');sb.type='button';sb.disabled=true;sb.style.opacity='.45';var frSync=function(){var v=ta.value.trim();sb.disabled=!v;sb.style.opacity=v?'1':'.45'};ta.addEventListener('input',frSync);bar.appendChild(ta);bar.appendChild(sb);s.box.appendChild(bar);
  var msg=el('div','fr-err');bar.parentNode.insertBefore(msg,bar);
  ;(function(){var hst=H();if(!hst||!hst.isAdm||!hst.isAdm())return;
   var mb=el('button','fr-mic');mb.type='button';mb.title='سجّل رد صوتي';mb.setAttribute('aria-label','سجّل رد صوتي');mb.innerHTML=IC.mic;bar.insertBefore(mb,sb);
