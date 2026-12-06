@@ -22,6 +22,11 @@ html body .atl-q:has(img.atl-qi) .atl-o{min-height:calc(3lh + 22px)!important}
 /* Question cards: after a number-strip jump the entrance animation re-runs about a second late, so the card
    lands 8px low and then slides up. Land it in place instead of animating. */
 html body .atl-q.atl-qin{animation:none!important}
+/* A question that has already been answered grows by the report button (fr-btn) under its options, so an
+   answered card was ~56px taller than an unanswered one and the card jumped on every move. Reserve the slot
+   on cards that do not have the button yet, so every card is one height whether answered or not. */
+html body .atl-q:not(:has(.fr-btn))::after{content:"";display:block;height:56px}
+@media(min-width:768px){html body .atl-q:not(:has(.fr-btn))::after{height:64px}}
 @media(min-width:768px){html body .atl-q img.atl-qi{height:min(34vh,320px)!important;max-height:min(34vh,320px)!important}}
  
  
