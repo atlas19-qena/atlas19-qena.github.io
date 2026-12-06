@@ -34,8 +34,8 @@ html body .atl3-qh{animation:none!important}
 /* Exam mode: a picked answer is a neutral BLUE selection - no green, no red, no tick, no cross, nothing that
    reveals correctness. Covers the timed exam screen and the in-deck shaded mode at every width, including a
    resumed question that was already answered (those carry .ok/.bad instead of .pk). */
-html body .atl-wrap .atl-q.mode-exam .atl-o.pk,html body .atl-wrap .atl-q.mode-exam .atl-o.ok,html body .atl-wrap .atl-q.mode-exam .atl-o.bad{border-color:#2b4a7d!important;background:#e8f0fe!important;color:#14284b!important}
-html body .atl-wrap .atl-q.mode-exam .atl-o.pk .l,html body .atl-wrap .atl-q.mode-exam .atl-o.ok .l,html body .atl-wrap .atl-q.mode-exam .atl-o.bad .l{background:#2b4a7d!important;color:#fff!important}
+html body .atl-wrap .atl-q.mode-exam .atl-o.pk,html body .atl-wrap .atl-q.mode-exam .atl-o.ok,html body .atl-wrap .atl-q.mode-exam .atl-o.bad{border-color:#14284b!important;background:#14284b!important;color:#fff!important}
+html body .atl-wrap .atl-q.mode-exam .atl-o.pk .l,html body .atl-wrap .atl-q.mode-exam .atl-o.ok .l,html body .atl-wrap .atl-q.mode-exam .atl-o.bad .l{background:#fff!important;color:#14284b!important}
 html body .atl-wrap .atl-q.mode-exam .atl-o.pk::after,html body .atl-wrap .atl-q.mode-exam .atl-o.ok::after,html body .atl-wrap .atl-q.mode-exam .atl-o.bad::after{content:""!important;color:transparent!important}
 html.atl-exam .pmq .atl-o.pk{border-color:#14284b!important;background:#14284b!important;color:#fff!important}
 html.atl-exam .pmq .atl-o.pk .l{background:#fff!important;color:#14284b!important}
