@@ -27,7 +27,7 @@ html body .atl-q.atl-qin{animation:none!important}
 @media(max-width:767px){html body .atl-q .atl-qm{min-height:61px!important}}
 /* Tablet and desktop: the card also carries atlQN / atlQON entry animations that move it 7px for about
    400ms after every move. The deck is fully positioned already, so the entry motion only reads as a shake. */
-html body .atl-q.atl-qn,html body .atl-q.atl-qon{animation:none!important}
+html body .atl-q.atl-qn,html body .atl-q.atl-qon,html body .atl-q.atl-qp,html body .atl-q.atl-qop{animation:none!important}
 /* Tablet and desktop: the set header above the card also rises 22px over 400ms (atlRise) after a jump,
    which reads as the page settling under the card. Show it in place instead. */
 html body .atl3-qh{animation:none!important}
