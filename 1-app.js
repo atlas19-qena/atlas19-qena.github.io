@@ -1710,7 +1710,24 @@ function quiz(set){var p=load(set.id),s=null;SUBJECTS.forEach(function(x){if(x.q
  list.forEach(function(q,i){var sl=p[q.n],cls='atl-g'+(i===idx?' cur':'')+(sl?((EXM||(window.__atlExam&&!state.res))?' pk':(set.key?(sl===q.a?' ok':' bad'):' pk')):'');g.appendChild(h('button',{type:'button',class:cls,onclick:function(){state.pos=i;window.__qin=true;render()}},[String(q.n)]))});
  w.appendChild(g);
  if(!cur)w.appendChild(h('div',{class:'atl-note warn'},['مفيش أسئلة هنا. اتصفّى الفلتر.']));
- else{var pk=p[cur.n];if(set.images){preAround(set,cur.n);preRest(set)}
+ else{buildQ(w,cur,idx)}
+ var QSW=location.search.indexOf('qswap=1')>=0;
+ function moveQ(d){var ni=idx+d;if(ni<0||ni>=list.length)return false;
+  var oc=w.querySelector('.atl-q'),ob=w.querySelector('.atl-pn');
+  if(!oc||!ob||!oc.parentNode||!ob.parentNode)return false;
+  var tmp=document.createElement('div'),bq=null;
+  try{bq=buildQ(tmp,list[ni],ni)}catch(e1){bq=null}
+  if(!bq||!bq.card||!bq.bar)return false;
+  oc.parentNode.replaceChild(bq.card,oc);ob.parentNode.replaceChild(bq.bar,ob);
+  idx=ni;state.pos=ni;
+  var g=w.querySelector('.atl-grid');
+  if(g){var c1=g.querySelector('.atl-g.cur');if(c1)c1.classList.remove('cur');var t1=g.querySelectorAll('.atl-g')[ni];if(t1)t1.classList.add('cur')}
+  try{qtTick(list[ni].n)}catch(e2){}
+  if(!RM.matches)bq.card.classList.add(d>0?'atl-qn':'atl-qp');
+  try{atlStrip()}catch(e3){}
+  try{qTop()}catch(e4){}
+  return true}
+ function buildQ(par,cur,idx){var pk=p[cur.n];if(set.images){preAround(set,cur.n);preRest(set)}
   var card=h('div',{class:'atl-q'},[h('div',{class:'atl-qm'},[h('span',{},['Question '+cur.n+' of '+set.items.length]),cur.s?h('span',{},['· '+cur.s]):null,(EXM&&!state.res)?h('span',{class:'atl-tm',id:'atmPill'},[tmFmt(window.__qtx?window.__qtx.left:0)]):null]),
    h('div',{style:'margin:6px 0'},[srcTag(cur)]),
    (set.images&&set.images[cur.n-1])?h('img',{class:'atl-qi',src:set.images[cur.n-1],decoding:'async',fetchpriority:'high',alt:'Image for question '+cur.n}):null,h('p',{class:'atl-qt'},[cur.q])]);
@@ -1724,8 +1741,8 @@ function quiz(set){var p=load(set.id),s=null;SUBJECTS.forEach(function(x){if(x.q
   card.appendChild(favBtn(set.id,cur.n));
   if(set.key&&window.AtlForum){var fb=window.AtlForum.btn(set.id,cur.n);if(fb)card.appendChild(fb)}
   card.appendChild(reportBtn(set.id,cur.n));
-  w.appendChild(card);
-  w.appendChild(h('div',{class:'atl-nav atl-pn'},[h('button',{type:'button',class:'atl-btn',disabled:idx===0?'':false,onclick:function(){window.__qin=true;window.__qd='p';state.pos=idx-1;window.__qin=true;render();qTop()}},['← Previous']),h('button',{type:'button',class:'atl-btn p','data-done':idx>=list.length-1?'1':null,onclick:function(){if(idx>=list.length-1){var un=list.filter(function(q){return !p[q.n]}).length,go2=function(){state.res=true;window.__qin=true;render();window.scrollTo(0,0)};if(un>0){askYes('لسه فاضل '+un+' سؤال من غير إجابة. تعرض النتيجة؟',go2,'نعم، اعرض النتيجة');return}go2();return}window.__qin=true;window.__qd='n';state.pos=idx+1;window.__qin=true;render();qTop()}},[idx>=list.length-1?'Done ✓':'Next →'])]))}
+  par.appendChild(card);
+  var bar=h('div',{class:'atl-nav atl-pn'},[h('button',{type:'button',class:'atl-btn',disabled:idx===0?'':false,onclick:function(){window.__qin=true;window.__qd='p';state.pos=idx-1;window.__qin=true;render();qTop()}},['← Previous']),h('button',{type:'button',class:'atl-btn p','data-done':idx>=list.length-1?'1':null,onclick:function(){if(idx>=list.length-1){var un=list.filter(function(q){return !p[q.n]}).length,go2=function(){state.res=true;window.__qin=true;render();window.scrollTo(0,0)};if(un>0){askYes('لسه فاضل '+un+' سؤال من غير إجابة. تعرض النتيجة؟',go2,'نعم، اعرض النتيجة');return}go2();return}window.__qin=true;window.__qd='n';state.pos=idx+1;window.__qin=true;render();qTop()}},[idx>=list.length-1?'Done ✓':'Next →'])]);par.appendChild(bar);bar.addEventListener('click',function(e){if(!QSW)return;var b=e.target.closest&&e.target.closest('.atl-btn');if(!b||b.disabled||b.getAttribute('data-done'))return;var di=bar.querySelectorAll('.atl-btn')[1]===b?1:-1;if(!moveQ(di))return;e.stopPropagation();e.preventDefault()},true);return{card:card,bar:bar}}
  w.appendChild(h('div',{class:'atl-nav'},[h('button',{type:'button',class:'atl-btn atl3-rs',onclick:function(){askYes('تمسح كل اختياراتك في الأسئلة دي؟',function(){save(set.id,{});state.pos=0;state.wrong=false;state.exDone=null;render()})}},['ابدأ من الأول (يمسح اختياراتك)'])]));
  var d=h('div');d.appendChild(top(set.title,answered+' / '+set.items.length+' answered'+(set.key&&!((EXM||window.__atlExam)&&!state.res)?' · '+correct+' correct':''),function(){go(bk)}));d.appendChild(w);return d}
 applyContent(contentCache());snapIt();applyQE(qeCache());applyTheme();var _cold=!!cpr()&&(!lsget('atlas.news')||!lsget('atlas.content'));if(_cold)BOOTG=1;var _p=[bgPull(),refreshQE(),refreshContent(),newsPull()];if(_cold){var _d=0,_go=function(){if(_d)return;_d=1;BOOTG=0;render()};setTimeout(_go,700);Promise.all(_p.map(function(p){return Promise.resolve(p).catch(function(){})})).then(_go)}else render();
