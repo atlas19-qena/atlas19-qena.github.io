@@ -1659,7 +1659,7 @@ function quiz(set){var p=load(set.id),s=null;SUBJECTS.forEach(function(x){if(x.q
  var w=h('div',{class:'atl-wrap'});
  if(ISADM&&!state.mode)modePick(set,bk);
  if(state.res&&state.mode==='exam')state.exDone=set.id;
- var EXM=!!(ISADM&&state.mode==='exam'&&state.exDone!==set.id);if(EXM&&!state.res)w.classList.add('exm-on');
+ try{if(!window.__atlExam&&sessionStorage.getItem('ink.mode.s')==='exam')window.__atlExam=1}catch(e){}var EXM=!!(ISADM&&state.mode==='exam'&&state.exDone!==set.id);if(EXM&&!state.res)w.classList.add('exm-on');
  if(EXM&&!state.res){if(!window.__qtx||window.__qtx.id!==set.id)window.__qtx={id:set.id,left:list.length*60,t0:Date.now()};startTm()}else stopTm();
  if(state.res&&set.items.length){var tot=set.items.length,pc=set.key?Math.round(correct*100/tot):0,wl=set.items.filter(wrong);
   if(set.key){var bad=answered-correct,sk=tot-answered,C=2*Math.PI*48.5,gl=C*correct/tot,ol=C*bad/tot,ttl=pc>=90?'دحيح':pc>=75?'شغل كويس':pc>=60?'ماشي كويس':pc>=40?'محتاج تراجع':'محتاج مذاكرة تاني',sub=pc>=90?'مستوى عالي جدا. كمّل كده.':pc>=75?'قريب جدا من القمة.':pc>=60?'كمّل وراجع الأخطاء.':pc>=40?'لسه فيه مجال تتحسن. ابدأ بمراجعة الأخطاء.':'ارجع للدروس الأول وبعدين حاول تاني.';
