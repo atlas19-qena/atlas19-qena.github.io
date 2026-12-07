@@ -443,6 +443,7 @@
       mentionDmg: "The word %T does appear in %B on page %P, but that page came out of the scan garbled, so I will not cite it. Ask me about another part of that chapter.",
       blurry: "The page that covers this scanned badly, so I can't read enough of it to answer. Try another part of the chapter.",
       cross: "Heads up: this came from %B, not from %S.",
+      crossMiss: "%S does not cover this, so the closest passage I have is in %B, page %P.",
       retry: "Try again",
       errSetup: "The answer service is not set up on the site yet.",
       errNet: "I cannot reach the service. Check the connection and try again.",
@@ -519,6 +520,7 @@
       mentionDmg: "كلمة %T موجودة في %B صفحة %P، بس الصفحة دي سكانها مش واضح فمش هستشهد بيها. اسألني عن حتة تانية في نفس الفصل.",
       blurry: "الصفحة اللي بتغطي السؤال دي سكانها وحش، فمش قادر أقراها كويس. جرّب حتة تانية من الفصل.",
       cross: "خد بالك: الإجابة دي من %B، مش من %S.",
+      crossMiss: "الموضوع ده مش في %S، فأقرب حتة لقيتهالك في %B صفحة %P.",
       retry: "جرّب تاني",
       errSetup: "خدمة الإجابات لسه مش متظبطة على الموقع.",
       errNet: "مش قادر أوصل للخدمة. اتأكد من النت وجرّب تاني.",
@@ -968,6 +970,9 @@
     b.insertBefore(e, b.firstChild);
   }
   var PAGE = 0;
+  /* the book the router named for this question, used when the student left the subject on
+     "all": it is the only signal the panel has for the book they meant */
+  var LASTROUTE = "";
   function addAskBack(d, hits) {
     memNote(d, hits);
     if (!hits || !hits.length) return;
@@ -1378,8 +1383,9 @@
       var hits = (j.hits || []).map(function (h) {
         return { c: { id: h.id, p: h.p, t: h.t }, score: h.score };
       });
+      LASTROUTE = j.routed || "";
       return { hits: hits, total: j.total || 0, top: j.top || 0, weak: !!j.weak, bad: j.bad || 0,
-        mention: j.mention || null, server: true, ms: j.ms || 0 };
+        mention: j.mention || null, routed: j.routed || null, server: true, ms: j.ms || 0 };
     });
   }
 
@@ -2518,11 +2524,14 @@
       wrap.appendChild(b);
     });
     bubble(d).appendChild(wrap);
-    /* the student picked a subject and the answer came out of a different book: say so */
-    if (current !== "all" && use[0].c.id !== current) {
+    /* the answer came from a book the question was not pointed at: name both, so a page from a
+       neighbouring book never reads as a confident answer to what was asked. The asked book is
+       the chip the student picked, or the book the router named when they left it on all. */
+    var asked = current !== "all" ? current : LASTROUTE;
+    if (asked && use[0].c.id !== asked) {
       var nt = document.createElement("div");
       nt.className = "jk-note";
-      nt.textContent = fill(T().cross, bookName(use[0].c.id), subName(current, bookName(current)));
+      nt.textContent = fill(T().crossMiss || T().cross, subName(asked, bookName(asked)), bookName(use[0].c.id), use[0].c.p);
       bubble(d).insertBefore(nt, wrap);
     }
     isolateLatin(bubble(d));
