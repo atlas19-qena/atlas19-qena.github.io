@@ -1,5 +1,13 @@
 /* Arabic to English medical terms for retrieval. Arabic questions never match English book text without this. */
 window.ATLAS_GLOSSARY = {
+ "حمض": "acid gastric acid",
+ "اكل": "food eating meal",
+ "الاكل": "food eating meal",
+ "بتفرز": "secretion secrete",
+ "تفرز": "secretion secrete",
+ "بيفرز": "secretion secrete",
+ "اكتر": "increase more",
+ "زياده": "increase",
  "الاثنا": "duodenal duodenum",
  "الاثني": "duodenal duodenum",
  "فرق بين": "difference between",
