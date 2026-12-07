@@ -140,7 +140,9 @@ html.atl-ask-open, html.atl-ask-open body { overflow: hidden !important; }
   background:#f7f9ff; color:#0e1a33; overflow:hidden;
 }
 @media (min-width:768px){
-  #atl-ask .jk-sheet{max-width:min(1120px,94%); height:calc(100% - 56px); margin:28px auto; border-radius:26px;
+  /* the site's own top bar sits above this overlay, so the panel starts under it: a header
+     you cannot see is a close button you cannot press */
+  #atl-ask .jk-sheet{max-width:min(1120px,94%); height:calc(100% - 130px); margin:96px auto 34px; border-radius:26px;
     box-shadow:0 26px 70px rgba(2,8,20,.55); border:1px solid rgba(255,255,255,.08)}
 }
 #atl-ask .jk-head{display:flex; align-items:center; gap:12px; padding:13px 18px;
