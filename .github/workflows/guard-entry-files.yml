@@ -1,0 +1,107 @@
+name: guard entry files
+
+# If the page a student lands on disappears from the repo, put it back by itself.
+# Nothing here edits a file that exists: the guard only reacts to a required file
+# being gone, and it restores the exact bytes of the last commit that had it.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: guard-entry-files-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  restore:
+    name: restore a missing entry file
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.ref }}
+
+      - name: skip when the head commit is already a guard commit
+        id: gate
+        run: |
+          set -eu
+          subject="$(git log -1 --format=%s)"
+          echo "head commit: $subject"
+          case "$subject" in
+            "[guard]"*)
+              echo "run=false" >> "$GITHUB_OUTPUT"
+              echo "head commit is a guard commit, so this run stops here"
+              ;;
+            *)
+              echo "run=true" >> "$GITHUB_OUTPUT"
+              ;;
+          esac
+
+      - name: restore any required file that is gone
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          set -eu
+          restored=""
+          for f in index.html ask-app.js jack-site.js; do
+            if [ -f "$f" ]; then
+              echo "present: $f"
+              continue
+            fi
+            sha="$(git log -1 --format=%H --diff-filter=d -- "$f" || true)"
+            if [ -z "$sha" ]; then
+              echo "::error file=$f::$f is missing and no earlier version exists in history"
+              exit 1
+            fi
+            echo "missing: $f, restoring the version from $sha"
+            git checkout "$sha" -- "$f"
+            restored="$restored $f"
+          done
+          if [ -z "$restored" ]; then
+            echo "every required file is present, nothing to restore"
+            exit 0
+          fi
+          git config user.name "atlas19 guard"
+          git config user.email "guard@users.noreply.github.com"
+          git add -- $restored
+          git commit -m "[guard] restore missing entry file(s):$restored"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+  live:
+    name: the live entry page must be the app
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: fetch the live entry page and check what it is
+        run: |
+          set -eu
+          url="https://atlas19-qena.github.io/index.html"
+          body="$(curl -sS -f "$url")" || { echo "::error::$url did not answer with 200"; exit 1; }
+          size="$(printf '%s' "$body" | wc -c)"
+          title="$(printf '%s' "$body" | grep -o '<title>[^<]*' | head -1 | sed 's/<title>//')"
+          echo "size=$size"
+          echo "title=$title"
+          case "$title" in
+            *"ATLAS 19"*) ;;
+            *)
+              echo "::error::the live entry page is not the app (title: $title)"
+              exit 1
+              ;;
+          esac
+          if [ "$size" -lt 20000 ]; then
+            echo "::error::the live entry page is only $size bytes, which is the repo page, not the app"
+            exit 1
+          fi
+          if ! printf '%s' "$body" | grep -q 'jack-site.js?v='; then
+            echo "::error::the live entry page does not load jack-site.js"
+            exit 1
+          fi
+          echo "live entry page is the app"
