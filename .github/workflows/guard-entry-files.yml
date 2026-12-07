@@ -1,14 +1,21 @@
 name: guard entry files
 
-# If the page a student lands on disappears from the repo, put it back by itself.
-# Nothing here edits a file that exists: the guard only reacts to a required file
-# being gone, and it restores the exact bytes of the last commit that had it.
+# Repair layer. If the page a student lands on disappears from the repo, put it back
+# by itself. Nothing here edits a file that exists: the guard only reacts to a required
+# file being gone, and it restores the exact bytes of the last commit that had it.
+#
+# Two restore sources, in order:
+#   1. the last commit in this branch's history that still had the file
+#   2. restore-source/ in the repo, a pinned known-good copy, for when the last commit
+#      that had the file is itself broken
+#
+# The guard's own commit subject starts with [guard] so it can never be mistaken for a
+# content change, and a run whose head commit is a guard commit does nothing, so it
+# cannot loop.
 
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: '*/30 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -21,7 +28,6 @@ concurrency:
 jobs:
   restore:
     name: restore a missing entry file
-    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - name: checkout
@@ -50,58 +56,69 @@ jobs:
         if: steps.gate.outputs.run == 'true'
         run: |
           set -eu
+
+          # a candidate is only used if it looks like the real file, so a broken
+          # history entry can never be restored over a good pinned copy
+          usable() {
+            f="$1"
+            [ -s "$f" ] || return 1
+            case "$f" in
+              index.html)
+                [ "$(wc -c < "$f")" -gt 20000 ] || return 1
+                grep -q 'jack-site.js' "$f" || return 1
+                ;;
+              *)
+                [ "$(wc -c < "$f")" -gt 1000 ] || return 1
+                ;;
+            esac
+            return 0
+          }
+
           restored=""
           for f in index.html ask-app.js jack-site.js; do
             if [ -f "$f" ]; then
               echo "present: $f"
               continue
             fi
+
+            done_one=""
             sha="$(git log -1 --format=%H --diff-filter=d -- "$f" || true)"
-            if [ -z "$sha" ]; then
-              echo "::error file=$f::$f is missing and no earlier version exists in history"
+            if [ -n "$sha" ]; then
+              git show "$sha:$f" > /tmp/candidate 2>/dev/null || true
+              if usable /tmp/candidate; then
+                mkdir -p "$(dirname "$f")"
+                cp /tmp/candidate "$f"
+                done_one="history $sha"
+              else
+                echo "$f from $sha is not usable, trying restore-source"
+              fi
+            else
+              echo "$f has no earlier version in history, trying restore-source"
+            fi
+
+            if [ -z "$done_one" ]; then
+              if [ -f "restore-source/$f" ] && cp "restore-source/$f" /tmp/candidate2 && usable /tmp/candidate2; then
+                mkdir -p "$(dirname "$f")"
+                cp /tmp/candidate2 "$f"
+                done_one="restore-source"
+              fi
+            fi
+
+            if [ -z "$done_one" ]; then
+              echo "::error file=$f::$f is gone and neither history nor restore-source has a usable copy"
               exit 1
             fi
-            echo "missing: $f, restoring the version from $sha"
-            git checkout "$sha" -- "$f"
+            echo "restored $f from $done_one"
             restored="$restored $f"
           done
+
           if [ -z "$restored" ]; then
             echo "every required file is present, nothing to restore"
             exit 0
           fi
+
           git config user.name "atlas19 guard"
           git config user.email "guard@users.noreply.github.com"
           git add -- $restored
           git commit -m "[guard] restore missing entry file(s):$restored"
           git push origin "HEAD:${GITHUB_REF_NAME}"
-
-  live:
-    name: the live entry page must be the app
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    steps:
-      - name: fetch the live entry page and check what it is
-        run: |
-          set -eu
-          url="https://atlas19-qena.github.io/index.html"
-          body="$(curl -sS -f "$url")" || { echo "::error::$url did not answer with 200"; exit 1; }
-          size="$(printf '%s' "$body" | wc -c)"
-          title="$(printf '%s' "$body" | grep -o '<title>[^<]*' | head -1 | sed 's/<title>//')"
-          echo "size=$size"
-          echo "title=$title"
-          case "$title" in
-            *"ATLAS 19"*) ;;
-            *)
-              echo "::error::the live entry page is not the app (title: $title)"
-              exit 1
-              ;;
-          esac
-          if [ "$size" -lt 20000 ]; then
-            echo "::error::the live entry page is only $size bytes, which is the repo page, not the app"
-            exit 1
-          fi
-          if ! printf '%s' "$body" | grep -q 'jack-site.js?v='; then
-            echo "::error::the live entry page does not load jack-site.js"
-            exit 1
-          fi
-          echo "live entry page is the app"

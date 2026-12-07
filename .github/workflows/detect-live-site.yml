@@ -1,0 +1,53 @@
+name: detect live site
+
+# Detect layer. Every 15 minutes, look at what a student would actually get.
+# It never repairs anything: a failed run is the alert, and a human or the repair
+# workflow deals with it. Checks the entry page is the app and not the repo page,
+# and that the entry page and the two scripts answer 200.
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    name: the live entry page must be the app
+    runs-on: ubuntu-latest
+    steps:
+      - name: fetch the live entry page and check what it is
+        run: |
+          set -eu
+          base="https://atlas19-qena.github.io"
+
+          code="$(curl -sS -o /tmp/root.html -w '%{http_code}' "$base/")" || code=000
+          echo "GET $base/ -> $code"
+          [ "$code" = "200" ] || { echo "::error::the site root did not answer 200 (got $code)"; exit 1; }
+
+          size="$(wc -c < /tmp/root.html)"
+          title="$(grep -o '<title>[^<]*' /tmp/root.html | head -1 | sed 's/<title>//')"
+          echo "root size=$size title=$title"
+
+          case "$title" in
+            *"ATLAS 19"*) ;;
+            *) echo "::error::the entry page is not the app (title: $title)"; exit 1 ;;
+          esac
+          if [ "$size" -lt 20000 ]; then
+            echo "::error::the entry page is only $size bytes, which is the repo page, not the app"
+            exit 1
+          fi
+          grep -q 'jack-site.js?v=' /tmp/root.html || { echo "::error::the entry page does not load jack-site.js"; exit 1; }
+
+      - name: the entry page and the two scripts must answer 200
+        run: |
+          set -eu
+          base="https://atlas19-qena.github.io"
+          for p in index.html ask-app.js jack-site.js; do
+            code="$(curl -sS -o /dev/null -w '%{http_code}' "$base/$p")" || code=000
+            echo "GET $base/$p -> $code"
+            [ "$code" = "200" ] || { echo "::error::$p did not answer 200 (got $code)"; exit 1; }
+          done
+          echo "the live site answers and serves the app"
