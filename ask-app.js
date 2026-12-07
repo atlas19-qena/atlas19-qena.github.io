@@ -1166,6 +1166,87 @@
   }
 
   /* ---------- api ---------- */
+  /* ---------- the edge function ----------
+     No key lives in this page any more. Every question goes to the project's `jack`
+     function, which checks the signed-in account is an admin, then calls the model with
+     the keys it holds. The page sends the same name + pin the app signs in with. */
+  function jackAuth() {
+    try {
+      var prof = JSON.parse(localStorage.getItem("atlas.profiles") || "{}");
+      var cur = localStorage.getItem("atlas.cur") || "";
+      var pr = prof[cur];
+      if (pr && pr.name && pr.dh) return { name: pr.name, pin: pr.dh };
+    } catch (e) {}
+    return null;
+  }
+  function ready() { return !!(CFG.fn && CFG.pub && jackAuth()); }
+  /* the local engine is only for a build with no function configured. A visitor is never
+     quietly sent down it: the books stay on the server, and a failure is said out loud. */
+  function offlineMode() { return !(CFG.fn && CFG.pub); }
+
+  function callJack(p, onDelta) {
+    var a = jackAuth();
+    if (!a) { var ne = new Error("nosession"); ne.status = 401; return Promise.reject(ne); }
+    var body = { name: a.name, pin: a.pin, sys: p.sys, user: p.user };
+    /* the hard shapes get the stronger tier: understanding costs a few seconds, a lookup does not */
+    if (p.model) body.model = p.model;
+    if (p.img) body.image = { mime: p.img.mime, b64: p.img.b64 };
+    return fetch(CFG.fn, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: CFG.pub, Authorization: "Bearer " + CFG.pub },
+      body: JSON.stringify(body)
+    }).then(function (res) {
+      if (!res.ok) {
+        return res.text().then(function (t) {
+          var e = new Error("HTTP " + res.status); e.status = res.status; e.body = t; throw e;
+        });
+      }
+      if (!res.body || !res.body.getReader) {
+        return res.text().then(function (t) { if (t) onDelta(t); return t; });
+      }
+      var reader = res.body.getReader(), dec = new TextDecoder(), all = "";
+      function pump() {
+        return reader.read().then(function (r) {
+          if (r.done) return all;
+          var t = dec.decode(r.value, { stream: true });
+          if (t) { all += t; onDelta(t); }
+          return pump();
+        });
+      }
+      return pump();
+    });
+  }
+
+  /* one door for every question: the function picks Gemini 1, Gemini 2, then Groq */
+  function runModel(p, onDelta) {
+    return callJack(p, onDelta);
+  }
+
+  /* the passages come from the function now. One round trip, no book downloaded to answer a
+     question: the search runs where the books already are, and the page only receives the few
+     passages it needs for the answer and its chip. */
+  function retrieveServer(q, mode) {
+    var a = jackAuth();
+    if (!a || !CFG.fn || !CFG.pub) return Promise.reject(new Error("nofn"));
+    var body = { name: a.name, pin: a.pin, action: "retrieve", q: String(q).slice(0, 400), subject: current };
+    if (mode) body.mode = mode;
+    return fetch(CFG.fn, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: CFG.pub, Authorization: "Bearer " + CFG.pub },
+      body: JSON.stringify(body)
+    }).then(function (res) {
+      if (!res.ok) { var e = new Error("HTTP " + res.status); e.status = res.status; throw e; }
+      return res.json();
+    }).then(function (j) {
+      var hits = (j.hits || []).map(function (h) {
+        return { c: { id: h.id, p: h.p, t: h.t }, score: h.score };
+      });
+      LASTROUTE = j.routed || "";
+      return { hits: hits, total: j.total || 0, top: j.top || 0, weak: !!j.weak, bad: j.bad || 0,
+        mention: j.mention || null, routed: j.routed || null, server: true, ms: j.ms || 0 };
+    });
+  }
+
   function callJack(p, onDelta) {
     var a = jackAuth();
     if (!a) { var ne = new Error("nosession"); ne.status = 401; return Promise.reject(ne); }
