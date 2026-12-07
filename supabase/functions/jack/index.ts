@@ -1232,16 +1232,39 @@ Deno.serve(async (req) => {
               scored.push({ k: vs.keys[i], s: d / qn });
             }
             scored.sort((a, b) => b.s - a.s);
+            /* term evidence: a chunk that carries the words the student named outranks a
+               chunk that is merely close in meaning. This is what stops "bilharzia" citing the
+               Heterophyes page, which is near in meaning and carries none of the terms. */
+            const terms = qTerms(q);
             const ranked = scored.slice(0, 24).map((x) => {
               const c = byK[x.k];
-              return { c: { id: c.id, p: c.p, t: c.t }, score: x.s * (ROUTED && c.id === ROUTED ? 1.12 : 1) };
+              let hit = 0;
+              if (terms.length) {
+                const low = String(c.t || "").toLowerCase();
+                for (const w of terms) if (low.indexOf(w) >= 0) { hit++; if (hit >= 2) break; }
+              }
+              const boost = (ROUTED && c.id === ROUTED ? 1.12 : 1) * (1 + 0.25 * hit);
+              return { c: { id: c.id, p: c.p, t: c.t }, score: x.s * boost, raw: x.s };
             }).sort((a, b) => b.score - a.score).slice(0, MAXC);
             /* measured on the ten: a question the books answer scores 0.74 and up, a topic they
                do not cover scores 0.67, so below 0.70 the honest answer is that it is not there.
                This is a floor on absence, not a proof of the right page: a wrong page can still
                score high, so term evidence stays in the keyword path for that. */
             const cut = 0.7;
-            if (ranked.length && ranked[0].score < cut) {
+            /* the floor judges meaning alone, so it reads the best raw cosine, not the best
+               boosted score: a term match must never push a covered topic under the floor */
+            const rawTop = scored.length ? scored[0].s : 0;
+            /* two of the student's own terms in one chunk is coverage, whatever the cosine
+               says: "intrinsic factor" is covered at 0.66, while "insulin" is only mentioned.
+               This is the line the cosine alone cannot draw, because both sit near 0.67. */
+            let bestHit = 0;
+            for (const r3 of ranked) {
+              const low = String(r3.c.t || "").toLowerCase();
+              let h = 0;
+              for (const w of terms) if (low.indexOf(w) >= 0) h++;
+              if (h > bestHit) bestHit = h;
+            }
+            if (ranked.length && rawTop < cut && bestHit < 2) {
               vres = { hits: [], total: scored.length, top: ranked[0].score, weak: true, bad: 0, missing: true, mention: findMention(q) };
             } else if (ranked.length) {
               vres = { hits: ranked, total: scored.length, top: ranked[0].score, weak: false, bad: 0 };
