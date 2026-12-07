@@ -190,6 +190,46 @@ jobs:
           git push origin "HEAD:${GITHUB_REF_NAME}"
           echo "repaired=true" >> "$GITHUB_OUTPUT"
 
+  live:
+    name: check the live site on every push
+    needs: restore
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: checkout
+        uses: actions/checkout@v4
+
+      - name: check what a student would actually get
+        id: check
+        continue-on-error: true
+        run: bash scripts/live-check.sh
+
+      - name: open or update the alert issue
+        if: steps.check.outputs.failed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          DETAIL: ${{ steps.check.outputs.detail }}
+        run: bash scripts/live-alert.sh fail "$DETAIL"
+
+      - name: close the alert issue when the site is healthy again
+        if: steps.check.outputs.failed == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: bash scripts/live-alert.sh ok
+
+      - name: fail the run when the check failed
+        if: steps.check.outputs.failed == 'true'
+        env:
+          DETAIL: ${{ steps.check.outputs.detail }}
+        run: |
+          echo "::error::live site check failed:$DETAIL"
+          exit 1
+
   redeploy:
     name: republish the site after a repair
     needs: restore
