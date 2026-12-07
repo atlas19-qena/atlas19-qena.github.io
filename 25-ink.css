@@ -313,3 +313,4 @@ html.ipad-ui[data-theme="dark"] .atl-wrap.qn-on .ink-why-h small{color:#9aa8c2}
 html.ipad-ui[data-theme="dark"] .atl-wrap.qn-on .ink-why-c button{background:#18233b;border-color:#2c3a5a;color:#c9d9f7}
 html.ipad-ui[data-theme="dark"] .atl-wrap.qn-on .ink-why-c button:hover{background:#223052}
 html.ipad-ui[data-theme="dark"] .atl-wrap.qn-on .ink-why-c button.on{background:#e6c88f;border-color:#e6c88f;color:#14284b}
+@media screen{html.ipad-ui .atl-wrap.qn-on>.qn-bar .qn-ao{order:0;flex:none;font-size:13px;font-weight:700;background:#fff;border:1px solid #dfe5f0;border-radius:14px;height:40px;padding:0 12px;color:#2b3a56}html.ipad-ui .atl-wrap.qn-on>.qn-bar .qn-ao[aria-pressed=true]{background:#2f9e5b;color:#fff;border-color:#2f9e5b}html.ipad-ui .atl-wrap.qn-on>.atl-nav.atl-rst{display:flex;max-width:620px;margin-inline:auto;width:100%;box-sizing:border-box}}
