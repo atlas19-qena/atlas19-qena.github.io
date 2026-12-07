@@ -26,7 +26,7 @@
 
   var INDEX = null, LOADED = {}, BOOKFAIL = {}, current = "all", busy = false, PENDING = null;
   /* bump when the books change: the browser keeps a cached index otherwise */
-  var INDEXVER = "2026-12-07f";
+  var INDEXVER = "2026-12-07g";
   var root = null, elChips, elQ, elSend, elOut, elMeta;
 
   /* ---------- text normalisation ---------- */
@@ -65,11 +65,72 @@
   }
 
   /* ---------- books ---------- */
-  function loadJSON(url) {
-    return fetch(url, { cache: "force-cache" }).then(function (r) {
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      return r.json();
+  /* The books are his and they do not change between visits, so they are kept on the device
+     the first time and read from there after that. Keyed by the book version, so a new build
+     replaces them; a missing, broken or blocked cache just means a normal download, and
+     nothing here is ever allowed to hold up a question. */
+  var DB = null, DBN = "atlas-jack-books", ST = "files";
+  function idb() {
+    return new Promise(function (res, rej) {
+      if (DB) return res(DB);
+      if (!window.indexedDB) return rej(new Error("no-idb"));
+      var r;
+      try { r = indexedDB.open(DBN, 1); } catch (e) { return rej(e); }
+      r.onupgradeneeded = function () { var d = r.result; if (!d.objectStoreNames.contains(ST)) d.createObjectStore(ST); };
+      r.onsuccess = function () { DB = r.result; res(DB); };
+      r.onerror = function () { rej(r.error || new Error("idb")); };
+      r.onblocked = function () { rej(new Error("idb-blocked")); };
     });
+  }
+  function idbGet(k) {
+    return idb().then(function (d) {
+      return new Promise(function (res) {
+        var t;
+        try { t = d.transaction(ST, "readonly").objectStore(ST).get(k); } catch (e) { return res(null); }
+        t.onsuccess = function () { res(t.result || null); };
+        t.onerror = function () { res(null); };
+      });
+    }).catch(function () { return null; });
+  }
+  function idbPut(k, v) {
+    return idb().then(function (d) {
+      return new Promise(function (res) {
+        var t;
+        try { t = d.transaction(ST, "readwrite"); t.objectStore(ST).put(v, k); } catch (e) { return res(false); }
+        t.oncomplete = function () { res(true); };
+        t.onerror = function () { res(false); };
+      });
+    }).catch(function () { return false; });
+  }
+  /* a new book version leaves the old copies behind, so they are dropped once the new index
+     is in hand: the device keeps one version of the books, never a pile of them */
+  function idbPrune() {
+    return idb().then(function (d) {
+      return new Promise(function (res) {
+        var keep = "v" + INDEXVER + "/", t;
+        try { t = d.transaction(ST, "readwrite"); } catch (e) { return res(0); }
+        var st = t.objectStore(ST), cur = st.openCursor(), n = 0;
+        cur.onsuccess = function () {
+          var c = cur.result;
+          if (!c) return;
+          if (String(c.key).indexOf(keep) !== 0) { c.delete(); n++; }
+          c.continue();
+        };
+        t.oncomplete = function () { res(n); };
+        t.onerror = function () { res(0); };
+      });
+    }).catch(function () { return 0; });
+  }
+  function cacheKey(url) { return "v" + INDEXVER + "/" + String(url).split("?")[0]; }
+  function loadJSON(url) {
+    var key = cacheKey(url);
+    var net = function () {
+      return fetchT(url, 12000).then(function (r) { return r.json(); });
+    };
+    return idbGet(key).then(function (hit) {
+      if (hit) return hit;
+      return net().then(function (d) { idbPut(key, d); return d; });
+    }).catch(function () { return net(); });
   }
   /* a book that never arrives must not hold the whole answer: every fetch has a clock on it
      and one retry, and a book that still fails simply sits this answer out */
@@ -99,6 +160,22 @@
         });
     };
     return attempt(1);
+  }
+  /* the books arrive on the device one after another while he is reading the answer, so the
+     next question needs no download either. Nothing waits on this. */
+  var WARMING = false;
+  function warmBooks() {
+    if (WARMING || !INDEX) return;
+    WARMING = true;
+    var ids = (INDEX.subjects || []).map(function (s) { return s.id; });
+    var i = 0;
+    var step = function () {
+      if (i >= ids.length) { WARMING = false; return; }
+      var id = ids[i++];
+      if (LOADED[id]) { setTimeout(step, 60); return; }
+      bookChunks(id).then(function () { setTimeout(step, 120); }, function () { setTimeout(step, 400); });
+    };
+    setTimeout(step, 1200);
   }
   function activeBooks() {
     /* the chip is a preference, not a filter: every book is searched and the chosen subject
@@ -2686,6 +2763,8 @@
     buildScreen();
     loadJSON("books/index.json?v=" + INDEXVER).then(function (d) {
       INDEX = d; renderChips();
+      idbPrune();
+      warmBooks();
       if (PENDING) {
         var p = PENDING; PENDING = null;
         if (p.att) { ATTACH = p.att; showAttachChip(); }
