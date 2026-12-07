@@ -56,7 +56,7 @@
   } catch (e) {}
 
   /* a question, an exam, or a list of questions */
-  var Q_SEL = ".atl-q,.atl-qi,.atl-qt,.atl-qh,.atl-qm,.atl-exbox,.atl-exbtns,.atl-ext,.atl-exq,.ex-pg,.ex-sh,.atl-rqrow";
+  var Q_SEL = ".atl-q,.atl-qi,.atl-qt,.atl-exbox,.atl-exbtns,.atl-ext,.atl-exq,.ex-pg,.ex-sh,.atl-rqrow";
 
   function isAdmin() {
     if (ADMIN) return true;
