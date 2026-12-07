@@ -2566,10 +2566,21 @@
   /* the answer cache is keyed on the build too, so a prompt change actually reaches a
      student who has asked the same question before */
   var ANSKEY = "jack.ans." + INDEXVER + "." + (window.JACK_VER || "0");
-  function ansAll() { try { return JSON.parse(localStorage.getItem(ANSKEY) || "{}"); } catch (e) { return {}; } }
+  /* the books' own build id and the set of books go into the key as well: a re-index that
+     swaps a book must not hand a student an old answer just because nobody bumped INDEXVER */
+  function ansBuildSig() {
+    var b = (INDEX && INDEX.built) ? String(INDEX.built) : "nobuild";
+    var ids = ((INDEX && INDEX.subjects) || []).map(function (s) { return s.id; }).sort().join(",");
+    return b + "|" + ids;
+  }
+  function ansKey() { return ANSKEY + "." + ansBuildSig(); }
+  function ansAll() { try { return JSON.parse(localStorage.getItem(ansKey()) || "{}"); } catch (e) { return {}; } }
   function ansGet(k) { var a = ansAll(); return a[k] || null; }
   function ansPut(k, v) {
     try {
+      /* a fallback is never stored: the answer did not come through, so nothing may be
+         served in its place later; the moment the model is back the real answer lands */
+      if (!v || !v.t || String(v.t).indexOf(T().errHeld) >= 0) return;
       var a = ansAll(), ks = Object.keys(a);
       a[k] = v;
       if (ks.length > 23) {
