@@ -8,7 +8,7 @@
 
 const BASE = Deno.env.get("WATCH_BASE") ?? "https://atlas19-qena.github.io";
 const REPO = Deno.env.get("WATCH_REPO") ?? "atlas19-qena/atlas19-qena.github.io";
-const GH = Deno.env.get("ALERT_GH_TOKEN") ?? "";
+let GH = Deno.env.get("ALERT_GH_TOKEN") ?? "";
 const SB_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SB_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const TITLE = "Live site check failed";
@@ -70,10 +70,24 @@ async function beat(row: Record<string, unknown>) {
   }
 }
 
+// the alert token lives in watch_cfg, not in this file and not in an env var:
+// one short insert puts it there, and only the service role can read it
+async function loadToken() {
+  if (GH || !SB_URL || !SB_KEY) return;
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/watch_cfg?k=eq.gh_token&select=v`, {
+      headers: { apikey: SB_KEY, authorization: `Bearer ${SB_KEY}` },
+    });
+    const rows = await r.json();
+    if (Array.isArray(rows) && rows[0]?.v) GH = rows[0].v;
+  } catch (_e) {}
+}
+
 Deno.serve(async (req) => {
   const url = new URL(req.url);
   const force = url.searchParams.get("force") === "1";
   const started = new Date().toISOString();
+  await loadToken();
 
   const root = await get(`${BASE}/`);
   const fails: string[] = [];
