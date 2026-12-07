@@ -438,6 +438,8 @@
       thinking: "Looking through the books…",
       still: "Still on it, some pages are slow to read…",
       nopeBody: "That one's not in the books you've uploaded, and I'm not going to make it up. Try wording it the way the book would, or pick another subject.",
+      nopeMention: "The book mentions it, it just does not cover that",
+      mentionBody: "The word %T does appear in %B on page %P, but what you asked is not explained there. Ask about what that page actually covers.",
       blurry: "The page that covers this scanned badly, so I can't read enough of it to answer. Try another part of the chapter.",
       cross: "Heads up: this came from %B, not from %S.",
       retry: "Try again",
@@ -511,6 +513,8 @@
       thinking: "بيدور في الكتب…",
       still: "لسه بيدور، فيه صفحات بتبقى بطيئة…",
       nopeBody: "الحتة دي مش في الكتب اللي مرفوعة، وأنا مش هخترعلك. جرّب تصيغها زي ما الكتاب بيقول، أو اختار مادة تانية.",
+      nopeMention: "الكتب بتذكرها، بس مش بتشرحها",
+      mentionBody: "كلمة %T موجودة في %B صفحة %P، بس اللي انت سألت عنه مش متشرح هناك. اسألني عن اللي الصفحة دي بتقوله فعلاً.",
       blurry: "الصفحة اللي بتغطي السؤال دي سكانها وحش، فمش قادر أقراها كويس. جرّب حتة تانية من الفصل.",
       cross: "خد بالك: الإجابة دي من %B، مش من %S.",
       retry: "جرّب تاني",
@@ -2536,12 +2540,19 @@
     scrollEnd(d);
   }
   var NOPE = "Not in the books";
-  function showNope(d, blurry) {
+  function showNope(d, blurry, mention) {
     jkState("notfound");
     var cf = cardFace();
     if (cf) { cf.classList.remove("jk-live"); loopFace(cf, "nope"); }
     var hn = headFace(); if (hn) loopFace(hn, "nope");
     if (blurry) { setAns(d, '<b class="jk-nope">' + T().nope + '</b><br>' + T().blurry); return; }
+    /* the topic is named somewhere in the books but not answered: say that, with the page */
+    if (mention && mention.term) {
+      var body = String(T().mentionBody || T().nopeBody)
+        .replace("%T", mention.term).replace("%B", mention.book || mention.id).replace("%P", String(mention.p));
+      setAns(d, '<b class="jk-nope">' + T().nopeMention + '</b><br>' + body);
+      return;
+    }
     setAns(d, '<b class="jk-nope">' + T().nope + '</b><br>' + T().nopeBody);
   }
   function showErr(d, msg, retry) {
@@ -2850,7 +2861,7 @@
       }
       if (!att && !fu && (!r.hits.length || (r.top || 0) < MINSCORE || r.weak)) {
         if (nWords(q) <= 3) { showVague(d); done(); return; }
-        showNope(d); done(); return;
+        showNope(d, false, r.mention); done(); return;
       }
       if (!att && !fu && (r.bad || 0) > 0.4 && (r.top || 0) < MINSCORE * 1.6) { showNope(d, true); done(); return; }
       /* "which page" needs no model and no key: the passages are already in hand */

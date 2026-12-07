@@ -748,6 +748,48 @@ async function embedOne(text: string) {
     return Array.isArray(v) ? v : null;
   } catch { return null; }
 }
+/* the words the student actually named, English as typed and Arabic through the glossary
+   the page already ships, so "البلهارسيا" can be found in the text as "schistosoma" */
+function qTerms(q: string) {
+  const FRAME: Record<string, number> = {};
+  "symptoms symptom signs treatment therapy causes cause diagnosis complications transmission prevention types stages meaning difference explain definition mechanism clinical features management drugs dose effect picture manifestations metabolism role function".split(" ").forEach((w) => { FRAME[w] = 1; });
+  const out: string[] = [];
+  String(q || "").toLowerCase().replace(/[^a-z0-9\s-]/g, " ").split(/\s+/).forEach((w) => {
+    if (w.length >= 5 && !FRAME[w]) out.push(w);
+  });
+  const gloss: any = (window as any).ATLAS_GLOSSARY || {};
+  String(q || "").split(/\s+/).forEach((tok) => {
+    const k = tok.replace(/[^\u0600-\u06ff]/g, "");
+    const hit = k ? (gloss[k] || gloss[tok]) : "";
+    if (hit) String(hit).split(" ").forEach((w: string) => { if (w.length >= 4) out.push(w.toLowerCase()); });
+  });
+  return Array.from(new Set(out)).slice(0, 12);
+}
+/* a topic the books do not cover is one thing; a topic they mention in passing is another.
+   This finds the book and page that at least carry the term, so the answer can say so. */
+function findMention(q: string) {
+  const terms = qTerms(q);
+  if (!terms.length) return null;
+  const perBook: Record<string, { n: number; p: number; term: string }> = {};
+  for (const c of allChunks()) {
+    const t = String(c.t || "").toLowerCase();
+    for (const w of terms) {
+      if (t.indexOf(w) < 0) continue;
+      const b = perBook[c.id] || { n: 0, p: c.p, term: w };
+      b.n++;
+      if (c.p < b.p) b.p = c.p;
+      b.term = w;
+      perBook[c.id] = b;
+      break;
+    }
+  }
+  let best = "", bestN = 0;
+  for (const k in perBook) if (perBook[k].n > bestN) { best = k; bestN = perBook[k].n; }
+  if (!best) return null;
+  const sub = (INDEX.subjects || []).find((x: any) => x.id === best);
+  return { id: best, book: sub ? String(sub.book || sub.name || best) : best, p: perBook[best].p, term: perBook[best].term, n: bestN };
+}
+
 async function loadVec(): Promise<VecSet | null> {
   if (VEC) return VEC;
   if (VEC_JOB) return VEC_JOB;
@@ -1195,7 +1237,7 @@ Deno.serve(async (req) => {
                score high, so term evidence stays in the keyword path for that. */
             const cut = 0.7;
             if (ranked.length && ranked[0].score < cut) {
-              vres = { hits: [], total: scored.length, top: ranked[0].score, weak: true, bad: 0, missing: true };
+              vres = { hits: [], total: scored.length, top: ranked[0].score, weak: true, bad: 0, missing: true, mention: findMention(q) };
             } else if (ranked.length) {
               vres = { hits: ranked, total: scored.length, top: ranked[0].score, weak: false, bad: 0 };
             }
@@ -1222,6 +1264,7 @@ Deno.serve(async (req) => {
       bad: r.bad || 0,
       mode: vres ? "vec" : "kw",
       vecN: VEC ? VEC.keys.length : 0,
+      mention: (vres && vres.mention) || null,
       routed: ROUTED || null,
       routeSaid: ROUTE_SAID || null,
       routedBack,
