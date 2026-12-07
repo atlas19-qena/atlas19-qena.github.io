@@ -19,7 +19,18 @@
   var HIDE_PREFIX = ["quiz:", "mist:", "qed:", "pg:", "part:", "sub:"];
   var HIDE_EXACT = ["mqz", "exam", "exams", "prac", "mod", "mid", "v3", "v3mid", "pcq", "srch",
     "rsl", "prog", "rnd", "rmod", "rsub", "rtype", "mist", "sections", "files", "reports", "hinbox"];
-  var VER = "20261208q";
+  var VER = "20261208r";
+  /* ---- the switch ----
+     Off means Jack is off the public site: no circle, no panel, nothing a student can reach.
+     Every file stays where it is, the function and the books stay where they are, and turning
+     him back on is this one line plus a version bump. Our own testing goes through the test
+     path, which needs the admin session as well: add ?jk=test to the address.
+     A student who types the test path still gets nothing, because isAdmin() is checked first. */
+  var ON = false;
+  function testPath() {
+    try { return /[?&#]jk=test\b/.test(location.search + location.hash); } catch (e) { return false; }
+  }
+  function enabled() { return ON || (testPath() && isAdmin()); }
   var KEY = "atlas.jack.pos", ix = 0, fab = null, sheet = null, hidden = false, cycle = null, tok = 0;
 
   /* ---- the function is kept warm before the first question ----
@@ -113,6 +124,7 @@
   function view() { return ""; }
   function isQuestion(v) { return onQuestionScreen(); }
   function show() {
+    if (!enabled()) return false;
     if (!isAdmin()) return false;
     if (!rendered()) return false;
     if (onQuestionScreen()) return false;
@@ -279,6 +291,7 @@
     document.body.appendChild(sheet);
   }
   function openSheet() {
+    if (!enabled()) return;
     warm(false);
     if (window.ATLASK && window.ATLASK.open) { window.ATLASK.open(); return; }
     loadAsk().then(function () {
