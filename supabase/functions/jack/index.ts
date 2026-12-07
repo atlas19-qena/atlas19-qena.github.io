@@ -712,7 +712,7 @@ function allChunks() {
   const out: any[] = [];
   Object.keys(LOADED).sort().forEach((id) => {
     (LOADED[id] || []).forEach((c: any, i: number) => {
-      out.push({ k: `${id}|${i}`, id, p: c.p, t: String(c.t || "") });
+      out.push({ k: `${id}|${i}`, id, p: c.p, t: String(c.t || ""), dmg: !!c.damaged });
     });
   });
   return out;
@@ -797,19 +797,24 @@ function findMention(q: string) {
     if (n && n < pickN) { pickN = n; pick = w; }
   }
   if (!pick) return null;
-  const perBook: Record<string, { n: number; p: number; term: string }> = {};
+  const perBook: Record<string, { n: number; p: number; cp: number; term: string }> = {};
   for (const c of all) {
     if (String(c.t || "").toLowerCase().indexOf(pick) < 0) continue;
-    const b = perBook[c.id] || { n: 0, p: c.p, term: pick };
+    const b = perBook[c.id] || { n: 0, p: c.p, cp: 0, term: pick };
     b.n++;
     if (c.p < b.p) b.p = c.p;
+    /* where the term sits on a page that can actually be read: that page is the one named */
+    if (!c.dmg && (!b.cp || c.p < b.cp)) b.cp = c.p;
     perBook[c.id] = b;
   }
   let best = "", bestN = 0;
   for (const k in perBook) if (perBook[k].n > bestN) { best = k; bestN = perBook[k].n; }
   if (!best) return null;
   const sub = (INDEX.subjects || []).find((x: any) => x.id === best);
-  return { id: best, book: sub ? String(sub.book || sub.name || best) : best, p: perBook[best].p, term: perBook[best].term, n: bestN };
+  const bp = perBook[best];
+  /* dmg: the only pages carrying this term are ones the scan mangled. The answer then says
+     where it is and that the page is unclear, instead of staying silent or citing it. */
+  return { id: best, book: sub ? String(sub.book || sub.name || best) : best, p: bp.cp || bp.p, term: bp.term, n: bestN, dmg: !bp.cp };
 }
 
 async function loadVec(): Promise<VecSet | null> {
@@ -907,7 +912,9 @@ function activeBooks() {
     if (!allTerms.length) return Promise.resolve({ hits: [], total: 0 });
     var nq = norm(q);
     return Promise.all(activeBooks().map(function (id) {
-      return bookChunks(id).then(function (ch) { return ch.map(function (c) { return { id: id, p: c.p, t: c.t }; }); });
+      /* a page the scan mangled is not evidence: it never enters the keyword pool, so it can
+         never be cited. findMention still sees it, and says the page is unclear instead. */
+      return bookChunks(id).then(function (ch) { return ch.filter(function (c) { return !c.damaged; }).map(function (c) { return { id: id, p: c.p, t: c.t }; }); });
     })).then(function (groups) {
       var all = []; groups.forEach(function (g) { all = all.concat(g); });
       if (!all.length) return { hits: [], total: 0, net: Object.keys(BOOKFAIL).length > 0 };
@@ -1242,6 +1249,9 @@ Deno.serve(async (req) => {
             for (let i = 0; i < vs.keys.length; i++) {
               const v = vs.q[i];
               if (!v.length || !byK[vs.keys[i]]) continue;
+              /* a garbled page is in the index, but it is never a citation: skip it here, at
+                 scoring time, so it cannot reach the top 24 or the four sent back */
+              if (byK[vs.keys[i]].dmg) continue;
               const sc = vs.sc[i];
               let d = 0;
               const n = Math.min(v.length, qv.length);

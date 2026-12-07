@@ -440,6 +440,7 @@
       nopeBody: "That one's not in the books you've uploaded, and I'm not going to make it up. Try wording it the way the book would, or pick another subject.",
       nopeMention: "The book mentions it, it just does not cover that",
       mentionBody: "The word %T does appear in %B on page %P, but what you asked is not explained there. Ask about what that page actually covers.",
+      mentionDmg: "The word %T does appear in %B on page %P, but that page came out of the scan garbled, so I will not cite it. Ask me about another part of that chapter.",
       blurry: "The page that covers this scanned badly, so I can't read enough of it to answer. Try another part of the chapter.",
       cross: "Heads up: this came from %B, not from %S.",
       retry: "Try again",
@@ -515,6 +516,7 @@
       nopeBody: "الحتة دي مش في الكتب اللي مرفوعة، وأنا مش هخترعلك. جرّب تصيغها زي ما الكتاب بيقول، أو اختار مادة تانية.",
       nopeMention: "الكتب بتذكرها، بس مش بتشرحها",
       mentionBody: "كلمة %T موجودة في %B صفحة %P، بس اللي انت سألت عنه مش متشرح هناك. اسألني عن اللي الصفحة دي بتقوله فعلاً.",
+      mentionDmg: "كلمة %T موجودة في %B صفحة %P، بس الصفحة دي سكانها مش واضح فمش هستشهد بيها. اسألني عن حتة تانية في نفس الفصل.",
       blurry: "الصفحة اللي بتغطي السؤال دي سكانها وحش، فمش قادر أقراها كويس. جرّب حتة تانية من الفصل.",
       cross: "خد بالك: الإجابة دي من %B، مش من %S.",
       retry: "جرّب تاني",
@@ -2549,7 +2551,7 @@
     if (blurry) { setAns(d, '<b class="jk-nope">' + T().nope + '</b><br>' + T().blurry); return; }
     /* the topic is named somewhere in the books but not answered: say that, with the page */
     if (mention && mention.term) {
-      var body = String(T().mentionBody || T().nopeBody)
+      var body = String((mention.dmg && T().mentionDmg) || T().mentionBody || T().nopeBody)
         .replace("%T", mention.term).replace("%B", mention.book || mention.id).replace("%P", String(mention.p));
       setAns(d, '<b class="jk-nope">' + T().nopeMention + '</b><br>' + body);
       return;
