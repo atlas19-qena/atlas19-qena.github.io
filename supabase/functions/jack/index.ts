@@ -683,6 +683,102 @@ var current = "all";
 var ROUTED = "";
 /* what the router answered, so a wrong route can be read rather than guessed at */
 var ROUTE_SAID = "";
+/* ---------------------------------------------------------------- vectors
+   Meaning, not letters. Every chunk is embedded once with gemini-embedding-001 and the
+   vectors are kept in the bucket beside the text; a question is embedded the same way and
+   matched by cosine. The keyword search stays as the fallback for a cold or empty index. */
+const EMB_MODEL = "gemini-embedding-001";
+const EMB_DIM = 3072;
+const EMB_PARTS = 12;
+type VecSet = { dim: number; keys: string[]; sc: number[]; q: Int8Array[]; byKey: Record<string, any> };
+let VEC: VecSet | null = null;
+let VEC_JOB: Promise<VecSet | null> | null = null;
+
+function b64enc(bytes: Uint8Array) {
+  let s = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000) as any);
+  }
+  return btoa(s);
+}
+function b64dec(t: string) {
+  const bin = atob(t);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+/* every chunk in one stable order: book id, then position in the book */
+function allChunks() {
+  const out: any[] = [];
+  Object.keys(LOADED).sort().forEach((id) => {
+    (LOADED[id] || []).forEach((c: any, i: number) => {
+      out.push({ k: `${id}|${i}`, id, p: c.p, t: String(c.t || "") });
+    });
+  });
+  return out;
+}
+async function embCall(key: string, path: string, payload: any) {
+  const r = await fetch(`${GEMINI_BASE}/models/${EMB_MODEL}:${path}?key=${encodeURIComponent(key)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const j: any = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`${path} ${r.status} ${JSON.stringify(j).slice(0, 160)}`);
+  return j;
+}
+function quant(v: number[]) {
+  let m = 0;
+  for (const x of v) m = Math.max(m, Math.abs(x));
+  if (!m) return { s: 0, q: new Int8Array(v.length) };
+  const q = new Int8Array(v.length);
+  for (let i = 0; i < v.length; i++) q[i] = Math.max(-127, Math.min(127, Math.round((v[i] / m) * 127)));
+  return { s: m, q };
+}
+async function embedOne(text: string) {
+  const key = Deno.env.get("GEMINI_KEY_1") || Deno.env.get("GEMINI_KEY_2");
+  if (!key) return null;
+  try {
+    const j = await embCall(key, "embedContent", {
+      model: `models/${EMB_MODEL}`,
+      content: { parts: [{ text: text.slice(0, 2000) }] },
+      taskType: "RETRIEVAL_QUERY",
+    });
+    const v = j?.embedding?.values;
+    return Array.isArray(v) ? v : null;
+  } catch { return null; }
+}
+async function loadVec(): Promise<VecSet | null> {
+  if (VEC) return VEC;
+  if (VEC_JOB) return VEC_JOB;
+  VEC_JOB = (async () => {
+    const keys: string[] = [], sc: number[] = [], q: Int8Array[] = [];
+    let dim = 0;
+    for (let i = 0; i < EMB_PARTS; i++) {
+      const t = await bucketGet(`v2/emb/p${i}.json`);
+      if (!t) continue;
+      try {
+        const part = JSON.parse(t);
+        dim = part.dim || dim;
+        for (const it of part.items || []) {
+          keys.push(String(it.k));
+          sc.push(Number(it.s) || 0);
+          q.push(new Int8Array(b64dec(String(it.v || ""))));
+        }
+      } catch { /* a broken part is skipped */ }
+    }
+    if (!keys.length) return null;
+    const set: VecSet = { dim, keys, sc, q, byKey: {} };
+    VEC = set;
+    return set;
+  })();
+  try {
+    return await VEC_JOB;
+  } finally {
+    VEC_JOB = null;
+  }
+}
+
 var LOADED: Record<string, any[]> = {};
 var BOOKFAIL: Record<string, number> = {};
 var INDEX: any = { subjects: [] };
@@ -1049,7 +1145,41 @@ Deno.serve(async (req) => {
         }
       } catch { /* routing is an improvement, never a requirement */ }
     }
-    let r: any = await retrieve(q);
+    /* meaning first: cosine over the embedded chunks. The router no longer chooses the book,
+       it lifts a near-equal candidate from the book it named. Keywords remain the fallback. */
+    let vres: any = null;
+    if (body.vec !== false) {
+      try {
+        const vs = await loadVec();
+        if (vs) {
+          const qv = await embedOne(q);
+          if (qv) {
+            const byK: Record<string, any> = {};
+            allChunks().forEach((c) => { byK[c.k] = c; });
+            let qn = 0;
+            for (const x of qv) qn += x * x;
+            qn = Math.sqrt(qn) || 1;
+            const scored: { k: string; s: number }[] = [];
+            for (let i = 0; i < vs.keys.length; i++) {
+              const v = vs.q[i];
+              if (!v.length || !byK[vs.keys[i]]) continue;
+              const sc = vs.sc[i];
+              let d = 0;
+              const n = Math.min(v.length, qv.length);
+              for (let j = 0; j < n; j++) d += (v[j] / 127) * sc * qv[j];
+              scored.push({ k: vs.keys[i], s: d / qn });
+            }
+            scored.sort((a, b) => b.s - a.s);
+            const ranked = scored.slice(0, 24).map((x) => {
+              const c = byK[x.k];
+              return { c: { id: c.id, p: c.p, t: c.t }, score: x.s * (ROUTED && c.id === ROUTED ? 1.12 : 1) };
+            }).sort((a, b) => b.score - a.score).slice(0, MAXC);
+            if (ranked.length) vres = { hits: ranked, total: scored.length, top: ranked[0].score, weak: false, bad: 0 };
+          }
+        }
+      } catch { /* vectors are an improvement, never a requirement */ }
+    }
+    let r: any = vres || await retrieve(q);
     /* a routed book that holds nothing is worse than no route at all: search everywhere */
     let routedBack: string | null = null;
     if (ROUTED && !(r.hits || []).length) {
@@ -1066,6 +1196,7 @@ Deno.serve(async (req) => {
       top: r.top || 0,
       weak: !!r.weak,
       bad: r.bad || 0,
+      mode: vres ? "vec" : "kw",
       routed: ROUTED || null,
       routeSaid: ROUTE_SAID || null,
       routedBack,
@@ -1196,6 +1327,45 @@ Deno.serve(async (req) => {
       out.push({ model: GROQ_MODEL, provider: "groq", ttft, total: Date.now() - a, chars, text: text.slice(0, 400), error: err || undefined });
     }
     return json(200, { ms: Date.now() - t0, current: GEMINI_MODEL, keys: { gemini: keys.length, groq: !!gk }, results: out });
+  }
+
+  if (body.action === "embedSlice") {
+    const t0 = Date.now();
+    const books = await loadBooks();
+    INDEX = books.index;
+    LOADED = books.chunks;
+    const all = allChunks();
+    const from = Math.max(0, Number(body.from || 0));
+    const size = Math.min(120, Math.max(1, Number(body.size || 100)));
+    const slice = all.slice(from, from + size);
+    if (!slice.length) return json(400, { error: "past the end", total: all.length });
+    const key = Deno.env.get("GEMINI_KEY_1") || Deno.env.get("GEMINI_KEY_2");
+    if (!key) return json(503, { error: "no gemini key" });
+    let j: any = null;
+    try {
+      j = await embCall(key, "batchEmbedContents", {
+      requests: slice.map((c: any) => ({
+        model: `models/${EMB_MODEL}`,
+        content: { parts: [{ text: c.t.slice(0, 2000) }] },
+        taskType: "RETRIEVAL_DOCUMENT",
+      })),
+    });
+    } catch (e) {
+      return json(200, { from, error: e instanceof Error ? e.message : String(e), ms: Date.now() - t0 });
+    }
+    const embs = j.embeddings || [];
+    const items: any[] = [];
+    let dim = 0;
+    embs.forEach((e: any, i: number) => {
+      const v = e?.values;
+      if (!Array.isArray(v) || !slice[i]) return;
+      dim = v.length;
+      const { s, q } = quant(v);
+      items.push({ k: slice[i].k, s, v: b64enc(new Uint8Array(q.buffer)) });
+    });
+    const part = Math.floor(from / size);
+    const ok = await bucketPut(`v2/emb/p${part}.json`, JSON.stringify({ from, dim, items }));
+    return json(200, { from, got: items.length, dim, part, ok, total: all.length, ms: Date.now() - t0 });
   }
 
   if (body.action === "books") {
