@@ -2,26 +2,6 @@
 (function () {
   "use strict";
   var CFG = window.ATLAS_ASK || {};
-  /* a list of keys, not one: when a key runs out of quota or is rejected, the next one takes
-     over and the request after that starts from wherever the list landed */
-  if (window.ATLAS_ASK_LOCAL) {
-    var LK = window.ATLAS_ASK_LOCAL;
-    if (LK.keys && LK.keys.length) CFG.keys = LK.keys;
-    if (LK.key) CFG.key = LK.key;
-    if (LK.groqKeys && LK.groqKeys.length) CFG.groqKeys = LK.groqKeys;
-    if (LK.groqKey) CFG.groqKey = LK.groqKey;
-  }
-  function gemKeys() {
-    var l = (CFG.keys || []).filter(Boolean);
-    if (!l.length && CFG.key) l = [CFG.key];
-    return l;
-  }
-  function groqKeys() {
-    var l = (CFG.groqKeys || []).filter(Boolean);
-    if (!l.length && CFG.groqKey) l = [CFG.groqKey];
-    return l;
-  }
-  var KEYI = 0, GKEYI = 0;
   var MAXC = CFG.maxChunks || 6, MINSCORE = (CFG.minScore == null ? 0.9 : CFG.minScore);
 
   var INDEX = null, LOADED = {}, BOOKFAIL = {}, current = "all", busy = false, PENDING = null;
@@ -1186,149 +1166,6 @@
   }
 
   /* ---------- api ---------- */
-  /* a request that hangs must fail rather than spin: 30s and it is cut */
-  function hardFetch(url, opts) {
-    if (!window.AbortController) return fetch(url, opts);
-    var ac = new AbortController();
-    /* the stream answers with headers almost at once; a call that has not even answered by
-       15 s is stalled, and waiting 30 s only delays the next key */
-    var t = setTimeout(function () { ac.abort(); }, 6000);
-    var o = {}; for (var k in opts) o[k] = opts[k];
-    o.signal = ac.signal;
-    return fetch(url, o).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; });
-  }
-  /* the streamed endpoint can stall while the plain one answers straight away: same prompt,
-     same key, one response, handed to the same sink so the answer still appears */
-  function callGeminiPlain(model, p, ki) {
-    var keys = gemKeys();
-    var use = keys[ki == null ? (KEYI % Math.max(1, keys.length)) : ki] || CFG.key;
-    var url = (CFG.endpoint || "https://generativelanguage.googleapis.com/v1beta") +
-      "/models/" + model + ":generateContent?key=" + encodeURIComponent(use);
-    var body = {
-      system_instruction: { parts: [{ text: p.sys }] },
-      contents: [{ role: "user", parts: p.img ? [{ text: p.user }, { inline_data: { mime_type: p.img.mime, data: p.img.b64 } }] : [{ text: p.user }] }],
-      generationConfig: { temperature: 0.25, topP: 0.95, maxOutputTokens: 4096 }
-    };
-    return hardFetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
-      .then(function (res) {
-        if (!res.ok) return res.text().then(function (t) { var e = new Error("HTTP " + res.status); e.status = res.status; e.body = t; throw e; });
-        return res.json().then(function (j) {
-          var parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
-          return parts.map(function (x) { return x.text || ""; }).join("");
-        });
-      });
-  }
-
-  function callGemini(model, p, onDelta, ki) {
-    var keys = gemKeys();
-    var use = keys[ki == null ? (KEYI % Math.max(1, keys.length)) : ki] || CFG.key;
-    var url = (CFG.endpoint || "https://generativelanguage.googleapis.com/v1beta") +
-      "/models/" + model + ":streamGenerateContent?alt=sse&key=" + encodeURIComponent(use);
-    var body = {
-      system_instruction: { parts: [{ text: p.sys }] },
-      contents: [{ role: "user", parts: p.img ? [{ text: p.user }, { inline_data: { mime_type: p.img.mime, data: p.img.b64 } }] : [{ text: p.user }] }],
-      generationConfig: { temperature: 0.25, topP: 0.95, maxOutputTokens: 4096 }
-    };
-    return hardFetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
-      .then(function (res) {
-        if (!res.ok) {
-          return res.text().then(function (t) {
-            var e = new Error("HTTP " + res.status); e.status = res.status; e.body = t; throw e;
-          });
-        }
-        if (!res.body || !res.body.getReader) {
-          return res.json().then(function (j) {
-            var txt = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts || [])
-              .map(function (x) { return x.text || ""; }).join("");
-            onDelta(txt); return txt;
-          });
-        }
-        var reader = res.body.getReader(), dec = new TextDecoder(), buf = "", all = "";
-        function pump() {
-          return reader.read().then(function (r) {
-            if (r.done) return all;
-            buf += dec.decode(r.value, { stream: true });
-            var lines = buf.split("\n"); buf = lines.pop();
-            lines.forEach(function (ln) {
-              ln = ln.trim();
-              if (ln.indexOf("data:") !== 0) return;
-              var js = ln.slice(5).trim();
-              if (!js || js === "[DONE]") return;
-              try {
-                var o = JSON.parse(js);
-                var parts = (o.candidates && o.candidates[0] && o.candidates[0].content && o.candidates[0].content.parts) || [];
-                var t = parts.map(function (x) { return x.text || ""; }).join("");
-                if (t) { all += t; onDelta(t); }
-              } catch (e) { /* ignore keep-alive junk */ }
-            });
-            return pump();
-          });
-        }
-        return pump();
-      });
-  }
-
-  function callGroq(p, onDelta) {
-    var url = CFG.groqEndpoint || "https://api.groq.com/openai/v1/chat/completions";
-    var body = {
-      model: CFG.groqModel || "llama-3.3-70b-versatile",
-      stream: true, temperature: 0.25, max_tokens: 4096,
-      messages: [{ role: "system", content: p.sys }, { role: "user", content: p.user }]
-    };
-    return hardFetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + (groqKeys()[GKEYI % Math.max(1, groqKeys().length)] || "") },
-      body: JSON.stringify(body)
-    }).then(function (res) {
-      if (!res.ok) return res.text().then(function (t) { var e = new Error("HTTP " + res.status); e.status = res.status; e.body = t; throw e; });
-      if (!res.body || !res.body.getReader) {
-        return res.json().then(function (j) {
-          var txt = (((j.choices || [])[0] || {}).message || {}).content || "";
-          onDelta(txt); return txt;
-        });
-      }
-      var reader = res.body.getReader(), dec = new TextDecoder(), buf = "", all = "";
-      function pump() {
-        return reader.read().then(function (r) {
-          if (r.done) return all;
-          buf += dec.decode(r.value, { stream: true });
-          var lines = buf.split("\n"); buf = lines.pop();
-          lines.forEach(function (ln) {
-            ln = ln.trim();
-            if (ln.indexOf("data:") !== 0) return;
-            var js = ln.slice(5).trim();
-            if (!js || js === "[DONE]") return;
-            try {
-              var o = JSON.parse(js);
-              var t = (((o.choices || [])[0] || {}).delta || {}).content || "";
-              if (t) { all += t; onDelta(t); }
-            } catch (e) { /* keep-alive */ }
-          });
-          return pump();
-        });
-      }
-      return pump();
-    });
-  }
-
-  /* ---------- the edge function ----------
-     No key lives in this page any more. Every question goes to the project's `jack`
-     function, which checks the signed-in account is an admin, then calls the model with
-     the keys it holds. The page sends the same name + pin the app signs in with. */
-  function jackAuth() {
-    try {
-      var prof = JSON.parse(localStorage.getItem("atlas.profiles") || "{}");
-      var cur = localStorage.getItem("atlas.cur") || "";
-      var pr = prof[cur];
-      if (pr && pr.name && pr.dh) return { name: pr.name, pin: pr.dh };
-    } catch (e) {}
-    return null;
-  }
-  function ready() { return !!(CFG.fn && CFG.pub && jackAuth()); }
-  /* the local engine is only for a build with no function configured. A visitor is never
-     quietly sent down it: the books stay on the server, and a failure is said out loud. */
-  function offlineMode() { return !(CFG.fn && CFG.pub); }
-
   function callJack(p, onDelta) {
     var a = jackAuth();
     if (!a) { var ne = new Error("nosession"); ne.status = 401; return Promise.reject(ne); }
@@ -1389,51 +1226,6 @@
       LASTROUTE = j.routed || "";
       return { hits: hits, total: j.total || 0, top: j.top || 0, weak: !!j.weak, bad: j.bad || 0,
         mention: j.mention || null, routed: j.routed || null, server: true, ms: j.ms || 0 };
-    });
-  }
-
-  /* the old direct path, kept only for its shape; nothing calls it now */
-  function runModelDirect(p, onDelta) {
-    var list = [CFG.model || "gemini-3.5-flash"].concat(CFG.fallbackModels || []);
-    var keys = gemKeys();
-    if (!keys.length) { var ne = new Error("nokey"); ne.status = 401; return Promise.reject(ne); }
-    var lastErr = null;
-    /* every model is tried with every key: a key that is out of quota moves the list on for
-       the next request too, so a dead key costs one attempt and then stops being used */
-    function tryKey(mi, k) {
-      if (k >= keys.length) return Promise.reject(lastErr || new Error("nokeys"));
-      var idx = (KEYI + k) % keys.length;
-      return callGemini(list[mi], p, onDelta, idx).catch(function (e) {
-        lastErr = e;
-        var quota = e.status === 401 || e.status === 403 || e.status === 429;
-        var transient = !e.status || e.status >= 500;
-        if (quota) KEYI = (idx + 1) % keys.length;
-        try { if (onDelta.reset) onDelta.reset(); } catch (_) {}
-        if (transient && k === 0 && keys.length === 1) {
-          return new Promise(function (r) { setTimeout(r, 700); }).then(function () { return tryKey(mi, 1); });
-        }
-        return tryKey(mi, k + 1);
-      });
-    }
-    function tryModel(mi) {
-      return tryKey(mi, 0).catch(function (e) {
-        if (mi + 1 < list.length) return tryModel(mi + 1);
-        throw e;
-      });
-    }
-    return tryModel(0).catch(function (e) {
-      /* every streamed attempt stalled or failed: one plain call, same model, before moving on */
-      return callGeminiPlain(list[0], p, 0).then(function (txt) {
-        if (!txt || !txt.trim()) throw e;
-        try { if (onDelta.reset) onDelta.reset(); } catch (_) {}
-        onDelta(txt);
-        return txt;
-      }).catch(function () {
-      /* the backup model has no eyes: a picture never gets a made-up answer from it */
-      if (!groqKeys().length || p.img) throw e;
-      try { if (onDelta.reset) onDelta.reset(); } catch (_) {}
-      return callGroq(p, onDelta).catch(function (e2) { e2.groq = true; throw e2; });
-      });
     });
   }
 
@@ -2919,21 +2711,34 @@
         if (/^image\//.test(att.mime) || att.mime === "application/pdf") p.img = { mime: att.mime, b64: att.b64 };
       }
       var acc = "", paras = 0, stalled = false;
-      /* a stream that never starts must not leave him sitting silent: if no token has arrived
-         by the time the first attempts should have answered, he says so and offers a retry */
-      /* a first token that has not come in 55 s is a slow call, not a dead network: the old
-         30 s cap fired on a healthy but slow stream and told the student the service was
-         unreachable, which was both wrong and unretryable. Slow is said as slow, and the
-         cap now sits above the worst first-token time seen on this model. */
-      var WATCH = setTimeout(function () {
-        if (acc.trim()) return;
+      /* a stream that never starts must not leave him sitting silent, and a first token that has
+         not come in time is a slow call, not a dead network: the old 30 s cap fired on a healthy
+         but slow stream, told the student the service was unreachable, and gave up. Now the first
+         stall is retried silently, and only a second one is reported, as slow. */
+      var gen = 0, retried = false, WATCH = null;
+      function armWatch(ms) { clearTimeout(WATCH); WATCH = setTimeout(onStall, ms); }
+      function onStall() {
+        if (acc.trim() || stalled) return;
+        if (!retried) {
+          /* nothing came back: run the same call again without saying so, keep the progress line
+             up, and let the abandoned attempt's late tokens fall on the floor */
+          retried = true;
+          gen++;
+          acc = ""; paras = 0;
+          setAns(d, "");
+          jkState("read");
+          armWatch(45000);
+          attempt();
+          return;
+        }
         stalled = true;
         jkState("notfound");
         showErr(d, T().errSlow, true);
         done();
-      }, 55000);
+      }
+      function sinkFor(g) {
       var sink = function (t) {
-        if (stalled) return;
+        if (stalled || g !== gen) return;
         acc += t;
         jkState("answer");
         anim(cardFace(), "jk-live", 0);
@@ -2944,11 +2749,15 @@
         var n = (acc.match(/\n\s*\n|\n\s*[-\u2022]/g) || []).length;
         if (n > paras) { paras = n; anim(cardFace(), "jk-beat", 320); }
       };
-      sink.reset = function () { if (stalled) return; acc = ""; paras = 0; setAns(d, ""); };
+      sink.reset = function () { if (stalled || g !== gen) return; acc = ""; paras = 0; setAns(d, ""); };
+      return sink;
+      }
+      function attempt() {
+      var g = gen, sink = sinkFor(g);
       runModel(p, sink)
         .then(function (full) {
+          if (stalled || g !== gen) return;
           clearTimeout(WATCH);
-          if (stalled) return;
           acc = full || acc;
           if (!acc.trim()) { showErr(d, T().errEmpty, true); return; }
           var nopeHit = norm(acc).indexOf(norm(NOPE)) >= 0 || acc.indexOf("\u0645\u0634 \u0645\u0648\u062c\u0648\u062f \u0641\u064a \u0627\u0644\u0643\u062a\u0628") >= 0;
@@ -2979,13 +2788,17 @@
           }
         })
         .catch(function (e) {
+          if (stalled || g !== gen) return;
           var st = e && e.status;
           if (st === 429) showErr(d, T().errLimit, false);
           else if (st === 400 || st === 403) showErr(d, T().errKey, false);
           else if (st >= 500) showErr(d, T().errBusy, true);
           else showErr(d, T().errNet, true);
         })
-        .then(done);
+        .then(function () { if (!stalled && g === gen) done(); });
+      }
+      armWatch(45000);
+      attempt();
     }).catch(function (e) {
       try { console.error("ASKFAIL", e && e.message, e && e.status); } catch (x) {}
       var m = T().errBooks;
