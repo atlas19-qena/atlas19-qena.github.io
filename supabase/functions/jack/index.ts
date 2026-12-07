@@ -955,6 +955,11 @@ Deno.serve(async (req) => {
   // first word does not wait for the books to come down to the device
   /* an overview question: the opening pages of a book, in page order, not a keyword lookup */
   if (body.action === "retrieve" && body.mode === "intro") {
+    /* the books have to be in memory before the opening pages can be read: a cold instance
+       has nothing loaded, and an empty answer here reads to the student as "no books" */
+    const bks = await loadBooks();
+    INDEX = bks.index;
+    LOADED = bks.chunks;
     const id = body.subject && body.subject !== "all" ? String(body.subject) : "";
     const want = id ? [id] : Object.keys(LOADED);
     const out: any[] = [];

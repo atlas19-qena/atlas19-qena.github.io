@@ -1356,10 +1356,11 @@
   /* the passages come from the function now. One round trip, no book downloaded to answer a
      question: the search runs where the books already are, and the page only receives the few
      passages it needs for the answer and its chip. */
-  function retrieveServer(q) {
+  function retrieveServer(q, mode) {
     var a = jackAuth();
     if (!a || !CFG.fn || !CFG.pub) return Promise.reject(new Error("nofn"));
     var body = { name: a.name, pin: a.pin, action: "retrieve", q: String(q).slice(0, 400), subject: current };
+    if (mode) body.mode = mode;
     return fetch(CFG.fn, {
       method: "POST",
       headers: { "Content-Type": "application/json", apikey: CFG.pub, Authorization: "Bearer " + CFG.pub },
@@ -2619,7 +2620,7 @@
 
 
   /* ---------- flow ---------- */
-  var RCACHE = {}, LAST = null;
+  var RCACHE = {}, LAST = null, INTRO = false;
   /* a repeated question on the same subject reuses the passages instead of re-scanning
      all 489 chunks, so the second ask is instant */
   function retrieveCached(q) {
@@ -2633,10 +2634,11 @@
       } else {
         /* one retry for a cold or flaky instance, then say what failed. The books are never
            pulled down to the device as a quiet substitute: that is the slow path. */
-        p = retrieveServer(q).catch(function (e) {
+        var md = INTRO ? "intro" : "";
+        p = retrieveServer(q, md).catch(function (e) {
           if (e && e.status && e.status < 500) throw e;
           try { console.warn("[jack] server lookup retry", e && e.message); } catch (x) {}
-          return retrieveServer(q);
+          return retrieveServer(q, md);
         });
       }
       RCACHE[k] = p.catch(function (e) { delete RCACHE[k]; throw e; });
@@ -2739,7 +2741,11 @@
     captureName(q);
     /* hello, thanks, a joke, a scared message: a person answers those, not the search */
     if (isHaveQ(q)) { showHave(d); HISTORY.push({ q: q, a: T().haveLead }); saveHist(); done(); return; }
-    if (isIntroQ(q)) { showIntroOffer(d); HISTORY.push({ q: q, a: T().introLead }); saveHist(); done(); return; }
+    if (isIntroQ(q)) {
+      /* with a subject in hand he reads that book's opening pages; with none he asks which */
+      if (!current || current === "all") { showIntroOffer(d); HISTORY.push({ q: q, a: T().introLead }); saveHist(); done(); return; }
+      INTRO = true;
+    }
     var soc = socialIntent(q);
     if (soc) { replySocial(d, q, soc, done); return; }
     /* he pushed back: no argument, the page goes back up and they read it together */
@@ -2837,6 +2843,7 @@
       if (gaveUp) return;
       /* a picture is answered from the picture: the search decides which pages back it up,
          not whether he may speak. With nothing found he still reads it and says so */
+      INTRO = false;
       if (!r.total && !att) {
         if (nWords(q) <= 3 && !r.net) { showVague(d); done(); return; }
         showErr(d, r.net ? T().errNet : T().errNoBooks, true); done(); return;
