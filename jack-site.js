@@ -118,17 +118,31 @@
     document.head.appendChild(s);
   }
 
+  /* the app puts a full-height sidebar on the right on desktop; the circle must sit left of it */
+  function railBox() {
+    try {
+      var t = document.querySelector(".atl-tabs");
+      if (!t) return null;
+      var r = t.getBoundingClientRect();
+      if (r.width > window.innerWidth * 0.4) return null;
+      if (r.height < window.innerHeight * 0.5) return null;
+      if (r.left < window.innerWidth / 2) return null;
+      return r;
+    } catch (e) { return null; }
+  }
   function place() {
     var s = load();
     if (s) { setXY(s.x, s.y); return; }
-    fab.style.right = "16px";
+    var rail = railBox();
+    fab.style.right = (rail ? Math.round(window.innerWidth - rail.left + 16) : 16) + "px";
     fab.style.bottom = (document.querySelector(".atl-tabs") ? 82 : 24) + "px";
     fab.style.left = "auto"; fab.style.top = "auto";
   }
   function size() { var r = fab.getBoundingClientRect(); return { w: r.width || 58, h: r.height || 58 }; }
   function clamp(x, y) {
-    var s = size(), m = 4;
-    return { x: Math.max(m, Math.min(window.innerWidth - s.w - m, x)), y: Math.max(m, Math.min(window.innerHeight - s.h - m, y)) };
+    var s = size(), m = 4, rail = railBox();
+    var maxX = rail ? Math.max(m, rail.left - s.w - 8) : window.innerWidth - s.w - m;
+    return { x: Math.max(m, Math.min(maxX, x)), y: Math.max(m, Math.min(window.innerHeight - s.h - m, y)) };
   }
   function setXY(x, y) {
     var c = clamp(x, y);
