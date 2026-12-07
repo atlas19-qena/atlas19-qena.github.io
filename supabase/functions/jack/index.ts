@@ -634,14 +634,15 @@ async function loadBooks(): Promise<Books> {
   if (BOOKS_JOB) return BOOKS_JOB;
   BOOKS_JOB = (async () => {
     const t0 = Date.now();
-    let indexText = await bucketGet("index.json");
+    /* v2 is the cleaned text: characters, bullets and line joins repaired, page numbers
+       untouched. A versioned prefix means the new books are picked up on the next cold
+       start without touching the files already in the bucket. */
+    let indexText = await bucketGet("v2/index.json");
     let from = "bucket";
     if (!indexText) {
-      // first use: take the site's own copies once and keep them, so later updates to a book
-      // are a bucket upload and never a redeploy
-      indexText = await siteGet("books/index.json");
+      indexText = await siteGet("books/v2/index.json");
       await ensureBucket();
-      await bucketPut("index.json", indexText);
+      await bucketPut("v2/index.json", indexText);
       from = "site";
     }
     const index = JSON.parse(indexText);
@@ -650,11 +651,11 @@ async function loadBooks(): Promise<Books> {
     const files: Record<string, string> = {};
     (index.subjects || []).forEach((s: any) => { files[s.id] = String(s.file || `books/${s.id}.json`); });
     await Promise.all(list.map(async (id: string) => {
-      let t = await bucketGet(`${id}.json`);
+      let t = await bucketGet(`v2/${id}.json`);
       if (!t) {
         try {
           t = await siteGet(files[id]);
-          await bucketPut(`${id}.json`, t);
+          await bucketPut(`v2/${id}.json`, t);
         } catch {
           return;
         }
@@ -678,6 +679,10 @@ async function loadBooks(): Promise<Books> {
 // ---------------------------------------------------------------- retrieval
 // The same search the page used to run, moved here so the page downloads no book.
 var current = "all";
+/* the book the router named for this question, empty when it did not name one */
+var ROUTED = "";
+/* what the router answered, so a wrong route can be read rather than guessed at */
+var ROUTE_SAID = "";
 var LOADED: Record<string, any[]> = {};
 var BOOKFAIL: Record<string, number> = {};
 var INDEX: any = { subjects: [] };
@@ -750,6 +755,32 @@ function activeBooks() {
         if ((nm && nq.indexOf(nm) >= 0) || (bk && nq.indexOf(bk) >= 0)) boost[sub.id] = 1.7;
       });
       if (current !== "all") boost[current] = Math.max(boost[current] || 0, 1.35);
+      /* which book owns this question: the book whose own text carries the most of the
+         student's terms wins, so "insulin" lands in Biochemistry instead of wherever the
+         word happened to appear once. Two terms minimum, and a clear winner only. */
+      (function () {
+        var qset: Record<string, number> = {};
+        allTerms.forEach(function (w: string) { qset[w] = 1; });
+        var cover: Record<string, number> = {};
+        docs.forEach(function (d) {
+          var c = 0;
+          for (var w in d.tf) { if (qset[w]) c++; }
+          if (c > (cover[d.c.id] || 0)) cover[d.c.id] = c;
+        });
+        var best = "", bestN = 0, tie = false;
+        for (var k in cover) {
+          if (cover[k] > bestN) { best = k; bestN = cover[k]; tie = false; }
+          else if (cover[k] === bestN && cover[k] > 0) tie = true;
+        }
+        if (best && bestN >= 2 && !tie && !boost[best]) boost[best] = 1.6;
+      })();
+      /* when a book was named for this question, the search runs inside it first: a chunk
+         that happens to hold one Latin word elsewhere in the corpus must not outrank the
+         book that owns the topic */
+      if (ROUTED) {
+        var only = docs.filter(function (d) { return d.c.id === ROUTED; });
+        if (only.length) { docs = only; N = docs.length; }
+      }
       var RARE = Math.max(2, N * 0.12);
       var FRAME = {};
       ("symptoms symptom signs treatment therapy causes cause diagnosis complications transmission prevention types stages meaning difference explain definition mechanism clinical features management drugs dose effect picture manifestations").split(" ").forEach(function (w) { FRAME[w] = 1; });
@@ -981,7 +1012,52 @@ Deno.serve(async (req) => {
     INDEX = books.index;
     LOADED = books.chunks;
     current = body.subject && body.subject !== "all" ? String(body.subject) : "all";
-    const r: any = await retrieve(q);
+    ROUTED = "";
+    ROUTE_SAID = "";
+    /* which book does this question belong to: one cheap call names it from the eleven
+       titles, then the search runs inside that book. Keyword scoring alone cannot know that
+       "insulin" lives in Biochemistry. A failure here changes nothing. */
+    if (current === "all" && body.route !== false) {
+      try {
+        const gk0 = Deno.env.get("GEMINI_KEY_1") || Deno.env.get("GEMINI_KEY_2");
+        if (gk0) {
+          const list = (INDEX.subjects || []).map((s: any) => `${s.id} = ${s.name || s.book || s.id}${s.book && s.name && s.book !== s.name ? " (" + s.book + ")" : ""}`).join("; ");
+          const ask = `Books available: ${list}\n\nQuestion: ${q}\n\nWhich one book owns this question? A question about the gut itself, its nerves, its secretions or its motility belongs to the GIT book of the subject that asks it. Answer with one id from the list, exactly as written, or all if it genuinely spans books. Nothing else.`;
+          const rr = await fetch(`${GEMINI_BASE}/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(gk0)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: ask }] }], generationConfig: { temperature: 0, maxOutputTokens: 16 } }),
+          });
+          const jj: any = await rr.json();
+          const said = String(jj?.candidates?.[0]?.content?.parts?.[0]?.text || "").toLowerCase();
+          /* every id, name and short book name is a key, longest first, so "physiology git"
+             lands on the GIT book and a short id never shadows the book that matched */
+          const flat = (x: string) => x.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, " ").trim();
+          const keys: { k: string; id: string }[] = [];
+          (INDEX.subjects || []).forEach((sub: any) => {
+            const id = String(sub.id);
+            [id, flat(String(sub.name || "")), flat(String(sub.book || ""))].forEach((k) => {
+              if (k && k.length >= 4) keys.push({ k, id });
+            });
+          });
+          keys.sort((a, b) => b.k.length - a.k.length);
+          const saidFlat = " " + flat(said) + " ";
+          const found = keys.find((x) => saidFlat.indexOf(x.k) >= 0);
+          if (found) { ROUTED = found.id; current = found.id; }
+          ROUTE_SAID = said.slice(0, 80);
+          console.log(`jack route said=${said.slice(0, 60)} hit=${found ? found.id : "none"}`);
+        }
+      } catch { /* routing is an improvement, never a requirement */ }
+    }
+    let r: any = await retrieve(q);
+    /* a routed book that holds nothing is worse than no route at all: search everywhere */
+    let routedBack: string | null = null;
+    if (ROUTED && !(r.hits || []).length) {
+      routedBack = ROUTED;
+      ROUTED = "";
+      current = "all";
+      r = await retrieve(q);
+    }
     const hits = (r.hits || []).map((d: any) => ({ id: d.c.id, p: d.c.p, t: d.c.t, score: d.score }));
     console.log(`jack retrieve admin=true hits=${hits.length} top=${Math.round(r.top || 0)} ms=${Date.now() - t0}`);
     return json(200, {
@@ -990,6 +1066,9 @@ Deno.serve(async (req) => {
       top: r.top || 0,
       weak: !!r.weak,
       bad: r.bad || 0,
+      routed: ROUTED || null,
+      routeSaid: ROUTE_SAID || null,
+      routedBack,
       books: { version: books.version, seededFrom: books.seededFrom, loadMs: books.loadMs },
       ms: Date.now() - t0,
     });
@@ -1059,6 +1138,27 @@ Deno.serve(async (req) => {
         err = e instanceof Error ? e.message : String(e);
       }
       out.push({ model: m, ttft, total: Date.now() - a, chars, text: text.slice(0, 400), error: err || undefined });
+    }
+    /* can this key embed at all? one call per candidate model, status reported as is */
+    if (body.embed) {
+      const want2: string[] = (Array.isArray(body.embed) ? body.embed : [body.embed === true ? "text-embedding-004" : String(body.embed)])
+        .filter((m: any) => typeof m === "string" && /^[a-z0-9.\-]{3,60}$/.test(m)).slice(0, 4);
+      for (const m of want2) {
+        if (!keys.length) { out.push({ embed: m, error: "no gemini key" }); continue; }
+        const a = Date.now();
+        try {
+          const r = await fetch(`${GEMINI_BASE}/models/${m}:embedContent?key=${encodeURIComponent(keys[0])}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ model: `models/${m}`, content: { parts: [{ text: "insulin lowers blood glucose" }] } }),
+          });
+          const jj: any = await r.json().catch(() => ({}));
+          const v = jj?.embedding?.values;
+          out.push({ embed: m, status: r.status, dim: Array.isArray(v) ? v.length : 0, err: r.ok ? undefined : JSON.stringify(jj).slice(0, 200), ms: Date.now() - a });
+        } catch (e) {
+          out.push({ embed: m, error: e instanceof Error ? e.message : String(e), ms: Date.now() - a });
+        }
+      }
     }
     const gk = Deno.env.get("GROQ_KEY");
     if (gk && body.groq !== false) {
