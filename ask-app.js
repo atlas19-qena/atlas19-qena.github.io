@@ -990,6 +990,12 @@
   }
   /* "اشرح لي مقدمة الكتب": an overview of the books is not a keyword lookup, and it must never
      come back as "not in the books". He says which book he wants the opening of */
+  /* the question shapes that need understanding rather than a lookup */
+  function isHardShape(q) {
+    var s = norm(q);
+    if (nWords(q) > 26) return true;
+    return /(اشرح|فسر|وضح|علل|قارن|الفرق|فرق بين|ليه|ليه بتحصل|ازاي|إزاي|بتحصل ازاي|mechanism|explain|why|how does|how do|compare|difference between|versus| vs |overview|مقدم|introduction|نظره عامه|نظرة عامة)/.test(s);
+  }
   function isIntroQ(q) {
     var s = norm(q);
     if (nWords(q) > 12) return false;
@@ -1313,6 +1319,8 @@
     var a = jackAuth();
     if (!a) { var ne = new Error("nosession"); ne.status = 401; return Promise.reject(ne); }
     var body = { name: a.name, pin: a.pin, sys: p.sys, user: p.user };
+    /* the hard shapes get the stronger tier: understanding costs a few seconds, a lookup does not */
+    if (p.model) body.model = p.model;
     if (p.img) body.image = { mime: p.img.mime, b64: p.img.b64 };
     return fetch(CFG.fn, {
       method: "POST",
@@ -2865,6 +2873,9 @@
          page of the passage it reads first, so that passage has to be the one that answers */
       r = { hits: r.hits, total: r.total, top: r.top, weak: r.weak, bad: r.bad, df: r.df };
       var p = buildPrompt(q, r.hits, LANG, { follow: fu, mcq: mcq, page: page, guess: guess, file: !!att });
+      /* overview, comparison, mechanism and "اشرح" are the shapes the light tier answers thin:
+         they go to gemini-3.5-flash. A plain lookup keeps the fast tier */
+      if (isHardShape(q)) p.model = CFG.deepModel || "gemini-3.5-flash";
       if (att) {
         p.sys = p.sys + "\n" + T().fileAsk;
         if (/^image\//.test(att.mime)) p.sys = p.sys + "\n" + T().imgRead;
