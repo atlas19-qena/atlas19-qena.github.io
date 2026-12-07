@@ -1,1 +1,1 @@
-(function(){var a="مع أطلس .. طريقك للنجاح",b="مع أطلس طريقك للنجاح أسهل";function u(){var e=document.querySelector(".dk-bant b");if(e&&e.textContent.indexOf(a)!==-1){e.textContent=b;}}u();new MutationObserver(u).observe(document.documentElement,{childList:true,subtree:true});})();
+(function(){var a="مع أطلس .. طريقك للنجاح",b="مع أطلس طريقك للنجاح أسهل.";function u(){var e=document.querySelector(".dk-bant b");if(e&&e.textContent.indexOf(a)!==-1){e.textContent=b;}}u();new MutationObserver(u).observe(document.documentElement,{childList:true,subtree:true});})();
