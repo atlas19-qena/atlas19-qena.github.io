@@ -2848,7 +2848,15 @@
           if (stalled || g !== gen) return;
           clearTimeout(WATCH);
           acc = full || acc;
-          if (!acc.trim()) { showErr(d, T().errEmpty, true); return; }
+          /* a route can answer 200 with an empty body: that is a lost call, not an empty answer.
+             run the same call once more silently before telling him anything */
+          if (!acc.trim()) {
+            if (!retried) {
+              retried = true; gen++; acc = ''; paras = 0; setAns(d, ''); jkState('read');
+              armWatch(45000); attempt(); return;
+            }
+            showErr(d, T().errEmpty, true); return;
+          }
           var nopeHit = norm(acc).indexOf(norm(NOPE)) >= 0 || acc.indexOf("\u0645\u0634 \u0645\u0648\u062c\u0648\u062f \u0641\u064a \u0627\u0644\u0643\u062a\u0628") >= 0;
           if (nopeHit && !mcq) { showNope(d); return; }
           face("happy");
