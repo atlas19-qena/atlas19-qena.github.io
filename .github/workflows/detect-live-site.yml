@@ -107,3 +107,11 @@ jobs:
               "$api/$n" -d '{"state":"closed"}'
           done
           echo "no open alert issue"
+
+      - name: fail the run when the check failed
+        if: steps.check.outputs.failed == 'true'
+        env:
+          DETAIL: ${{ steps.check.outputs.detail }}
+        run: |
+          echo "::error::live site check failed:$DETAIL"
+          exit 1
