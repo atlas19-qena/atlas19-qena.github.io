@@ -752,7 +752,7 @@ async function embedOne(text: string) {
    the page already ships, so "البلهارسيا" can be found in the text as "schistosoma" */
 function qTerms(q: string) {
   const FRAME: Record<string, number> = {};
-  "symptoms symptom signs treatment therapy causes cause diagnosis complications transmission prevention types stages meaning difference explain definition mechanism clinical features management drugs dose effect picture manifestations metabolism role function".split(" ").forEach((w) => { FRAME[w] = 1; });
+  "symptoms symptom signs treatment therapy causes cause diagnosis complications transmission prevention types stages meaning difference explain definition mechanism clinical features management drugs dose effect picture manifestations metabolism role function acute chronic patient patients blood cell cells level levels increase decrease normal type drug".split(" ").forEach((w) => { FRAME[w] = 1; });
   const out: string[] = [];
   String(q || "").toLowerCase().replace(/[^a-z0-9\s-]/g, " ").split(/\s+/).forEach((w) => {
     if (w.length >= 5 && !FRAME[w]) out.push(w);
@@ -770,18 +770,23 @@ function qTerms(q: string) {
 function findMention(q: string) {
   const terms = qTerms(q);
   if (!terms.length) return null;
+  const all = allChunks();
+  /* the rarest term the student named is the one that identifies the topic: "appendicitis"
+     over "acute", "gabapentin" over "dose" */
+  let pick = "", pickN = Infinity;
+  for (const w of terms) {
+    let n = 0;
+    for (const c of all) if (String(c.t || "").toLowerCase().indexOf(w) >= 0) n++;
+    if (n && n < pickN) { pickN = n; pick = w; }
+  }
+  if (!pick) return null;
   const perBook: Record<string, { n: number; p: number; term: string }> = {};
-  for (const c of allChunks()) {
-    const t = String(c.t || "").toLowerCase();
-    for (const w of terms) {
-      if (t.indexOf(w) < 0) continue;
-      const b = perBook[c.id] || { n: 0, p: c.p, term: w };
-      b.n++;
-      if (c.p < b.p) b.p = c.p;
-      b.term = w;
-      perBook[c.id] = b;
-      break;
-    }
+  for (const c of all) {
+    if (String(c.t || "").toLowerCase().indexOf(pick) < 0) continue;
+    const b = perBook[c.id] || { n: 0, p: c.p, term: pick };
+    b.n++;
+    if (c.p < b.p) b.p = c.p;
+    perBook[c.id] = b;
   }
   let best = "", bestN = 0;
   for (const k in perBook) if (perBook[k].n > bestN) { best = k; bestN = perBook[k].n; }

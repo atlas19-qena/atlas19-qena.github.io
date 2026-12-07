@@ -1376,7 +1376,8 @@
       var hits = (j.hits || []).map(function (h) {
         return { c: { id: h.id, p: h.p, t: h.t }, score: h.score };
       });
-      return { hits: hits, total: j.total || 0, top: j.top || 0, weak: !!j.weak, bad: j.bad || 0, server: true, ms: j.ms || 0 };
+      return { hits: hits, total: j.total || 0, top: j.top || 0, weak: !!j.weak, bad: j.bad || 0,
+        mention: j.mention || null, server: true, ms: j.ms || 0 };
     });
   }
 
