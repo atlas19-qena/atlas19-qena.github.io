@@ -448,6 +448,8 @@
       errBusy: "The service is not reachable right now. Try again in a moment.",
       errEmpty: "The reply came back empty. Try again.",
       errBooks: "I cannot read the book files. Reload the page and try again.",
+      errSign: "I lost your session. Sign in again and I will pick it straight up.",
+      errFn: "The answer service did not answer (%S). I am not loading the books instead - try again in a moment.",
       errNoBooks: "The books are not on the site yet, so I have nothing to search.",
       errSlow: "The books are taking too long to arrive. Ask me again in a moment and I will pick up where I stopped.",
       loadingBooks: "I am still pulling the books in. Your question is saved and goes out the moment they land.",
@@ -513,6 +515,8 @@
       errBusy: "الخدمة مش متاحة دلوقتي. جرّب بعد لحظة.",
       errEmpty: "الرد رجع فاضي. جرّب تاني.",
       errBooks: "مش قادر أقرا ملفات الكتب. اعمل ريفريش وجرّب تاني.",
+      errSign: "الجلسة ضاعت. اعمل تسجيل دخول تاني وأنا أكمل من مكاني.",
+      errFn: "خدمة الإجابة مش ردّت (%S). مش هنزّل الكتب بدالها، جرّب تاني بعد لحظة.",
       errNoBooks: "الكتب لسه مرفوعة على الموقع، فمفيش حاجة أدور فيها.",
       errSlow: "الكتب بتاخد وقت أوي توصل. اسألني تاني بعد لحظة وأنا أكمل من حيث وقفت.",
       loadingBooks: "لسه بجيب الكتب. سؤالك محفوظ وهطلع بيه أول ما توصل.",
@@ -1230,6 +1234,9 @@
     return null;
   }
   function ready() { return !!(CFG.fn && CFG.pub && jackAuth()); }
+  /* the local engine is only for a build with no function configured. A visitor is never
+     quietly sent down it: the books stay on the server, and a failure is said out loud. */
+  function offlineMode() { return !(CFG.fn && CFG.pub); }
 
   function callJack(p, onDelta) {
     var a = jackAuth();
@@ -2537,14 +2544,20 @@
   function retrieveCached(q) {
     var k = current + "|" + norm(q);
     if (!RCACHE[k]) {
-      var p = ready()
-        ? retrieveServer(q).catch(function (e) {
-          /* a slow or unreachable function must not cost him the answer: the old local search
-             still runs, and it downloads the books only in that case */
-          try { console.warn("[jack] server lookup failed", e && e.message); } catch (x) {}
-          return retrieve(q);
-        })
-        : retrieve(q);
+      var p;
+      if (offlineMode()) {
+        p = retrieve(q);
+      } else if (!jackAuth()) {
+        var ne = new Error("nosignin"); ne.nosignin = true; p = Promise.reject(ne);
+      } else {
+        /* one retry for a cold or flaky instance, then say what failed. The books are never
+           pulled down to the device as a quiet substitute: that is the slow path. */
+        p = retrieveServer(q).catch(function (e) {
+          if (e && e.status && e.status < 500) throw e;
+          try { console.warn("[jack] server lookup retry", e && e.message); } catch (x) {}
+          return retrieveServer(q);
+        });
+      }
       RCACHE[k] = p.catch(function (e) { delete RCACHE[k]; throw e; });
     }
     return RCACHE[k];
@@ -2772,7 +2785,15 @@
           else showErr(d, T().errNet, true);
         })
         .then(done);
-    }).catch(function (e) { try { console.error("ASKFAIL", e && e.message); } catch (x) {} showErr(d, T().errBooks, true); done(); });
+    }).catch(function (e) {
+      try { console.error("ASKFAIL", e && e.message, e && e.status); } catch (x) {}
+      var m = T().errBooks;
+      if (e && e.nosignin) m = T().errSign;
+      else if (e && e.message === "nofn") m = T().errSetup;
+      else if (e && e.status) m = String(T().errFn).replace("%S", "HTTP " + e.status);
+      else if (e && e.message === "Failed to fetch") m = T().errFn.replace("%S", "network");
+      showErr(d, m, true); done();
+    });
   }
 
   function renderChips() {
@@ -2819,7 +2840,7 @@
       idbPrune();
       /* with the function answering, the books stay on the server: nothing is downloaded to
          the device unless the function itself cannot be reached */
-      if (!ready()) warmBooks();
+      if (offlineMode()) warmBooks();
       if (PENDING) {
         var p = PENDING; PENDING = null;
         if (p.att) { ATTACH = p.att; showAttachChip(); }
