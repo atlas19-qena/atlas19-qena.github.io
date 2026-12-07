@@ -1,8 +1,8 @@
 name: guard entry files
 
 # Repair layer. If the page a student lands on disappears from the repo, put it back
-# by itself. Nothing here edits a file that exists: the guard only reacts to a required
-# file being gone, and it restores the exact bytes of the last commit that had it.
+# by itself, then make GitHub Pages publish it again: a push made with the workflow
+# token does not start a Pages build, so the redeploy is asked for explicitly.
 #
 # Two restore sources, in order:
 #   1. the last commit in this branch's history that still had the file
@@ -12,14 +12,23 @@ name: guard entry files
 # The guard's own commit subject starts with [guard] so it can never be mistaken for a
 # content change, and a run whose head commit is a guard commit does nothing, so it
 # cannot loop.
+#
+# Manual dispatch with rebuild_only=true skips the repair and only exercises the
+# redeploy path, which is how that path is tested without touching production files.
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      rebuild_only:
+        description: skip the repair and only run the Pages redeploy
+        type: boolean
+        default: false
 
 permissions:
   contents: write
+  pages: write
 
 concurrency:
   group: guard-entry-files-${{ github.ref }}
@@ -29,6 +38,8 @@ jobs:
   restore:
     name: restore a missing entry file
     runs-on: ubuntu-latest
+    outputs:
+      repaired: ${{ steps.repair.outputs.repaired }}
     steps:
       - name: checkout
         uses: actions/checkout@v4
@@ -42,6 +53,11 @@ jobs:
           set -eu
           subject="$(git log -1 --format=%s)"
           echo "head commit: $subject"
+          if [ "${{ inputs.rebuild_only }}" = "true" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "manual rebuild_only run, skipping the repair"
+            exit 0
+          fi
           case "$subject" in
             "[guard]"*)
               echo "run=false" >> "$GITHUB_OUTPUT"
@@ -53,6 +69,7 @@ jobs:
           esac
 
       - name: restore any required file that is gone
+        id: repair
         if: steps.gate.outputs.run == 'true'
         run: |
           set -eu
@@ -114,6 +131,7 @@ jobs:
 
           if [ -z "$restored" ]; then
             echo "every required file is present, nothing to restore"
+            echo "repaired=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -122,3 +140,52 @@ jobs:
           git add -- $restored
           git commit -m "[guard] restore missing entry file(s):$restored"
           git push origin "HEAD:${GITHUB_REF_NAME}"
+          echo "repaired=true" >> "$GITHUB_OUTPUT"
+
+  redeploy:
+    name: republish the site after a repair
+    needs: restore
+    if: |
+      always() && needs.restore.result == 'success' &&
+      (github.ref == 'refs/heads/main' || inputs.rebuild_only)
+    runs-on: ubuntu-latest
+    steps:
+      - name: ask Pages for a build and wait for it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          echo "repaired=${{ needs.restore.outputs.repaired }}"
+          api="https://api.github.com/repos/$REPO/pages/builds"
+
+          before="$(curl -sS -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' "$api/latest" | jq -r '.commit // "none"')"
+          echo "latest published build is for commit $before"
+
+          code="$(curl -sS -o /tmp/build.json -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' \
+            "$api" -d '{"ref":"main"}')"
+          echo "POST $api -> $code"
+          cat /tmp/build.json || true
+          if [ "$code" != "201" ] && [ "$code" != "204" ]; then
+            echo "::error::could not ask Pages for a build (HTTP $code)"
+            exit 1
+          fi
+
+          for i in $(seq 1 40); do
+            sleep 10
+            status="$(curl -sS -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' "$api/latest" | jq -r '.status + " " + (.commit // "none")')"
+            echo "attempt $i: $status"
+            case "$status" in
+              built*)
+                echo "Pages published the site"
+                exit 0
+                ;;
+              errored*)
+                echo "::error::the Pages build failed"
+                exit 1
+                ;;
+            esac
+          done
+          echo "::error::the Pages build did not finish within about seven minutes"
+          exit 1
