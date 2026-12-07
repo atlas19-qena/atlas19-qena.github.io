@@ -1263,6 +1263,28 @@
     return callJack(p, onDelta);
   }
 
+  /* the passages come from the function now. One round trip, no book downloaded to answer a
+     question: the search runs where the books already are, and the page only receives the few
+     passages it needs for the answer and its chip. */
+  function retrieveServer(q) {
+    var a = jackAuth();
+    if (!a || !CFG.fn || !CFG.pub) return Promise.reject(new Error("nofn"));
+    var body = { name: a.name, pin: a.pin, action: "retrieve", q: String(q).slice(0, 400), subject: current };
+    return fetch(CFG.fn, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: CFG.pub, Authorization: "Bearer " + CFG.pub },
+      body: JSON.stringify(body)
+    }).then(function (res) {
+      if (!res.ok) { var e = new Error("HTTP " + res.status); e.status = res.status; throw e; }
+      return res.json();
+    }).then(function (j) {
+      var hits = (j.hits || []).map(function (h) {
+        return { c: { id: h.id, p: h.p, t: h.t }, score: h.score };
+      });
+      return { hits: hits, total: j.total || 0, top: j.top || 0, weak: !!j.weak, bad: j.bad || 0, server: true, ms: j.ms || 0 };
+    });
+  }
+
   /* the old direct path, kept only for its shape; nothing calls it now */
   function runModelDirect(p, onDelta) {
     var list = [CFG.model || "gemini-3.5-flash"].concat(CFG.fallbackModels || []);
@@ -2506,7 +2528,17 @@
      all 489 chunks, so the second ask is instant */
   function retrieveCached(q) {
     var k = current + "|" + norm(q);
-    if (!RCACHE[k]) RCACHE[k] = retrieve(q).catch(function (e) { delete RCACHE[k]; throw e; });
+    if (!RCACHE[k]) {
+      var p = ready()
+        ? retrieveServer(q).catch(function (e) {
+          /* a slow or unreachable function must not cost him the answer: the old local search
+             still runs, and it downloads the books only in that case */
+          try { console.warn("[jack] server lookup failed", e && e.message); } catch (x) {}
+          return retrieve(q);
+        })
+        : retrieve(q);
+      RCACHE[k] = p.catch(function (e) { delete RCACHE[k]; throw e; });
+    }
     return RCACHE[k];
   }
   function isFollowUp(q) {
@@ -2774,7 +2806,9 @@
     loadJSON("books/index.json?v=" + INDEXVER).then(function (d) {
       INDEX = d; renderChips();
       idbPrune();
-      warmBooks();
+      /* with the function answering, the books stay on the server: nothing is downloaded to
+         the device unless the function itself cannot be reached */
+      if (!ready()) warmBooks();
       if (PENDING) {
         var p = PENDING; PENDING = null;
         if (p.att) { ATTACH = p.att; showAttachChip(); }

@@ -1,0 +1,1016 @@
+// @ts-nocheck
+// Jack Bot — ATLAS 19
+// One endpoint for the site's chat. Keys live here, never in the page.
+// Order: Gemini (key 1) -> Gemini (key 2) -> Groq. Same persona and the same
+// source passages reach all three, so an answer does not change shape when a key runs out.
+//
+// Deploy:  supabase functions deploy jack        (verify_jwt stays ON)
+// Books:   kept in the storage bucket below, seeded once from the site, read from memory
+//          after that. The page never downloads a book to ask a question.
+// Secrets: GEMINI_KEY_1, GEMINI_KEY_2, GROQ_KEY
+//
+// Caller check, before any book or model work: the request carries the same name + pin the
+// app already signs in with, and this function asks the database's own atlas_login whether
+// that account exists and is an admin. Not an admin, or no account: 403 and stop. The pin is
+// never logged and never echoed.
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+const GEMINI_MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash";
+const GEMINI_MODEL_2 = Deno.env.get("GEMINI_MODEL_2") || GEMINI_MODEL;
+const GROQ_MODEL = Deno.env.get("GROQ_MODEL") || "llama-3.3-70b-versatile";
+
+const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta";
+const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
+
+type Body = {
+  name?: string;
+  pin?: string;
+  sys?: string;
+  user?: string;
+  messages?: { role: string; content: string }[];
+  image?: { mime: string; b64: string };
+  temperature?: number;
+};
+
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
+const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+
+// true only for a real account with admin rights; false for everyone else, including errors
+async function isAdminCaller(name?: string, pin?: string) {
+  if (!name || !pin || !SUPABASE_URL || !SERVICE_KEY) return false;
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/atlas_login`, {
+      method: "POST",
+      headers: {
+        apikey: SERVICE_KEY,
+        Authorization: `Bearer ${SERVICE_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ p_name: name, p_pin: pin, p_create: false }),
+    });
+    if (!r.ok) return false;
+    const j = await r.json();
+    return j?.status === "ok" && j?.admin === true;
+  } catch {
+    return false;
+  }
+}
+
+function json(status: number, body: unknown) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...CORS, "Content-Type": "application/json" },
+  });
+}
+
+function parts(b: Body) {
+  // the page sends a finished prompt; plain messages are accepted too
+  if (b.sys || b.user) {
+    const user = b.user ?? (b.messages ?? []).map((m) => m.content).join("\n");
+    return { sys: b.sys ?? "", user };
+  }
+  const msgs = b.messages ?? [];
+  const sys = msgs.filter((m) => m.role === "system").map((m) => m.content).join("\n");
+  const user = msgs.filter((m) => m.role !== "system").map((m) => m.content).join("\n");
+  return { sys, user };
+}
+
+async function gemini(key: string, model: string, sys: string, user: string, b: Body) {
+  const payload = {
+    system_instruction: sys ? { parts: [{ text: sys }] } : undefined,
+    contents: [{
+      role: "user",
+      parts: b.image
+        ? [{ text: user }, { inline_data: { mime_type: b.image.mime, data: b.image.b64 } }]
+        : [{ text: user }],
+    }],
+    generationConfig: {
+      temperature: b.temperature ?? 0.25,
+      topP: 0.95,
+      maxOutputTokens: 4096,
+    },
+  };
+  const r = await fetch(
+    `${GEMINI_BASE}/models/${model}:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`,
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) },
+  );
+  if (!r.ok || !r.body) throw new Error(`gemini ${model} ${r.status}`);
+  return r;
+}
+
+async function groq(key: string, sys: string, user: string, b: Body) {
+  const messages: { role: string; content: string }[] = [];
+  if (sys) messages.push({ role: "system", content: sys });
+  messages.push({ role: "user", content: user });
+  const r = await fetch(GROQ_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+    body: JSON.stringify({
+      model: GROQ_MODEL,
+      messages,
+      temperature: b.temperature ?? 0.25,
+      max_tokens: 4096,
+      stream: true,
+    }),
+  });
+  if (!r.ok || !r.body) throw new Error(`groq ${r.status}`);
+  return r;
+}
+
+// Turn each provider's stream into plain text chunks, so the page reads one shape.
+function textStream(upstream: ReadableStream<Uint8Array>, kind: "gemini" | "groq") {
+  const reader = upstream.getReader();
+  const decoder = new TextDecoder();
+  const encoder = new TextEncoder();
+  let buffer = "";
+  return new ReadableStream({
+    async pull(controller) {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) {
+          controller.close();
+          return;
+        }
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+        let out = "";
+        for (const line of lines) {
+          const t = line.trim();
+          if (!t.startsWith("data:")) continue;
+          const data = t.slice(5).trim();
+          if (!data || data === "[DONE]") continue;
+          try {
+            const j = JSON.parse(data);
+            if (kind === "gemini") {
+              const p = j?.candidates?.[0]?.content?.parts ?? [];
+              for (const part of p) if (part.text) out += part.text;
+            } else {
+              out += j?.choices?.[0]?.delta?.content ?? "";
+            }
+          } catch { /* a partial line: keep it for the next read */ }
+        }
+        if (out) {
+          controller.enqueue(encoder.encode(out));
+          return;
+        }
+      }
+    },
+    cancel(reason) {
+      reader.cancel(reason);
+    },
+  });
+}
+
+// the same Arabic -> English term map the page carries, so a question worded the way a
+// student talks still finds the English book text
+const window = { ATLAS_GLOSSARY: {
+ "حمض": "acid gastric acid",
+ "اكل": "food eating meal",
+ "الاكل": "food eating meal",
+ "بتفرز": "secretion secrete",
+ "تفرز": "secretion secrete",
+ "بيفرز": "secretion secrete",
+ "اكتر": "increase more",
+ "زياده": "increase",
+ "الاثنا": "duodenal duodenum",
+ "الاثني": "duodenal duodenum",
+ "فرق بين": "difference between",
+ "مراحل": "stages",
+ "أنواع": "types",
+ "تركيب": "structure",
+ "وظيفة": "function",
+ "رسم": "diagram figure",
+ "سلايد": "slide",
+ "ملخص": "summary",
+ "مذاكرة": "study",
+ "امتحان": "exam",
+ "الملوية البوابية": "helicobacter pylori",
+ "بكتيريا": "bacteria",
+ "فقر الدم": "anemia",
+ "فقدان الوزن": "weight loss",
+ "انتفاخ": "bloating",
+ "غثيان": "nausea",
+ "قيء": "vomiting",
+ "حرقان": "heartburn",
+ "نزيف": "hemorrhage bleeding",
+ "حاصرات": "blockers antagonists",
+ "مثبطات مضخة البروتون": "proton pump inhibitors PPIs",
+ "مضادات الحموضة": "antacids",
+ "أدوية": "drugs",
+ "دواء": "drug",
+ "جرعة": "dose",
+ "أسباب": "causes",
+ "هرمون": "hormone",
+ "البيكربونات": "bicarbonate",
+ "المخاط": "mucus",
+ "الببسين": "pepsin",
+ "حمض المعدة": "gastric acid",
+ "الانقباض": "contraction",
+ "التقلصات": "contractions peristalsis",
+ "الحركة": "motility movement",
+ "إفراز": "secretion",
+ "المرارة": "gallbladder",
+ "المستقيم": "rectum",
+ "الشرج": "anus",
+ "الأمعاء الغليظة": "large intestine",
+ "الأمعاء الدقيقة": "small intestine",
+ "المريء": "esophagus",
+ "الاثني عشر": "duodenum",
+ "قرحة المعدة": "gastric ulcer peptic ulcer",
+ "قرحة الاثني عشر": "duodenal ulcer",
+ "قرح": "ulcers",
+ "عضلات": "muscles",
+ "عضلة": "muscle",
+ "الجدار": "wall",
+ "جدار": "wall",
+ "الخلفي": "posterior",
+ "خلفي": "posterior",
+ "البطن": "abdomen abdominal",
+ "بطن": "abdomen",
+ "الأمامي": "anterior",
+ "الرباط": "ligament",
+ "رباط": "ligament",
+ "الأربية": "inguinal",
+ "أربية": "inguinal",
+ "الشريان": "artery",
+ "شريان": "artery",
+ "العصب": "nerve",
+ "عصب": "nerve",
+ "الوريد": "vein",
+ "وريد": "vein",
+ "الألياف": "fibers",
+ "الأعصاب": "nerves",
+ "الأوعية": "vessels",
+ "الجلوكوز": "glucose",
+ "سكر": "glucose sugar",
+ "السكريات": "carbohydrate sugar",
+ "الامتصاص": "absorption",
+ "امتصاص": "absorption",
+ "الهضم": "digestion",
+ "هضم": "digestion",
+ "البنكرياس": "pancreas",
+ "الكبد": "liver",
+ "المعده": "stomach",
+ "المعده المعويه": "gastrointestinal",
+ "الامعاء": "intestine bowel",
+ "الامعاء الدقيقه": "small intestine",
+ "القولون": "colon",
+ "الاثنا عشر": "duodenum",
+ "اللعاب": "saliva",
+ "الانزيم": "enzyme",
+ "الانزيمات": "enzyme",
+ "الهرمون": "hormone",
+ "الهرمونات": "hormone",
+ "المناعه": "immunity",
+ "البكتيريا": "bacteria",
+ "الفيروس": "virus",
+ "الفيروسات": "virus",
+ "الطفيليات": "parasites",
+ "الفطريات": "fungi",
+ "الالتهاب": "inflammation",
+ "القرحه": "ulcer",
+ "قرحه": "ulcer",
+ "النزيف": "bleeding hemorrhage",
+ "التليف": "fibrosis",
+ "النخر": "necrosis",
+ "الورم": "tumor",
+ "الخلايا": "cells",
+ "الانسجه": "tissue",
+ "الدم": "blood",
+ "الفم": "mouth oral",
+ "البلع": "swallowing deglutition",
+ "العصاره": "juice secretion",
+ "الحمض": "acid",
+ "المضاد الحيوي": "antibiotic",
+ "المضادات": "antibiotics",
+ "المسكن": "analgesic",
+ "الدوا": "drug",
+ "الادويه": "drug",
+ "الجرعه": "dose",
+ "الاسهال": "diarrhea",
+ "القيء": "vomiting",
+ "التسمم": "poisoning toxicity",
+ "العدوى": "infection",
+ "الحراره": "fever",
+ "الصفراء": "bile",
+ "الانسولين": "insulin",
+ "الكوليسترول": "cholesterol",
+ "البروتين": "protein",
+ "الدهون": "fat lipid",
+ "الكربوهيدرات": "carbohydrate",
+ "الفيتامينات": "vitamins",
+ "الحديد": "iron",
+ "الكالسيوم": "calcium",
+ "الماء": "water",
+ "العضلات": "muscle",
+ "الاعصاب": "nerve",
+ "التنفس": "respiration",
+ "القلب": "heart",
+ "الكليه": "kidney",
+ "الجلد": "skin",
+ "اللثه": "gingiva gum",
+ "الاسنان": "teeth dental",
+ "اللسان": "tongue",
+ "الحلق": "pharynx throat",
+ "المرئ": "esophagus",
+ "القناه الهضميه": "digestive tract",
+ "السكري": "diabetes",
+ "السرطان": "cancer",
+ "الاحماض الامينيه": "amino acids",
+ "الاملاح": "salts",
+ "الجهاز الهضمي": "gastrointestinal digestive",
+ "الغدد": "glands",
+ "الافرازات": "secretion",
+ "الشهيه": "appetite",
+ "الغثيان": "nausea",
+ "الام": "pain",
+ "الجراحه": "surgery",
+ "العلاج": "treatment therapy",
+ "الاعراض": "symptoms",
+ "التشخيص": "diagnosis",
+ "الميكروب": "microbe",
+ "المناعيه": "immune",
+ "التهاب الكبد": "hepatitis",
+ "الانسجه الضامه": "connective tissue",
+ "الخليه": "cell",
+ "الغشاء": "membrane",
+ "النقل": "transport",
+ "الايض": "metabolism",
+ "أعراض": "symptoms symptom clinical picture manifestations",
+ "اعراض": "symptoms symptom clinical picture manifestations",
+ "علامات": "signs manifestations",
+ "علاج": "treatment therapy",
+ "العلاج": "treatment therapy",
+ "بيعالج": "treatment",
+ "تشخيص": "diagnosis",
+ "المضاعفات": "complications",
+ "مضاعفات": "complications",
+ "انتقال": "transmission transmitted",
+ "الانتقال": "transmission transmitted",
+ "بيتنتقل": "transmission transmitted",
+ "عدوى": "infection infected",
+ "العدوى": "infection infected",
+ "بيسبب": "causes cause",
+ "بيسببوا": "causes",
+ "دورة": "cycle",
+ "الحياة": "life",
+ "دورة الحياة": "life cycle",
+ "مضيف": "host",
+ "المضيف": "host",
+ "نهائي": "definitive final",
+ "وسيط": "intermediate",
+ "بيوض": "eggs ova",
+ "بيض": "eggs ova",
+ "طور": "stage",
+ "الطور": "stage",
+ "معدي": "infective",
+ "المعدي": "infective",
+ "يرقة": "larva larvae",
+ "يرقات": "larvae",
+ "طفيل": "parasite",
+ "طفيليات": "parasites",
+ "دودة": "worm",
+ "ديدان": "worms",
+ "بلهارسيا": "schistosoma schistosomiasis bilharzia",
+ "البلهارسيا": "schistosoma schistosomiasis bilharzia",
+ "بلهارزيا": "schistosoma bilharzia",
+ "اسكارس": "ascaris",
+ "الاسكارس": "ascaris",
+ "إسكارس": "ascaris",
+ "إنتاميبا": "entamoeba",
+ "انتاميبا": "entamoeba",
+ "اميبا": "amoeba entamoeba",
+ "أميبا": "amoeba entamoeba",
+ "جيارديا": "giardia",
+ "الجيارديا": "giardia",
+ "كريبتوسبوريديوم": "cryptosporidium",
+ "توكسوبلازما": "toxoplasma",
+ "فاشيولا": "fasciola fascioliasis",
+ "الفاشيولا": "fasciola fascioliasis",
+ "اكينوكوكس": "echinococcus hydatid",
+ "هيداتيد": "hydatid",
+ "تينيا": "taenia",
+ "التينيا": "taenia",
+ "اسطوانية": "ascaris lumbricoides",
+ "دبوسية": "enterobius vermicularis",
+ "انتروبيوس": "enterobius",
+ "شعرية": "trichuris trichiura whipworm",
+ "هوك": "hook",
+ "انكلوستوما": "ancylostoma",
+ "نيكاتور": "necator",
+ "سترونجيلويدس": "strongyloides",
+ "كابيلاريا": "capillaria",
+ "هيمينوليبس": "hymenolepis",
+ "ديبيلوبوثريوم": "diphyllobothrium",
+ "ديبيلديوم": "dipylidium",
+ "هيتيروفيس": "heterophyes",
+ "بالانتيديوم": "balantidium",
+ "كبد": "liver hepatic",
+ "الكبد": "liver hepatic",
+ "امعاء": "intestine intestinal gut",
+ "الأمعاء": "intestine intestinal gut",
+ "القولون": "colon",
+ "المعدة": "stomach gastric",
+ "معدة": "stomach gastric",
+ "قرحة": "ulcer",
+ "القرحة": "ulcer",
+ "سرطان": "cancer carcinoma",
+ "فقر": "anemia anaemia",
+ "الدم": "blood",
+ "دم": "blood",
+ "أنيميا": "anemia",
+ "انيميا": "anemia",
+ "حكة": "itching pruritus",
+ "هرش": "itching pruritus",
+ "إسهال": "diarrhea diarrhoea",
+ "اسهال": "diarrhea diarrhoea",
+ "إمساك": "constipation",
+ "مغص": "colic pain",
+ "ألم": "pain",
+ "الم": "pain",
+ "حرارة": "fever",
+ "سخونة": "fever",
+ "تضخم": "enlargement enlarged",
+ "الطحال": "spleen",
+ "طحال": "spleen",
+ "الكبدية": "hepatic",
+ "تشمع": "cirrhosis",
+ "التهاب": "inflammation",
+ "مناعي": "immune immunity",
+ "مناعة": "immunity immune",
+ "خطورة": "risk dangerous",
+ "خطر": "risk",
+ "الوقاية": "prevention prevention control",
+ "وقاية": "prevention",
+ "مكافحة": "control",
+ "نظافة": "hygiene",
+ "مياه": "water",
+ "ماء": "water",
+ "طعام": "food",
+ "لحوم": "meat",
+ "سمك": "fish",
+ "خضار": "vegetables watercress",
+ "بقول": "vegetation",
+ "حلزون": "snail",
+ "بعوض": "mosquito",
+ "ذبابة": "fly",
+ "صراصير": "cockroach",
+ "تربة": "soil",
+ "براز": "stool feces faeces",
+ "البراز": "stool feces faeces",
+ "فحص": "examination examination of",
+ "تحليل": "analysis test",
+ "عينة": "sample specimen",
+ "صورة": "picture picture clinical",
+ "دم خفي": "occult blood",
+ "أعراض": "symptoms",
+ "شرح": "explain",
+ "اشرح": "explain",
+ "اشرحلي": "explain",
+ "فسر": "explain",
+ "يعني": "meaning",
+ "ايه": "what",
+ "إيه": "what",
+ "ليه": "why",
+ "ازاي": "how",
+ "إزاي": "how",
+ "امتى": "when",
+ "فين": "where",
+ "مين": "who",
+ "كام": "how many",
+ "الفرق": "difference between",
+ "فرق": "difference",
+ "مقارنة": "comparison compare",
+ "بين": "between",
+ "كربوهيدرات": "carbohydrate carbohydrates",
+ "الكربوهيدرات": "carbohydrate carbohydrates",
+ "سكريات": "carbohydrates sugars",
+ "السكريات": "carbohydrates sugars",
+ "بروتين": "protein proteins",
+ "البروتين": "protein proteins",
+ "بروتينات": "proteins",
+ "دهون": "fat lipids",
+ "الدهون": "fat lipids",
+ "إنزيم": "enzyme enzymes",
+ "انزيم": "enzyme enzymes",
+ "الإنزيمات": "enzymes",
+ "هضم": "digestion digest",
+ "الهضم": "digestion digest",
+ "بتتهضم": "digestion digested",
+ "امتصاص": "absorption absorbed",
+ "الامتصاص": "absorption absorbed",
+ "بيتمتص": "absorption absorbed",
+ "امتصاصي": "absorption",
+ "سكر": "sugar glucose",
+ "الجلوكوز": "glucose",
+ "جلوكوز": "glucose",
+ "نشا": "starch",
+ "النشا": "starch",
+ "لاكتوز": "lactose",
+ "اللاكتوز": "lactose",
+ "سكروز": "sucrose",
+ "مالتوز": "maltose",
+ "فركتوز": "fructose",
+ "جلايكوجين": "glycogen",
+ "أيض": "metabolism",
+ "الايض": "metabolism",
+ "الأيض": "metabolism",
+ "تمثيل": "metabolism",
+ "بيليروبين": "bilirubin",
+ "البيليروبين": "bilirubin",
+ "صفراء": "jaundice bile",
+ "الصفراء": "jaundice bile",
+ "يرقان": "jaundice",
+ "اليرقان": "jaundice",
+ "كبدي": "hepatic liver",
+ "الكبدي": "hepatic liver",
+ "انزيمات": "enzymes",
+ "بنكرياس": "pancreas pancreatic",
+ "البنكرياس": "pancreas pancreatic",
+ "أميلاز": "amylase",
+ "اميليز": "amylase",
+ "ليباز": "lipase",
+ "ترايبسين": "trypsin",
+ "بيبسين": "pepsin",
+ "صوديوم": "sodium",
+ "بوتاسيوم": "potassium",
+ "نقل": "transport",
+ "النقل": "transport",
+ "بيت absorbed": "absorbed",
+ "سوء": "mal",
+ "امتصاصية": "absorption",
+
+} as Record<string, string> };
+
+// ---------------------------------------------------------------- books
+// The book text lives in a storage bucket, not in the page. The first request that needs it
+// seeds the bucket from the site's own copies and keeps them in this instance's memory; a
+// warm instance answers a lookup without touching storage at all.
+const BUCKET = Deno.env.get("JACK_BUCKET") || "jack-books";
+const SITE = Deno.env.get("JACK_SITE") || "https://atlas19-qena.github.io";
+const MAXC = 6, MINSCORE = 0.9;
+
+type Books = {
+  version: string;
+  index: any;
+  chunks: Record<string, any[]>;
+  docs: any[];
+  seededFrom: string;
+  loadMs: number;
+};
+let BOOKS: Books | null = null;
+let BOOKS_JOB: Promise<Books> | null = null;
+
+function skey() {
+  return { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` };
+}
+
+async function ensureBucket() {
+  try {
+    await fetch(`${SUPABASE_URL}/storage/v1/bucket`, {
+      method: "POST",
+      headers: { ...skey(), "Content-Type": "application/json" },
+      body: JSON.stringify({ id: BUCKET, name: BUCKET, public: false }),
+    });
+  } catch { /* already there */ }
+}
+
+async function bucketGet(path: string) {
+  if (!SUPABASE_URL || !SERVICE_KEY) return null;
+  try {
+    const r = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, { headers: skey() });
+    if (!r.ok) return null;
+    return await r.text();
+  } catch {
+    return null;
+  }
+}
+
+async function bucketPut(path: string, text: string) {
+  if (!SUPABASE_URL || !SERVICE_KEY) return false;
+  try {
+    const r = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, {
+      method: "POST",
+      headers: { ...skey(), "Content-Type": "application/json", "x-upsert": "true" },
+      body: text,
+    });
+    return r.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function siteGet(path: string) {
+  const r = await fetch(`${SITE}/${path}`, { headers: { "Cache-Control": "no-cache" } });
+  if (!r.ok) throw new Error(`site ${path} ${r.status}`);
+  return await r.text();
+}
+
+// one index of every chunk: the text, its word counts and how garbled the scan is
+function ensureDocs(all: any[]) {
+  if (BOOKS && BOOKS.docs && BOOKS.docs.length === all.length) return BOOKS.docs;
+  var N = all.length, avg = 0;
+  const docs = all.map((c: any) => {
+    const txt = norm(c.t), words = txt.split(" "), tf: Record<string, number> = {}, len = words.length;
+    words.forEach((w: string) => { tf[w] = (tf[w] || 0) + 1; });
+    avg += len;
+    let bad = 0;
+    words.forEach((w: string) => { if (w.length <= 2 || !/[aeiou]/.test(w)) bad++; });
+    return { c, tf, len, txt, bad: len ? bad / len : 1 };
+  });
+  avg = avg / N;
+  if (BOOKS) BOOKS.docs = docs;
+  return docs;
+}
+
+async function loadBooks(): Promise<Books> {
+  if (BOOKS) return BOOKS;
+  if (BOOKS_JOB) return BOOKS_JOB;
+  BOOKS_JOB = (async () => {
+    const t0 = Date.now();
+    let indexText = await bucketGet("index.json");
+    let from = "bucket";
+    if (!indexText) {
+      // first use: take the site's own copies once and keep them, so later updates to a book
+      // are a bucket upload and never a redeploy
+      indexText = await siteGet("books/index.json");
+      await ensureBucket();
+      await bucketPut("index.json", indexText);
+      from = "site";
+    }
+    const index = JSON.parse(indexText);
+    const chunks: Record<string, any[]> = {};
+    const list: string[] = (index.subjects || []).map((s: any) => s.id);
+    const files: Record<string, string> = {};
+    (index.subjects || []).forEach((s: any) => { files[s.id] = String(s.file || `books/${s.id}.json`); });
+    await Promise.all(list.map(async (id: string) => {
+      let t = await bucketGet(`${id}.json`);
+      if (!t) {
+        try {
+          t = await siteGet(files[id]);
+          await bucketPut(`${id}.json`, t);
+        } catch {
+          return;
+        }
+      }
+      try {
+        const d = JSON.parse(t);
+        chunks[id] = d.chunks || [];
+      } catch { /* a broken book is skipped, not fatal */ }
+    }));
+    const books: Books = { version: String(index.built || "v1"), index, chunks, docs: [], seededFrom: from, loadMs: Date.now() - t0 };
+    BOOKS = books;
+    return books;
+  })();
+  try {
+    return await BOOKS_JOB;
+  } finally {
+    BOOKS_JOB = null;
+  }
+}
+
+// ---------------------------------------------------------------- retrieval
+// The same search the page used to run, moved here so the page downloads no book.
+var current = "all";
+var LOADED: Record<string, any[]> = {};
+var BOOKFAIL: Record<string, number> = {};
+var INDEX: any = { subjects: [] };
+function bookChunks(id: string) {
+  return Promise.resolve(LOADED[id] || []);
+}
+function activeBooks() {
+  return (INDEX.subjects || []).map((s: any) => s.id);
+}
+
+  var TASHKEEL = /[\u064B-\u0652\u0670\u0640]/g;
+  function norm(s) {
+    return (s || "")
+      .replace(TASHKEEL, "")
+      .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ؤ/g, "و").replace(/ئ/g, "ي")
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s]/gu, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+  var STOP = {};
+  ("من في على عن الى إلى الي ان أن إن كان كانت هو هي هم ما لا لم لن قد كل بعض مع هذا هذه ذلك التي الذي اللي فيه فيها منه منها بين او أو ثم حتى لو كما لكن بس غير جدا كده كدا يعني ازاي إزاي ايه إيه ليه ليش متى اين أين هل ولا ويا يا اي أي عند لدي لدى لها له به بها").split(/\s+/).forEach(function (w) { STOP[w] = 1; });
+  ("the a an of in on at to for from with and or is are was were be been being that this these those it its as by not no yes how what why when where which who whom do does did can could should would may might").split(/\s+/).forEach(function (w) { STOP[w] = 1; });
+
+  /* an Arabic word is looked up in the glossary and its English terms are searched instead.
+     The leading "ال" is dropped before the lookup, since Arabic glues the article on. */
+  function gloss(w) {
+    var g = window.ATLAS_GLOSSARY;
+    if (!g) return null;
+    if (g[w]) return g[w];
+    if (w.length > 3 && w.indexOf("\u0627\u0644") === 0 && g[w.slice(2)]) return g[w.slice(2)];
+    return null;
+  }
+  function terms(q) {
+    var raw = norm(q).split(" "), seen = {}, out = [];
+    raw.forEach(function (w) {
+      if (w.length < 2 || STOP[w]) return;
+      var g = gloss(w);
+      var list = g ? g.split(" ").filter(function (x) { return x.length > 1 && !STOP[x]; }) : [w];
+      list.forEach(function (x) { if (!seen[x]) { seen[x] = 1; out.push(x); } });
+    });
+    return out;
+  }
+
+  /* ---------- retrieval (bm25-lite) ---------- */
+  function retrieve(q) {
+    var allTerms = terms(q);
+    if (!allTerms.length) return Promise.resolve({ hits: [], total: 0 });
+    var nq = norm(q);
+    return Promise.all(activeBooks().map(function (id) {
+      return bookChunks(id).then(function (ch) { return ch.map(function (c) { return { id: id, p: c.p, t: c.t }; }); });
+    })).then(function (groups) {
+      var all = []; groups.forEach(function (g) { all = all.concat(g); });
+      if (!all.length) return { hits: [], total: 0, net: Object.keys(BOOKFAIL).length > 0 };
+      var N = all.length;
+      /* the term index of every chunk is the same for every question, so it is built once
+         when the books land and only copied here; a question pays for scoring, not parsing */
+      var base = ensureDocs(all);
+      var docs = new Array(N), avg = 0;
+      for (var di = 0; di < N; di++) {
+        var bd = base[di];
+        docs[di] = { c: bd.c, tf: bd.tf, len: bd.len, txt: bd.txt, bad: bd.bad };
+        avg += bd.len;
+      }
+      avg = avg / N;
+      /* when the student names a subject, that book wins ties */
+      var boost = {};
+      (INDEX.subjects || []).forEach(function (sub) {
+        var nm = norm(sub.name || ""), bk = norm(sub.book || "");
+        if ((nm && nq.indexOf(nm) >= 0) || (bk && nq.indexOf(bk) >= 0)) boost[sub.id] = 1.7;
+      });
+      if (current !== "all") boost[current] = Math.max(boost[current] || 0, 1.35);
+      var RARE = Math.max(2, N * 0.12);
+      var FRAME = {};
+      ("symptoms symptom signs treatment therapy causes cause diagnosis complications transmission prevention types stages meaning difference explain definition mechanism clinical features management drugs dose effect picture manifestations").split(" ").forEach(function (w) { FRAME[w] = 1; });
+      /* the English words the student actually typed: if one of those is missing from every
+         chunk, the topic is not in the books and no reshuffling should answer it */
+      var TYPED = norm(q).split(" ").filter(function (w) { return /^[a-z]{5,}$/.test(w) && !FRAME[w]; });
+      /* the eight books on the picker are the source of truth; a hidden book is only
+         consulted when the visible ones cannot answer, and then it still cites its page */
+      var HID = {};
+      (INDEX.subjects || []).forEach(function (sub) { if (sub.hidden) HID[sub.id] = 1; });
+      docs.forEach(function (d) { if (HID[d.c.id]) d.hid = 1; });
+      function score(qs, visibleOnly, W) {
+        var pool = visibleOnly ? docs.filter(function (d) { return !d.hid; }) : docs;
+        if (!pool.length) return { hits: [], top: 0, weak: true, bad: 1, df: {}, present: [] };
+        var df = {};
+        qs.forEach(function (w) { df[w] = 0; });
+        pool.forEach(function (d) { qs.forEach(function (w) { if (d.tf[w]) df[w]++; }); });
+        /* OCR splits or drops letters, so a long term also matches any word starting with
+           its first four letters ("schistosoma" finds "schistosomiasis") */
+        function tfOf(d, w) {
+          var f = d.tf[w];
+          if (f) return f;
+          /* the books are scanned: plurals, "ulcers"/"ulcer", and OCR letters that differ in
+             one place must not hide a term the page clearly carries */
+          var alts = [w + "s", w + "es"];
+          if (w.slice(-1) === "s") alts.push(w.slice(0, -1));
+          if (/es$/.test(w)) alts.push(w.slice(0, -2));
+          for (var a = 0; a < alts.length; a++) { if (d.tf[alts[a]]) return d.tf[alts[a]]; }
+          if (w.length < 6) return 0;
+          var pre = w.slice(0, 4);
+          for (var k in d.tf) { if (k.indexOf(pre) === 0) return d.tf[k]; }
+          return 0;
+        }
+        var rarest = null, bestIdf = -1;
+        qs.forEach(function (w) {
+          if (!df[w]) return;
+          var idf = Math.log(1 + (N - df[w] + 0.5) / (df[w] + 0.5));
+          if (idf > bestIdf) { bestIdf = idf; rarest = w; }
+        });
+        var present = qs.filter(function (w) { return df[w] > 0; });
+        /* the frame of the question ("symptoms", "treatment") is what the student asked about
+           the topic, not the topic itself: those words are everywhere, so they rank lower and
+           a passage that only matches them cannot win */
+        var topic = present.filter(function (w) { return !FRAME[w] && w.length >= 4; });
+        pool.forEach(function (d) {
+          var s = 0;
+          if (rarest && !tfOf(d, rarest)) { d.score = 0; return; }
+          if (topic.length && !topic.some(function (w) { return tfOf(d, w) > 0; })) { d.score = 0; return; }
+          qs.forEach(function (w) {
+            var f = tfOf(d, w); if (!f) return;
+            var idf = Math.log(1 + (N - df[w] + 0.5) / (df[w] + 0.5));
+            s += idf * idf * (f * 2.2) / (f + 1.2 * (0.25 + 0.75 * d.len / avg)) * (FRAME[w] ? 0.3 : 1) * (W && W[w] ? W[w] : 1);
+          });
+          /* a passage that covers more of what the question is actually about wins: the
+             duodenal ulcer page carries both "ulcer" and "duodenal", the page that merely
+             says "ulcer" once does not */
+          var tm = topic.filter(function (w) { return tfOf(d, w) > 0; }).length;
+          if (tm > 1) s *= 1 + 0.7 * (tm - 1);
+          /* the topic is the words sitting together: "duodenal ulcer" in one sentence is the
+             ulcer chapter, while "duodenum" on its own is a page about absorption */
+          if (tm > 1) {
+            var ws = d.txt.split(" "), at = {};
+            ws.forEach(function (w, ix) { topic.forEach(function (q) { if ((q.length >= 6 ? w.indexOf(q.slice(0, 4)) === 0 : w === q) && at[q] == null) at[q] = ix; }); });
+            var near = 999, keys = Object.keys(at);
+            for (var a = 0; a < keys.length; a++) for (var b = a + 1; b < keys.length; b++) {
+              var dd = Math.abs(at[keys[a]] - at[keys[b]]);
+              if (dd < near) near = dd;
+            }
+            if (near <= 12) s *= 1.9;
+          }
+          if (nq.length > 8 && d.txt.indexOf(nq) >= 0) s += 6;
+          /* a passage whose heading names the topic ("Digestion of carbohydrates") beats one
+             that merely mentions the word somewhere in the body */
+          var head = " " + d.txt.slice(0, 90) + " ";
+          qs.forEach(function (w) { if (w.length >= 5 && head.indexOf(" " + w + " ") >= 0) s *= 1.4; });
+          s *= Math.max(0.45, 1 - d.bad * 1.0);   /* OCR-garbled chunks rank lower, but a garbled page that names the topic still beats a clean page that does not */
+          if (boost[d.c.id]) s *= boost[d.c.id];
+          d.score = s;
+        });
+        pool.sort(function (a, b) { return b.score - a.score; });
+        /* when the winner is a badly scanned page, a clean passage close behind it is the
+           better answer: it can be quoted, and the reader can actually use it */
+        if (pool[0] && pool[0].bad > 0.4) {
+          for (var ci = 1; ci < Math.min(pool.length, 9); ci++) {
+            if (pool[ci].bad <= 0.4 && pool[ci].score >= pool[0].score * 0.35) {
+              var d0 = pool.splice(ci, 1)[0];
+              pool.unshift(d0);
+              break;
+            }
+          }
+        }
+        var top = pool[0] ? pool[0].score : 0;
+        var keep = pool.filter(function (d) { return d.score >= Math.max(0.6, top * 0.35); }).slice(0, MAXC);
+        /* the answer sits in a chapter, not on a single page: the page either side of a strong
+           hit comes along, so the model reads the whole passage instead of one fragment */
+        var have = {};
+        keep.forEach(function (d) { have[d.c.id + ":" + d.c.p] = 1; });
+        var near = [];
+        keep.slice(0, 2).forEach(function (d) {
+          pool.forEach(function (o) {
+            if (o.c.id !== d.c.id || Math.abs(o.c.p - d.c.p) > 1) return;
+            if (have[o.c.id + ":" + o.c.p] || o.bad > 0.75) return;
+            have[o.c.id + ":" + o.c.p] = 1; near.push(o);
+          });
+        });
+        keep = keep.concat(near).slice(0, MAXC + 2);
+        var cov = 0;
+        if (keep[0] && present.length) {
+          var m = 0; present.forEach(function (w) { if (tfOf(keep[0], w)) m++; });
+          cov = m / present.length;
+        }
+        /* the question has to carry at least one specific term the books actually use.
+           A word that only appears in thousands of chunks ("multiple") is not a hint,
+           and a question made only of such words stays not-in-the-books. */
+        var specific = present.some(function (w) { return w.length >= 5 && df[w] <= RARE; });
+        var blocking = TYPED.filter(function (w) { return !df[w]; });
+        /* one rare term the books do use, sitting in the winning passage, is enough to answer:
+           "what are the symptoms of intestinal schistosomiasis" is the schistosomiasis page
+           even though that page says it in different words than the question did */
+        var rareHit = !!(rarest && keep[0] && tfOf(keep[0], rarest) > 0 && df[rarest] <= RARE);
+        var weak = !specific || blocking.length > 0 || (present.length >= 2 && cov < 0.5 && !rareHit);
+        return { hits: keep, top: top, weak: weak, bad: keep[0] ? keep[0].bad : 1, df: df, present: present };
+      }
+      function pack(r) { return { hits: r.hits, total: N, top: r.top, weak: r.weak, bad: r.bad }; }
+      /* a passage that looks garbled only disqualifies itself when it is not clearly the best
+         match: a strong score on a page full of species names is still the right page */
+      var garb = function (r) { return (r.bad || 0) > 0.4 && (r.top || 0) < MINSCORE * 1.6; };
+      var good = function (r) { return r.top >= MINSCORE && !r.weak && !garb(r); };
+      /* visible books first: if the eight on the picker can answer, the hidden ones are never
+         consulted at all */
+      var rv = score(allTerms, true);
+      if (good(rv)) return pack(rv);
+      var r1 = score(allTerms);
+      if (good(r1)) return pack(r1);
+      /* second pass, the hint: keep only the words the books actually contain, and only
+         when what is left is a specific term - so "أعراض البلهارسيا" still lands on the
+         schistosoma page while "multiple sclerosis" still comes back not in the books */
+      /* a word the books never use blocks the hint pass, unless it is just the frame of the
+         question (symptoms, treatment, causes...). That is what keeps "multiple sclerosis"
+         not-in-the-books while "أعراض البلهارسيا" still finds the page. */
+      var blocking = allTerms.filter(function (w) { return !r1.df[w] && !FRAME[w] && w.length >= 5; });
+      var rest = allTerms.filter(function (w) { return r1.df[w] > 0 && r1.df[w] <= RARE; });
+      var blockingAll = TYPED.filter(function (w) { return !r1.df[w]; });
+      if (!blockingAll.length && rest.length && rest.length < allTerms.length) {
+        var r2 = score(rest);
+        if (r2.top >= MINSCORE * 1.25 && !r2.weak && !garb(r2)) return pack(r2);
+      }
+      /* the student put it in their own words and the wording missed. Read the chapter the
+         question landed closest to, then search again with the words that chapter itself
+         uses: the subject is what he is asking about, not the phrase he happened to type.
+         A term the books never use still blocks this, so "multiple sclerosis" stays not-in-
+         the-books while "ليه الجاسترين بيزود الحمض" reaches the gastrin pages. */
+      if (!blockingAll.length && r1.present && r1.present.length && r1.hits && r1.hits.length) {
+        var qset = {}, i2;
+        for (i2 = 0; i2 < allTerms.length; i2++) qset[allTerms[i2]] = 1;
+        var freq = {}, top3 = r1.hits.slice(0, 3);
+        top3.forEach(function (d) {
+          var seen = {}, ws = norm(d.c.t).split(" ");
+          for (var j = 0; j < ws.length; j++) {
+            var w = ws[j];
+            if (w.length < 5 || seen[w] || qset[w] || STOP[w] || FRAME[w]) continue;
+            seen[w] = 1;
+            freq[w] = (freq[w] || 0) + 1;
+          }
+        });
+        var extra = Object.keys(freq).filter(function (w) { return freq[w] >= 2; }).slice(0, 12);
+        if (extra.length) {
+          var W = {};
+          extra.forEach(function (w) { W[w] = 0.45; });
+          var rc = score(allTerms.concat(extra), true, W);
+          if (rc.top >= MINSCORE * 1.15 && !garb(rc)) return pack(rc);
+          var rcAll = score(allTerms.concat(extra), false, W);
+          if (rcAll.top >= MINSCORE * 1.15 && !garb(rcAll)) return pack(rcAll);
+        }
+      }
+      return pack(r1);
+    });
+  }
+
+// ---------------------------------------------------------------- handler
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method !== "POST") return json(405, { error: "method" });
+
+  let body: any;
+  try {
+    body = await req.json();
+  } catch {
+    return json(400, { error: "bad json" });
+  }
+  const allowed = await isAdminCaller(body.name, body.pin);
+  if (!allowed) {
+    console.log("jack caller admin=false");
+    return json(403, { error: "denied" });
+  }
+
+  // a lookup on its own: the page asks for the passages, then streams the answer, so the
+  // first word does not wait for the books to come down to the device
+  if (body.action === "retrieve") {
+    const t0 = Date.now();
+    const q = String(body.q || "").slice(0, 500);
+    if (!q.trim()) return json(400, { error: "empty question" });
+    const books = await loadBooks();
+    INDEX = books.index;
+    LOADED = books.chunks;
+    current = body.subject && body.subject !== "all" ? String(body.subject) : "all";
+    const r: any = await retrieve(q);
+    const hits = (r.hits || []).map((d: any) => ({ id: d.c.id, p: d.c.p, t: d.c.t, score: d.score }));
+    console.log(`jack retrieve admin=true hits=${hits.length} top=${Math.round(r.top || 0)} ms=${Date.now() - t0}`);
+    return json(200, {
+      hits,
+      total: r.total || 0,
+      top: r.top || 0,
+      weak: !!r.weak,
+      bad: r.bad || 0,
+      books: { version: books.version, seededFrom: books.seededFrom, loadMs: books.loadMs },
+      ms: Date.now() - t0,
+    });
+  }
+
+  if (body.action === "books") {
+    const books = await loadBooks();
+    return json(200, {
+      version: books.version,
+      seededFrom: books.seededFrom,
+      loadMs: books.loadMs,
+      subjects: (books.index.subjects || []).length,
+      chunks: Object.values(books.chunks).reduce((n: number, c: any) => n + c.length, 0),
+    });
+  }
+
+  console.log("jack caller admin=true");
+  const { sys, user } = parts(body);
+  if (!user.trim()) return json(400, { error: "empty question" });
+
+  const g1 = Deno.env.get("GEMINI_KEY_1");
+  const g2 = Deno.env.get("GEMINI_KEY_2");
+  const gk = Deno.env.get("GROQ_KEY");
+
+  const routes: { name: string; run: () => Promise<ReadableStream<Uint8Array>> }[] = [];
+  if (g1) routes.push({ name: "gemini-1", run: async () => textStream((await gemini(g1, GEMINI_MODEL, sys, user, body)).body!, "gemini") });
+  if (g2) routes.push({ name: "gemini-2", run: async () => textStream((await gemini(g2, GEMINI_MODEL_2, sys, user, body)).body!, "gemini") });
+  if (gk) routes.push({ name: "groq", run: async () => textStream((await groq(gk, sys, user, body)).body!, "groq") });
+
+  if (!routes.length) return json(503, { error: "no keys configured" });
+
+  const tried: string[] = [];
+  for (const route of routes) {
+    try {
+      const stream = await route.run();
+      return new Response(stream, {
+        headers: {
+          ...CORS,
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Jack-Model": route.name,
+        },
+      });
+    } catch (e) {
+      tried.push(`${route.name}: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  return json(502, { error: "all models failed", tried });
+});
