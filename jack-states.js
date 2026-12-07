@@ -40,6 +40,18 @@ window.JACK_STATES = {
     ar: "مش موجود في الكتب.",
     en: "Not in the books."
   },
+  ignored: {
+    pose: "peek", alt: ["hello", "curious", "wave2", "sleepy"], beat: "jk-idle", hold: true,
+    micro: "wave",
+    ar: "لسه هنا. لو محتاج حاجة ندهني.",
+    en: "Still here. Call me when you need me."
+  },
+  proud: {
+    pose: "trophy", alt: ["cheer2", "heart2", "thumbs2", "cheer"], beat: "jk-beat", hold: false,
+    micro: "trophy",
+    ar: "عاش يا دكتور. دي كانت من دماغك انت.",
+    en: "That one was yours, doc. Well done."
+  },
   drag: {
     pose: "worried", alt: ["dizzy", "curious"], beat: "jk-jostle", hold: false,
     micro: "sleepy",

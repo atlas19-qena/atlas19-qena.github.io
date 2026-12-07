@@ -24,7 +24,7 @@
   var KEYI = 0, GKEYI = 0;
   var MAXC = CFG.maxChunks || 6, MINSCORE = (CFG.minScore == null ? 0.9 : CFG.minScore);
 
-  var INDEX = null, LOADED = {}, current = "all", busy = false;
+  var INDEX = null, LOADED = {}, BOOKFAIL = {}, current = "all", busy = false, PENDING = null;
   /* bump when the books change: the browser keeps a cached index otherwise */
   var INDEXVER = "2026-12-07f";
   var root = null, elChips, elQ, elSend, elOut, elMeta;
@@ -71,14 +71,34 @@
       return r.json();
     });
   }
+  /* a book that never arrives must not hold the whole answer: every fetch has a clock on it
+     and one retry, and a book that still fails simply sits this answer out */
+  function fetchT(url, ms) {
+    return new Promise(function (res, rej) {
+      var to = setTimeout(function () { rej(new Error("timeout")); }, ms || 9000);
+      fetch(url, { cache: "force-cache" }).then(function (r) {
+        clearTimeout(to);
+        if (!r.ok) { rej(new Error("HTTP " + r.status)); return; }
+        res(r);
+      }, function (e) { clearTimeout(to); rej(e); });
+    });
+  }
   function bookChunks(id) {
     if (LOADED[id]) return Promise.resolve(LOADED[id]);
     var meta = (INDEX.subjects || []).filter(function (s) { return s.id === id; })[0];
     if (!meta) return Promise.resolve([]);
-    return loadJSON(meta.file).then(function (d) {
-      LOADED[id] = d.chunks || [];
-      return LOADED[id];
-    });
+    var attempt = function (left) {
+      return fetchT(meta.file, 9000)
+        .then(function (r) { return r.json(); })
+        .then(function (d) { LOADED[id] = d.chunks || []; return LOADED[id]; })
+        .catch(function (e) {
+          if (left > 0) return attempt(left - 1);
+          BOOKFAIL[id] = 1;
+          try { console.warn("[jack] book skipped", id, e && e.message); } catch (x) {}
+          return [];
+        });
+    };
+    return attempt(1);
   }
   function activeBooks() {
     /* the chip is a preference, not a filter: every book is searched and the chosen subject
@@ -99,7 +119,7 @@
       return bookChunks(id).then(function (ch) { return ch.map(function (c) { return { id: id, p: c.p, t: c.t }; }); });
     })).then(function (groups) {
       var all = []; groups.forEach(function (g) { all = all.concat(g); });
-      if (!all.length) return { hits: [], total: 0 };
+      if (!all.length) return { hits: [], total: 0, net: Object.keys(BOOKFAIL).length > 0 };
       var N = all.length, avg = 0;
       var docs = all.map(function (c) {
         var txt = norm(c.t), words = txt.split(" "), tf = {}, len = words.length;
@@ -128,7 +148,7 @@
       var HID = {};
       (INDEX.subjects || []).forEach(function (sub) { if (sub.hidden) HID[sub.id] = 1; });
       docs.forEach(function (d) { if (HID[d.c.id]) d.hid = 1; });
-      function score(qs, visibleOnly) {
+      function score(qs, visibleOnly, W) {
         var pool = visibleOnly ? docs.filter(function (d) { return !d.hid; }) : docs;
         if (!pool.length) return { hits: [], top: 0, weak: true, bad: 1, df: {}, present: [] };
         var df = {};
@@ -168,7 +188,7 @@
           qs.forEach(function (w) {
             var f = tfOf(d, w); if (!f) return;
             var idf = Math.log(1 + (N - df[w] + 0.5) / (df[w] + 0.5));
-            s += idf * idf * (f * 2.2) / (f + 1.2 * (0.25 + 0.75 * d.len / avg)) * (FRAME[w] ? 0.3 : 1);
+            s += idf * idf * (f * 2.2) / (f + 1.2 * (0.25 + 0.75 * d.len / avg)) * (FRAME[w] ? 0.3 : 1) * (W && W[w] ? W[w] : 1);
           });
           /* a passage that covers more of what the question is actually about wins: the
              duodenal ulcer page carries both "ulcer" and "duodenal", the page that merely
@@ -264,8 +284,60 @@
         var r2 = score(rest);
         if (r2.top >= MINSCORE * 1.25 && !r2.weak && !garb(r2)) return pack(r2);
       }
+      /* the student put it in their own words and the wording missed. Read the chapter the
+         question landed closest to, then search again with the words that chapter itself
+         uses: the subject is what he is asking about, not the phrase he happened to type.
+         A term the books never use still blocks this, so "multiple sclerosis" stays not-in-
+         the-books while "ليه الجاسترين بيزود الحمض" reaches the gastrin pages. */
+      if (!blockingAll.length && r1.present && r1.present.length && r1.hits && r1.hits.length) {
+        var qset = {}, i2;
+        for (i2 = 0; i2 < allTerms.length; i2++) qset[allTerms[i2]] = 1;
+        var freq = {}, top3 = r1.hits.slice(0, 3);
+        top3.forEach(function (d) {
+          var seen = {}, ws = norm(d.c.t).split(" ");
+          for (var j = 0; j < ws.length; j++) {
+            var w = ws[j];
+            if (w.length < 5 || seen[w] || qset[w] || STOP[w] || FRAME[w]) continue;
+            seen[w] = 1;
+            freq[w] = (freq[w] || 0) + 1;
+          }
+        });
+        var extra = Object.keys(freq).filter(function (w) { return freq[w] >= 2; }).slice(0, 12);
+        if (extra.length) {
+          var W = {};
+          extra.forEach(function (w) { W[w] = 0.45; });
+          var rc = score(allTerms.concat(extra), true, W);
+          if (rc.top >= MINSCORE * 1.15 && !garb(rc)) return pack(rc);
+          var rcAll = score(allTerms.concat(extra), false, W);
+          if (rcAll.top >= MINSCORE * 1.15 && !garb(rcAll)) return pack(rcAll);
+        }
+      }
       return pack(r1);
     });
+  }
+
+  /* the student asks in their own words and the books use the index's words. One small call
+     turns the question into the English terms a textbook index would file that subject under,
+     and the search runs again with them. Only on a miss, and a failure here changes nothing. */
+  function expandQuery(q) {
+    if (!ready()) return Promise.resolve([]);
+    var p = {
+      sys: T().expandSys,
+      user: String(q).slice(0, 400)
+    };
+    return runModel(p, function () {})
+      .then(function (txt) {
+        var raw = String(txt || "").toLowerCase().replace(/[^a-z0-9\s,;-]/g, " ").split(/[,;\n]+/);
+        var seen = {}, out = [];
+        raw.forEach(function (t) {
+          t = t.replace(/\s+/g, " ").trim();
+          if (t.length < 3 || t.length > 40 || seen[t]) return;
+          if (/^(none|no terms|n a)$/.test(t)) return;
+          seen[t] = 1; out.push(t);
+        });
+        return out.slice(0, 10);
+      })
+      .catch(function () { return []; });
   }
 
   /* dev hook: ?dbg=1 exposes the retrieval internals so a miss can be traced */
@@ -298,6 +370,10 @@
       errEmpty: "The reply came back empty. Try again.",
       errBooks: "I cannot read the book files. Reload the page and try again.",
       errNoBooks: "The books are not on the site yet, so I have nothing to search.",
+      errSlow: "The books are taking too long to arrive. Ask me again in a moment and I will pick up where I stopped.",
+      loadingBooks: "I am still pulling the books in. Your question is saved and goes out the moment they land.",
+      readingImg: "Let me read what is written in the picture...",
+      noText: "I looked at the picture and there is no readable text in it. Send me a clearer one, or type the question.",
       greet: ["Hey, Jack here. Ask me anything from your books and I'll answer from the pages, source under every answer.",
         "Jack. Pick a subject or just fire away, and I'll pull it out of your own books.",
         "Ready when you are. Ask from the books and the page comes with it.",
@@ -313,6 +389,10 @@
       guessCheck: "Hold on, let me check that against the page before I say yes.",
       errBig: "That file is too big. Keep it under 6 MB.",
       sawFile: "I can see you sent %F, but I can't read a picture without the key being set up. Once it is, I'll read it and tell you what's on it.",
+      expandSys: "You are a medical textbook index. Turn the student's question into the English words and short phrases a textbook index would file that exact subject under: the anatomy, the physiology, the mechanism, the named substance or nerve, the pathology. 6 to 10 terms, lowercase, comma separated, nothing else. No explanation, no sentence, no Arabic. If the question is not about medicine or biology, return NONE.",
+      readImgSys: "You read images. Return only the text written inside the image, exactly as it appears, in its own language and order, line by line. No commentary, no translation, no summary. If the image has no readable text, return exactly: NONE",
+      readImgUser: "Read the text in this image.",
+      imgRead: "There is an image with this message. Read the words written inside it before you answer - it may be a photo of a question, a slide, a page or handwriting. Answer what it asks using only the passages above, and give the page. If what it asks is not in the passages, say plainly that it is not in the books.",
       fileAsk: "The student attached a file. Read it first, then answer: if what is in it comes from the books, answer from the books and give the page; if it is a slide or their own notes, talk about it in your own voice and say plainly which part is not from the books.",
       pushBack: "Fair enough. Let me put the page back in front of us and we look at it together.",
       reactGood: ["That page is the one carrying the idea. Worth a second read.", "The book's careful here, so keep its wording.", "Short page, but the whole idea's sitting in it."],
@@ -325,6 +405,7 @@
           "I'm Jack. Did this year two years back, so ask me from the books and I'll give you the page."],
         hi: ["Hey. What are we doing today?", "Here. Ask me anything from the books.", "Good, you came. What's first?"],
         thanks: ["Any time. That's what I'm here for.", "You're welcome. Keep that page open, it's worth it.", "No problem. Anything else from that chapter?"],
+        proud: ["That one was yours, doc. The page just agreed with you.", "Good. Now say it back to me without the page open.", "That's how it should feel. Want the harder one on the same page?"],
         praise: ["That's the book, not me.", "Glad it landed. Want it in the book's own wording?", "Good. Now let's see if it sticks, want a question on it?"],
         stress: ["Breathe. You're further along than you think. Tell me the chapter that scares you most and we start there.",
           "That feeling's normal. Pick one chapter, we do it together, then rest."],
@@ -352,6 +433,10 @@
       errEmpty: "الرد رجع فاضي. جرّب تاني.",
       errBooks: "مش قادر أقرا ملفات الكتب. اعمل ريفريش وجرّب تاني.",
       errNoBooks: "الكتب لسه مرفوعة على الموقع، فمفيش حاجة أدور فيها.",
+      errSlow: "الكتب بتاخد وقت أوي توصل. اسألني تاني بعد لحظة وأنا أكمل من حيث وقفت.",
+      loadingBooks: "لسه بجيب الكتب. سؤالك محفوظ وهطلع بيه أول ما توصل.",
+      readingImg: "خليني أقرا اللي مكتوب في الصورة...",
+      noText: "بصيت في الصورة ومفيش فيها كلام يتقرا. ابعتها أوضح، أو اكتب السؤال بنفسك.",
       greet: ["مساعدك في المذاكرة، اسمي Jack. اسألني من كتبك وأنا أجاوب من الصفحات، والمصدر تحت كل إجابة.",
         "أنا Jack. اختار مادة أو اسأل على طول، وأنا هجيب الإجابة من كتبك.",
         "جاهز. اسأل من الكتب والصفحة بتيجي مع الإجابة.",
@@ -367,6 +452,10 @@
       guessCheck: "استنى، خليني أشوف الصفحة الأول قبل ما أقول صح.",
       errBig: "الملف كبير أوي. خليه أقل من 6 ميجا.",
       sawFile: "شايف إنك بعت %F، بس مش قادر أقرا صورة من غير المفتاح. أول ما يتحط هقراها وأقولك فيها إيه.",
+      expandSys: "انت فهرس كتاب طب. حوّل سؤال الطالب لكلمات وعبارات إنجليزي زي اللي الفهرس بيفهرس بيها الموضوع ده بالظبط: التشريح، الفسيولوجي، الميكانيزم، المادة أو العصب بالاسم، الباثولوجي. من 6 لـ 10 كلمات، سمول، مفصولة بفاصلة، ومفيش أي حاجة تانية. مفيش شرح ولا جملة ولا عربي. لو السؤال مش عن الطب أو البيولوجي، رجّع NONE.",
+      readImgSys: "انت بتقرا الصور. رجّع بس النص المكتوب جوه الصورة، زي ما هو بالحرف، بلغته وترتيبه سطر سطر. مفيش تعليق ولا ترجمة ولا تلخيص. لو مفيش نص يتقرا، رجّع كلمة واحدة: NONE",
+      readImgUser: "اقرا النص اللي في الصورة دي.",
+      imgRead: "مع الرسالة صورة. اقرا الكلام المكتوب جواها قبل ما تجاوب - ممكن تكون صورة سؤال أو سلايد أو صفحة أو خط إيد. جاوب اللي بتسأله من المقاطع اللي فوق بس، وهات الصفحة. ولو اللي بتسأله مش في المقاطع، قول بصراحة إنه مش في الكتب.",
       fileAsk: "الطالب بعت ملف. اقراه الأول وبعدين رد: لو اللي فيه من الكتب، جاوب من الكتب وهات الصفحة؛ ولو سلايد أو مذكراته، اتكلم عنه بصوتك وقول بصراحة أنهي جزء مش من الكتب.",
       pushBack: "حقك عليّا. خليني أرجّعلك الصفحة ونبصلها سوا.",
       reactGood: ["الباب ده هو اللي شايل الفكرة، يستاهل تقراه مرتين.", "الكتاب دقيق في الجزء ده، خليك في صياغته.", "باب قصير بس الفكرة كلها جواه."],
@@ -379,6 +468,7 @@
           "أنا Jack. عدّيت السنة دي قبلك، فاسألني من الكتب وأنا أقولك الصفحة."],
         hi: ["أهلاً. نبدأ بإيه؟", "أيوة، أنا هنا. اسأل من الكتب.", "حلو إنك جيت. إيه أول حاجة؟"],
         thanks: ["العفو. أنا موجود لكده.", "ولا يهمك. الصفحة دي تستاهل تفضل مفتوحة قدامك.", "مفيش مشكلة. فيه حاجة تانية في الفصل ده؟"],
+        proud: ["دي كانت من دماغك انت. الكتاب بس وافقك.", "تمام. قولهالي دلوقتي من غير ما تبص للصفحة.", "كده صح. عايز الأصعب اللي على نفس الصفحة؟"],
         praise: ["ده الكتاب مش أنا.", "حلو إنها وصلت. عايزها بصياغة الكتاب نفسها؟", "تمام. نشوف بقى هتفضل في دماغك؟ عايز سؤال عليها؟"],
         stress: ["خد نفس. انت ماشي أحسن مما فاكر. قولي أنهي فصل مرعبك أكتر ونبدأ بيه.",
           "الإحساس ده طبيعي. اختار فصل واحد، نخلصه مع بعض، وبعدين ترتاح."],
@@ -694,6 +784,8 @@
       return { k: "who", face: "wink", r: pick("who", S.who) };
     if (short && /^(شكرا|متشكر|تسلم|ميرسي|thanks|thank you|thx|thanx)/.test(s))
       return { k: "thanks", face: "happy", r: pick("thx", S.thanks) };
+    if (short && !/[?؟]/.test(q) && /(حليتها|حلتها|جبتها صح|جبتها|عرفتها|عرفت الاجابه|اجابتي صح|الإجابة صح|طلعت صح|طلعت غلط|got it right|i got it|nailed it|i was right)/.test(s))
+      return { k: "proud", face: "trophy", state: "proud", r: pick("proud", S.proud) };
     if (short && !/[?؟]/.test(q) && /(حلو|جميل|برافو|عاش|ممتاز|تحفه|nice|great|awesome|perfect)/.test(s))
       return { k: "praise", face: "celebrate", r: pick("praise", S.praise) };
     if (short && /^(باي|سلام|تصبح علي خير|bye|good night|see you)/.test(s))
@@ -789,7 +881,7 @@
     return sets[FSET++ % sets.length];
   }
   function replySocial(d, q, soc, done) {
-    face(soc.face);
+    if (soc.state) jkState(soc.state); else face(soc.face);
     if (soc.loop) loopBoth(soc.loop);
     if (soc.k === "thanks") setTimeout(nod, 900);
     setTimeout(function () {
@@ -863,6 +955,9 @@
       "You hold the thread: the chat history below tells you which book and which topic the student is already in, so a short follow-up like 'and the second one?' still lands on the same section.",
       "The local time where the student is, so you can read the room: " + clockLine() + ". Use it only if it fits - a line about the hour late at night, nothing at all in the middle of the day.",
       "",
+      "You have a point of view, and it shows in the first line. Read the question, decide what actually matters in it, and open with that - not with a restatement, not with 'it depends', not with a definition the book happens to start with. If two things in the chapter compete, say which one matters more and why. If the student is about to mix two ideas up, say that in the first line and then separate them. A summariser lists; you take a side and back it with the page.",
+      "Never hedge to be safe: no 'generally', 'it may vary', 'there are several aspects'. If the passage supports one answer, give that answer flatly. If the passages genuinely disagree, say which page says what and which one the exam of this year follows.",
+      "The follow-up line under your answer is yours, not a template: it offers the one next thing worth doing (the page that settles it, the step people miss, the comparison that trips them), phrased the way you would say it out loud that day. Never repeat the same follow-up wording twice in a row.",
       "Length is the rule you are judged on: a normal answer is two to four short sentences, forty to sixty words, and it stops. You are texting a colleague between lectures, not writing him a summary. Never restate the question, never announce what you are about to say, never sum up at the end.",
       "What goes in those sentences: the answer itself in your own words, then the one detail that makes it stick (the number, the name, the step people mix up). If the answer is genuinely a list, keep it to four items and put them in one sentence separated by commas. Only break onto separate lines when the student asked for a list, a mechanism with steps, or questions.",
       "Never paste the passage. Say it in your own words - the page is already shown to the student as a chip under your answer, so quoting the book at length is noise. You may use the book's exact wording for one short phrase when the wording itself is the point.",
@@ -874,6 +969,7 @@
       "",
       "Hard rules:",
       "A) Answer only from the passages below. Never use outside knowledge and never invent anything.",
+      "A2) Every claim you make has to be traceable to a sentence in the passages. A number, a dose, a percentage, a named cell or a nerve that is not written there does not come out of you - say the passage does not give it rather than filling it in. Never round a number the book gives and never add one it does not.",
       "B) Never write citation markers like [1] or [2] in your answer. The sources are shown as chips under the answer, so write plain prose.",
       "C) Some pages are badly scanned. If a passage is garbled, do not quote the broken words: answer from the readable sentences, and if the page is too unclear to use, say the page is unclear rather than guessing.",
       "D) If the answer is not in the passages, write exactly the not-found line (" + (ar ? "مش موجود في الكتب" : "Not in the books") + ") and then one short sentence naming which book you checked and saying it does not cover it. Never guess.",
@@ -1218,7 +1314,9 @@
       });
     }
     elQ.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); ask(); }
+      /* Enter sends. A one-line box has nothing else to do with it, and on a phone keyboard
+         the go key fires this too. Shift+Enter is left alone. */
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(); }
     });
     /* he listens while the student types: the face turns to them, then settles back */
     var listenT = null;
@@ -1357,7 +1455,7 @@
       if (moved > 4) {
         fab._spunAt = Date.now();
         saveFabPos();                       /* he stays where he was dropped */
-        if (peak > 1100) dizzy(peak > 2200 ? 2 : 1);
+        if (peak > 1100) { dizzy(peak > 2200 ? 2 : 1); setTimeout(function () { if (!root || root.hidden) jkState("drag"); }, 1200); }
         else settleQuiet();
       } else {
         fab._spunAt = 0;                    /* a tap, not a drag: let the click open him */
@@ -1799,16 +1897,51 @@
   }
   /* one state table drives the pose, the loop, the movement beat and the line he says, so
      the seven states stay a set instead of drifting apart */
+  /* one baked strip leads into each state, so a change of mood is a movement and not a cut.
+     The strip is the same art he sent, played once, and then the state settles into its pose. */
+  var STATE_CUT = {
+    think: ["to-think", 520], answer: ["to-answer", 400], notfound: ["to-nope", 460],
+    correct: ["to-nod", 440], proud: ["to-land", 540], wrong: ["to-err", 460],
+    ignored: ["to-wave", 600], drag: ["to-land", 540], idle: ["to-idle", 400]
+  };
+  var lastState = null;
+  function stripOnce(img, strip, ms) {
+    if (!img || REDUCED) return;
+    stopLoop(img);
+    img.removeAttribute("data-pose");
+    clearTimeout(img._t);
+    img.setAttribute("src", BLANK);
+    img.setAttribute("data-f", strip);
+    img.classList.remove("jk-anim");
+    void img.offsetWidth;
+    img.classList.add("jk-anim");
+    img._t = setTimeout(function () {
+      img.classList.remove("jk-anim"); img.removeAttribute("data-f");
+    }, ms);
+  }
+  function stateCut(name, cb) {
+    var cut = STATE_CUT[name];
+    if (REDUCED || !cut) { cb(); return; }
+    stripOnce(cardFace(), cut[0], cut[1]);
+    setTimeout(function () { stripOnce(headFace(), cut[0], cut[1]); }, 90);
+    setTimeout(cb, Math.max(120, cut[1] - 90));
+  }
   function jkState(name) {
     var S = (window.JACK_STATES || {})[name];
     if (!S) { if (name === "think") face("read"); else if (name === "answer") face("happy"); return; }
-    var p0 = pickPose(S);
-    setFace(cardFace(), p0);
-    setTimeout(function () { setFace(headFace(), p0); }, 160);
+    var changed = lastState !== name;
+    lastState = name;
+    var settle = function () {
+      if (lastState !== name) return;
+      var p0 = pickPose(S);
+      setFace(cardFace(), p0);
+      setTimeout(function () { if (lastState === name) setFace(headFace(), p0); }, 160);
+      if (S.beat) { anim(cardFace(), S.beat, 900); setTimeout(function () { anim(headFace(), S.beat, 900); }, 160); }
+      vary(name);
+      blinkLoop(name);
+    };
     if (S.loop) loopBoth(S.loop);
-    if (S.beat) { anim(cardFace(), S.beat, 900); setTimeout(function () { anim(headFace(), S.beat, 900); }, 160); }
-    vary(name);
-    blinkLoop(name);
+    if (changed) stateCut(name, settle); else settle();
     return S;
   }
   /* inside a state he keeps living: every few seconds he glances into a neighbouring pose
@@ -1965,7 +2098,7 @@
     nudgeTimer = setTimeout(function () {
       if (!root || root.hidden || busy) return;
       nudged = true;
-      face("wink");
+      jkState("ignored");
       var d = botRow();
       setAns(d, pick("idle", T().idleNudge));
       scrollEnd(d);
@@ -2316,7 +2449,17 @@
     var q = (elQ.value || "").trim();
     if ((!q && !ATTACH) || busy) return;
     setLang(isAr(q) ? "ar" : "en");
-    if (!INDEX) { elMeta.textContent = T().errNoBooks; return; }
+    /* the books are still arriving: keep the question, say so out loud, and send it the moment
+       they land. Dropping it silently is what makes the button feel dead. */
+    if (!INDEX) {
+      PENDING = { q: q, att: ATTACH };
+      ATTACH = null; showAttachChip();
+      elQ.value = "";
+      var dw = botRow();
+      setAns(dw, T().loadingBooks);
+      scrollEnd(dw);
+      return;
+    }
     busy = true; elSend.disabled = true;
     var d = card(q);
     var done = function () { busy = false; elSend.disabled = false; armNudge(); };
@@ -2358,12 +2501,54 @@
       }, 260);
       return;
     }
+    /* a picture is read first: the words inside it become the question, and the normal
+       grounded answer then runs on those words with the picture still in front of the model */
+    if (att && /^image\//.test(att.mime) && !q) {
+      face("read"); jkState("think");
+      setAns(d, T().readingImg);
+      runModel({ sys: T().readImgSys, user: T().readImgUser, img: { mime: att.mime, b64: att.b64 } }, function (t) { setAns(d, fmt(t)); })
+        .then(function (full) {
+          var txt = String(full || "").replace(/^\s+|\s+$/g, "");
+          if (!txt || /^none\.?$/i.test(txt) || txt.length < 3) { setAns(d, T().noText); done(); return; }
+          elQ.value = txt.split("\n").slice(0, 6).join(" ").slice(0, 300);
+          ATTACH = att; showAttachChip();
+          var u0 = d.previousSibling;
+          if (u0 && u0.className && String(u0.className).indexOf("user") >= 0 && u0.parentNode) u0.parentNode.removeChild(u0);
+          if (d && d.parentNode) d.parentNode.removeChild(d);
+          busy = false; elSend.disabled = false;
+          ask();
+        })
+        .catch(function () { setAns(d, T().errNet); done(); });
+      return;
+    }
     var page = /which page|\u0627\u0646\u0647\u064a \u0635\u0641\u062d\u0629|\u0623\u0646\u0647\u064a \u0635\u0641\u062d\u0629|\u0641\u064a\u0646 \u0627\u0644\u0635\u0641\u062d\u0629/i.test(q);
-    var rp = fu ? Promise.resolve({ hits: LAST.hits, total: LAST.total, top: 99, weak: false, bad: 0 }) : retrieveCached(q);
+    var rp = fu ? Promise.resolve({ hits: LAST.hits, total: LAST.total, top: 99, weak: false, bad: 0 }) : (function () {
+      return retrieveCached(q).then(function (r0) {
+        var ok = r0 && r0.hits && r0.hits.length && !r0.weak && (r0.top || 0) >= MINSCORE;
+        if (ok || !ready()) return r0;
+        /* the wording missed: search again with the subject's own terms */
+        return expandQuery(q).then(function (extra) {
+          if (!extra.length) return r0;
+          return retrieveCached(q + " " + extra.join(" ")).then(function (r2) {
+            if (r2 && (r2.top || 0) > (r0.top || 0) * 1.05 && r2.hits && r2.hits.length) return r2;
+            return r0;
+          });
+        }).catch(function () { return r0; });
+      });
+    })();
+    var gaveUp = false;
+    var RETWATCH = setTimeout(function () {
+      if (gaveUp) return;
+      gaveUp = true;
+      showErr(d, T().errSlow, true);
+      done();
+    }, 20000);
     rp.then(function (r) {
+      clearTimeout(RETWATCH);
+      if (gaveUp) return;
       /* a picture is answered from the picture: the search decides which pages back it up,
          not whether he may speak. With nothing found he still reads it and says so */
-      if (!r.total && !att) { showErr(d, T().errNoBooks); done(); return; }
+      if (!r.total && !att) { showErr(d, r.net ? T().errNet : T().errNoBooks, true); done(); return; }
       if (!att && !fu && (!r.hits.length || (r.top || 0) < MINSCORE || r.weak)) { showNope(d); done(); return; }
       if (!att && !fu && (r.bad || 0) > 0.4 && (r.top || 0) < MINSCORE * 1.6) { showNope(d, true); done(); return; }
       /* "which page" needs no model and no key: the passages are already in hand */
@@ -2395,6 +2580,7 @@
       var p = buildPrompt(q, r.hits, LANG, { follow: fu, mcq: mcq, page: page, guess: guess, file: !!att });
       if (att) {
         p.sys = p.sys + "\n" + T().fileAsk;
+        if (/^image\//.test(att.mime)) p.sys = p.sys + "\n" + T().imgRead;
         p.user = p.user + (q ? "" : "\n\nThe student sent this without a question. Tell them what it is and what matters on it.");
         if (/^image\//.test(att.mime) || att.mime === "application/pdf") p.img = { mime: att.mime, b64: att.b64 };
       }
@@ -2500,6 +2686,12 @@
     buildScreen();
     loadJSON("books/index.json?v=" + INDEXVER).then(function (d) {
       INDEX = d; renderChips();
+      if (PENDING) {
+        var p = PENDING; PENDING = null;
+        if (p.att) { ATTACH = p.att; showAttachChip(); }
+        elQ.value = p.q || "";
+        setTimeout(function () { ask(); }, 60);
+      }
       var n = (d.subjects || []).length;
       elMeta.textContent = n ? ("Searching " + n + " books. Answers come from the books, not the internet.") : "The books are not uploaded yet.";
       if (/[?&]ask=1/.test(location.search)) { open(); }
