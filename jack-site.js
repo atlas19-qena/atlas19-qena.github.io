@@ -26,7 +26,19 @@
      watching the network, and fall back to the groups tab, which is built only for admins.
      Screen: positive markers only. The circle shows on a screen we recognise as safe, and
      nowhere else - an unrecognised screen means no circle. */
-  var ADMIN = false;
+  var ADMIN = false, DIAG = { seen: 0, lastKeys: null, lastStatus: null, raw: null };
+
+  function note(j) {
+    DIAG.seen++;
+    try { DIAG.lastStatus = j && j.status; DIAG.lastKeys = j ? Object.keys(j) : null; } catch (e) {}
+    if (j && typeof j.admin !== "undefined") {
+      ADMIN = !!j.admin;
+      try { console.info("[jack] login answer: admin=" + ADMIN + " status=" + (j.status || "")); } catch (e) {}
+    } else {
+      try { console.warn("[jack] login answer has no admin field; keys=" + (DIAG.lastKeys || []).join(",") + " raw=" + JSON.stringify(j).slice(0, 200)); } catch (e) {}
+    }
+    try { check(); } catch (e) {}
+  }
   try {
     var of = window.fetch;
     window.fetch = function (u, o) {
@@ -34,7 +46,9 @@
       try {
         var url = typeof u === "string" ? u : (u && u.url) || "";
         if (url.indexOf("atlas_login") >= 0) {
-          p.then(function (r) { try { r.clone().json().then(function (j) { if (j && typeof j.admin !== "undefined") { ADMIN = !!j.admin; check(); } }).catch(function () {}); } catch (e) {} });
+          p.then(function (r) {
+            try { r.clone().json().then(note).catch(function () {}); } catch (e) {}
+          }, function () {});
         }
       } catch (e) {}
       return p;
@@ -42,9 +56,7 @@
   } catch (e) {}
 
   /* a question, an exam, or a list of questions */
-  var Q_SEL = ".atl-q,.atl-qi,.atl-qt,.atl-qh,.atl-exbox,.atl-exbtns,.ex-pg,.ex-sh,.atl-ext,.mq-q";
-  /* screens the circle belongs on, by the app's own markup */
-  var SAFE_SEL = ".atl-hero.atl-hh,.atl-hf,.atl-pf,.atl-wrap.atl-tw";
+  var Q_SEL = ".atl-q,.atl-qi,.atl-qt,.atl-qh,.atl-qm,.atl-exbox,.atl-exbtns,.atl-ext,.atl-exq,.ex-pg,.ex-sh,.atl-rqrow";
 
   function isAdmin() {
     if (ADMIN) return true;
@@ -53,16 +65,19 @@
   function onQuestionScreen() {
     try { return !!document.querySelector(Q_SEL); } catch (e) { return true; }
   }
-  function onSafeScreen() {
-    try { return !!document.querySelector(SAFE_SEL); } catch (e) { return false; }
+  function rendered() {
+    try {
+      var a = document.querySelector("#app");
+      if (!a || !a.children.length) return false;
+      return !!document.querySelector(".atl-tabs") || a.innerText.trim().length > 0;
+    } catch (e) { return false; }
   }
   function view() { return ""; }
   function isQuestion(v) { return onQuestionScreen(); }
   function show() {
     if (!isAdmin()) return false;
-    if (!document.querySelector("#app")) return false;
+    if (!rendered()) return false;
     if (onQuestionScreen()) return false;
-    if (!onSafeScreen()) return false;
     return true;
   }
   function css() {
@@ -255,5 +270,5 @@
   window.addEventListener("popstate", check);
   var n = 0, iv = setInterval(function () { check(); if (++n > 40 && fab) clearInterval(iv); }, 500);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", check); else check();
-  window.JackSite = { check: check, open: openSheet, close: closeSheet };
+  window.JackSite = { check: check, open: openSheet, close: closeSheet, diag: function () { return { seen: DIAG.seen, lastStatus: DIAG.lastStatus, lastKeys: DIAG.lastKeys, admin: ADMIN, isAdmin: isAdmin(), show: show() }; } };
 })();
