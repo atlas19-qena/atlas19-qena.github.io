@@ -1441,6 +1441,8 @@
       listenT = setTimeout(function () {
         if (!elQ.value.trim()) { face("idle"); loopBoth("greet"); }
       }, 2200);
+      clearTimeout(preT);
+      preT = setTimeout(function () { prefetch(elQ.value); }, 550);
     });
   }
 
@@ -2562,6 +2564,34 @@
     }
     return RCACHE[k];
   }
+  /* while he is still typing, the passages start coming: the search runs on the function in
+     the pause between keystrokes, so pressing send does not pay for it */
+  var preT = 0, preDone = {};
+  function prefetch(txt) {
+    var t = String(txt || "").trim();
+    if (t.length < 8 || busy || ATTACH || !ready()) return;
+    if (socialIntent(t) || isFollowUp(t)) return;
+    var k = current + "|" + norm(t);
+    if (preDone[k] || RCACHE[k]) return;
+    preDone[k] = 1;
+    retrieveCached(t).catch(function () { delete preDone[k]; });
+  }
+  /* the same question on the same subject comes back from the last answer with nothing sent:
+     the second ask is instant */
+  var ANSKEY = "jack.ans." + INDEXVER;
+  function ansAll() { try { return JSON.parse(localStorage.getItem(ANSKEY) || "{}"); } catch (e) { return {}; } }
+  function ansGet(k) { var a = ansAll(); return a[k] || null; }
+  function ansPut(k, v) {
+    try {
+      var a = ansAll(), ks = Object.keys(a);
+      a[k] = v;
+      if (ks.length > 23) {
+        ks.sort(function (x, y) { return (a[x].ts || 0) - (a[y].ts || 0); });
+        for (var i = 0; i <= ks.length - 23; i++) delete a[ks[i]];
+      }
+      localStorage.setItem(ANSKEY, JSON.stringify(a));
+    } catch (e) {}
+  }
   function isFollowUp(q) {
     var s = norm(q), all = [];
     ["en", "ar"].forEach(function (k) {
@@ -2628,6 +2658,20 @@
     /* the three buttons under an answer stay on the passages that answer used */
     var fu = !!(LAST && isFollowUp(q));
     var mcq = /mcq|question|\u0627\u0645\u062a\u062d\u0646|\u0627\u0633\u0626\u0644|\u0623\u0633\u0626\u0644|\u0627\u0633\u0626\u0644\u0629|\u0623\u0633\u0626\u0644\u0629/i.test(q);
+    /* asked before, same subject, same books: no round trip at all */
+    if (!ATTACH && !fu && !mcq && !page) {
+      var ch = ansGet(current + "|" + norm(q));
+      if (ch && ch.t) {
+        face("happy");
+        setAns(d, fmt(ch.t));
+        if (ch.h && ch.h.length) { addSources(d, ch.h, ch.t); addFollow(d); addAskBack(d, ch.h); }
+        var cfz = cardFace(); if (cfz) cfz.classList.remove("jk-live");
+        face("celebrate");
+        HISTORY.push({ q: q, a: ch.t });
+        LAST = { hits: ch.h || [], total: (ch.h || []).length };
+        saveHist(); done(); return;
+      }
+    }
     var guess = isGuess(q);
     var att = ATTACH;
     if (att) { ATTACH = null; showAttachChip(); }
@@ -2776,6 +2820,12 @@
           memTurn(q, r.hits[0].c.id, r.hits[0].c.p, bookName(r.hits[0].c.id));
           saveHist();
           LAST = { hits: r.hits, total: r.total };
+          if (!att && !fu && !mcq && !page && r.hits && r.hits.length) {
+            ansPut(current + "|" + norm(q), {
+              t: acc, ts: Date.now(),
+              h: r.hits.slice(0, 4).map(function (x) { return { c: { id: x.c.id, p: x.c.p, t: x.c.t }, score: x.score }; })
+            });
+          }
         })
         .catch(function (e) {
           var st = e && e.status;
