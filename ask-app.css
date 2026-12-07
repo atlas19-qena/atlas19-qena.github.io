@@ -228,9 +228,9 @@ html.atl-ask-open, html.atl-ask-open body { overflow: hidden !important; }
 /* the card owns the screen height on phones so the message list scrolls, not the page */
 @media (max-width:767px){
   /* leave the tab bar its own space so the last button in an answer is never clipped */
-  #atl-ask .jk-sheet{height:calc(100vh - 70px); height:calc(100dvh - 70px)}
+  #atl-ask .jk-sheet{height:100vh; height:100dvh}
   #atl-ask .jk-body{padding-bottom:22px}
-}
+#atl-ask .jk-input{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}}
 
 /* the ways forward under an answer */
 #atl-ask .jk-follow{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px}

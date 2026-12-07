@@ -2425,7 +2425,13 @@
     followLabels().forEach(function (label) {
       var b = document.createElement("button");
       b.type = "button"; b.className = "jk-fbtn"; b.textContent = label;
-      b.onclick = function () { if (elQ) { elQ.value = label; ask(); } };
+      b.onclick = function () {
+        if (!elQ) return;
+        /* the button does what it says in the language of the topic, and it asks in that
+           language: a tapped label never flips the language of the conversation */
+        elQ.value = followPhrase(label);
+        ask();
+      };
       wrap.appendChild(b);
     });
     isolateLatin(wrap);
@@ -2606,6 +2612,13 @@
     ar: { more: "اشرح أكتر", simpler: "بسّطها", why: "ليه؟", example: "مثال", quiz: "اسألني MCQ", page: "أنهي صفحة؟" },
     en: { more: "Explain more", simpler: "Say it simpler", why: "Why?", example: "Give me an example", quiz: "Ask me an MCQ", page: "Which page?" }
   };
+  /* the language of the conversation right now: the last real question, or the panel's own
+     language before any question has been asked */
+  function topicLang() { return (TOPIC_LANG === "en" || TOPIC_LANG === "ar") ? TOPIC_LANG : LANG; }
+  function followPhrase(label) {
+    var it = followIntent(label), tl = topicLang();
+    return (it && FOLLOW_PHRASE[tl] && FOLLOW_PHRASE[tl][it]) || label;
+  }
   function followIntent(q) {
     var s = norm(q);
     if (!s) return null;
