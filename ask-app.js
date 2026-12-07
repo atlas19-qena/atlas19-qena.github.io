@@ -449,6 +449,10 @@
       errEmpty: "The reply came back empty. Try again.",
       errBooks: "I cannot read the book files. Reload the page and try again.",
       errSign: "I lost your session. Sign in again and I will pick it straight up.",
+      haveLead: "I have %N books in front of me:",
+      haveAsk: "Pick one, or just ask and I will find the page.",
+      haveNone: "The books are not on the site yet, so there is nothing in front of me to read.",
+      vague: "Which subject do you mean? Ask me the full question, or pick one of these:",
       errFn: "The answer service did not answer (%S). I am not loading the books instead - try again in a moment.",
       errNoBooks: "The books are not on the site yet, so I have nothing to search.",
       errSlow: "The books are taking too long to arrive. Ask me again in a moment and I will pick up where I stopped.",
@@ -516,6 +520,10 @@
       errEmpty: "الرد رجع فاضي. جرّب تاني.",
       errBooks: "مش قادر أقرا ملفات الكتب. اعمل ريفريش وجرّب تاني.",
       errSign: "الجلسة ضاعت. اعمل تسجيل دخول تاني وأنا أكمل من مكاني.",
+      haveLead: "قدامي %N كتب:",
+      haveAsk: "اختار واحد، أو اكتب سؤالك وأنا أدور على الصفحة.",
+      haveNone: "الكتب لسه مرفوعة على الموقع، فمفيش حاجة قدامي أقراها.",
+      vague: "تقصد أنهي مادة؟ اكتب السؤال كامل، أو اختار واحدة من دول:",
       errFn: "خدمة الإجابة مش ردّت (%S). مش هنزّل الكتب بدالها، جرّب تاني بعد لحظة.",
       errNoBooks: "الكتب لسه مرفوعة على الموقع، فمفيش حاجة أدور فيها.",
       errSlow: "الكتب بتاخد وقت أوي توصل. اسألني تاني بعد لحظة وأنا أكمل من حيث وقفت.",
@@ -969,6 +977,39 @@
     var sets = T().followSets || [T().follow];
     return sets[FSET++ % sets.length];
   }
+  /* "what have you got": a catalogue question, answered from the index with no search and no
+     model, in his own voice, then the invitation to ask */
+  function isHaveQ(q) {
+    var s = norm(q);
+    if (nWords(q) > 9) return false;
+    return /^(عندك ايه|عندك إيه|عندك اية|ايه عندك|إيه عندك|فيه ايه|فيه إيه|بتعرف ايه|بتعرف إيه|بتعرف اية|انت بتعرف ايه|ايه الكتب|إيه الكتب|الكتب اللي عندك|what do you have|what have you got|what can i ask|what subjects|which subjects|what books|what can you do|help)$/.test(s);
+  }
+  function subjectNames() {
+    var list = ((INDEX && INDEX.subjects) || []).filter(function (x) { return !x.hidden; });
+    return list.map(function (x) { return String(x.book || x.name || x.id); });
+  }
+  function showHave(d) {
+    face("happy"); jkState("answer");
+    var names = subjectNames();
+    if (!names.length) { setAns(d, fmt(T().haveNone)); return; }
+    var html = '<b>' + esc(String(T().haveLead).replace("%N", String(names.length))) + '</b>' +
+      '<div class="jk-subs">' + names.map(function (n) {
+        return '<span class="jk-sub" dir="ltr">' + esc(n) + '</span>';
+      }).join("") + '</div>' +
+      '<div class="jk-note jk-mem">' + esc(T().haveAsk) + '</div>';
+    setAns(d, html);
+  }
+  /* a message too vague to search gets a line and the subjects, never silence */
+  function showVague(d) {
+    face("confused"); jkState("notfound");
+    var names = subjectNames().slice(0, 6);
+    var html = '<b>' + esc(T().vague) + '</b>';
+    if (names.length) html += '<div class="jk-subs">' + names.map(function (n) {
+      return '<span class="jk-sub" dir="ltr">' + esc(n) + '</span>';
+    }).join("") + '</div>';
+    setAns(d, html);
+  }
+
   function replySocial(d, q, soc, done) {
     if (soc.state) jkState(soc.state); else face(soc.face);
     if (soc.loop) loopBoth(soc.loop);
@@ -2617,7 +2658,14 @@
 
   function ask() {
     var q = (elQ.value || "").trim();
-    if ((!q && !ATTACH) || busy) return;
+    if (!q && !ATTACH) return;
+    /* a second question while the first is still answering is kept, not dropped: it goes out
+       the moment he is free, and the box empties now */
+    if (busy) {
+      PENDING = { q: q, att: ATTACH };
+      ATTACH = null; showAttachChip(); elQ.value = "";
+      return;
+    }
     setLang(isAr(q) ? "ar" : "en");
     /* the books are still arriving: keep the question, say so out loud, and send it the moment
        they land. Dropping it silently is what makes the button feel dead. */
@@ -2638,9 +2686,21 @@
     /* the question leaves the box the moment it is sent: the bubble above is the record.
        Queued questions clear in the branch above, so the box is empty in both cases */
     elQ.value = "";
-    var done = function () { busy = false; elSend.disabled = false; armNudge(); };
+    var done = function () {
+      /* nothing may end in silence: if this answer bubble is still empty, say something */
+      var bb = bubble(d);
+      if (bb && !String(bb.innerText || "").trim()) setAns(d, T().vague);
+      busy = false; elSend.disabled = false; armNudge();
+      if (PENDING) {
+        var pn = PENDING; PENDING = null;
+        if (pn.att) { ATTACH = pn.att; showAttachChip(); }
+        elQ.value = pn.q || "";
+        setTimeout(function () { ask(); }, 80);
+      }
+    };
     captureName(q);
     /* hello, thanks, a joke, a scared message: a person answers those, not the search */
+    if (isHaveQ(q)) { showHave(d); HISTORY.push({ q: q, a: T().haveLead }); saveHist(); done(); return; }
     var soc = socialIntent(q);
     if (soc) { replySocial(d, q, soc, done); return; }
     /* he pushed back: no argument, the page goes back up and they read it together */
@@ -2738,8 +2798,14 @@
       if (gaveUp) return;
       /* a picture is answered from the picture: the search decides which pages back it up,
          not whether he may speak. With nothing found he still reads it and says so */
-      if (!r.total && !att) { showErr(d, r.net ? T().errNet : T().errNoBooks, true); done(); return; }
-      if (!att && !fu && (!r.hits.length || (r.top || 0) < MINSCORE || r.weak)) { showNope(d); done(); return; }
+      if (!r.total && !att) {
+        if (nWords(q) <= 3 && !r.net) { showVague(d); done(); return; }
+        showErr(d, r.net ? T().errNet : T().errNoBooks, true); done(); return;
+      }
+      if (!att && !fu && (!r.hits.length || (r.top || 0) < MINSCORE || r.weak)) {
+        if (nWords(q) <= 3) { showVague(d); done(); return; }
+        showNope(d); done(); return;
+      }
       if (!att && !fu && (r.bad || 0) > 0.4 && (r.top || 0) < MINSCORE * 1.6) { showNope(d, true); done(); return; }
       /* "which page" needs no model and no key: the passages are already in hand */
       if (page && LAST && LAST.hits.length) {
