@@ -797,6 +797,10 @@ function findMention(q: string) {
     if (n && n < pickN) { pickN = n; pick = w; }
   }
   if (!pick) return null;
+  /* a common word is not a place. "life", "cycle", "bile" sit in dozens of chunks, and naming
+     one of them as the page a topic lives on reads like a wrong citation, which is worse than
+     saying nothing. Only a term the corpus itself treats as distinctive earns a page. */
+  if (pickN > Math.max(4, Math.round(all.length * 0.015))) return null;
   const perBook: Record<string, { n: number; p: number; cp: number; term: string }> = {};
   for (const c of all) {
     if (String(c.t || "").toLowerCase().indexOf(pick) < 0) continue;
@@ -1271,7 +1275,7 @@ Deno.serve(async (req) => {
               for (const t of corpus) { if (t.indexOf(w) >= 0) { n++; if (n > 30) break; } }
               return n <= 30;
             });
-            const top24 = scored.slice(0, 24).map((x) => {
+            const top24Of = (list: { k: string; s: number }[]) => list.slice(0, 24).map((x) => {
               const c = byK[x.k];
               let hit = 0;
               if (terms.length) {
@@ -1284,29 +1288,42 @@ Deno.serve(async (req) => {
               const boost = (ROUTED && c.id === ROUTED ? 1.04 : 1) * (1 + 0.25 * hit);
               return { c: { id: c.id, p: c.p, t: c.t }, score: x.s * boost, raw: x.s };
             });
-            const ranked = top24.slice().sort((a, b) => b.score - a.score).slice(0, MAXC);
             /* measured on the ten: a question the books answer scores 0.74 and up, a topic they
                do not cover scores 0.67, so below 0.70 the honest answer is that it is not there.
                This is a floor on absence, not a proof of the right page: a wrong page can still
                score high, so term evidence stays in the keyword path for that. */
             const cut = 0.7;
-            /* the floor judges meaning alone, so it reads the best raw cosine, not the best
-               boosted score: a term match must never push a covered topic under the floor */
-            const rawTop = scored.length ? scored[0].s : 0;
-            /* two of the student's own terms in one chunk is coverage, whatever the cosine
-               says: "intrinsic factor" is covered at 0.66, while "insulin" is only mentioned.
-               This is the line the cosine alone cannot draw, because both sit near 0.67. */
-            let bestHit = 0;
-            for (const r3 of top24) {
-              const low = String(r3.c.t || "").toLowerCase();
-              let h = 0;
-              for (const w of terms) if (low.indexOf(w) >= 0) h++;
-              if (h > bestHit) bestHit = h;
+            const judge = (list: { k: string; s: number }[]) => {
+              const t24 = top24Of(list);
+              const ranked = t24.slice().sort((a, b) => b.score - a.score).slice(0, MAXC);
+              /* the floor judges meaning alone, so it reads the best raw cosine, not the best
+                 boosted score: a term match must never push a covered topic under the floor */
+              const rawTop = list.length ? list[0].s : 0;
+              /* two of the student's own terms in one chunk is coverage, whatever the cosine
+                 says: "intrinsic factor" is covered at 0.66, while "insulin" is only mentioned.
+                 This is the line the cosine alone cannot draw, because both sit near 0.67. */
+              let bestHit = 0;
+              for (const r3 of t24) {
+                const low = String(r3.c.t || "").toLowerCase();
+                let h = 0;
+                for (const w of terms) if (low.indexOf(w) >= 0) h++;
+                if (h > bestHit) bestHit = h;
+              }
+              return { ranked, rawTop, bestHit, missing: !ranked.length || (rawTop < cut && bestHit < 2) };
+            };
+            /* an explicit subject is the student's instruction, not a hint: the search runs
+               inside that book before the ranking gets a say. Only when that book cannot answer
+               does it widen, and the panel already says when an answer came from another book. */
+            const pinned = current !== "all" ? scored.filter((x) => (byK[x.k] || {}).id === current) : scored;
+            let pick = judge(pinned.length ? pinned : scored);
+            if (current !== "all" && pick.missing) {
+              const wide = judge(scored);
+              if (!wide.missing) pick = wide;
             }
-            if (ranked.length && rawTop < cut && bestHit < 2) {
-              vres = { hits: [], total: scored.length, top: ranked[0].score, weak: true, bad: 0, missing: true, mention: findMention(q) };
-            } else if (ranked.length) {
-              vres = { hits: ranked, total: scored.length, top: ranked[0].score, weak: false, bad: 0 };
+            if (pick.missing) {
+              vres = { hits: [], total: scored.length, top: pick.ranked.length ? pick.ranked[0].score : 0, weak: true, bad: 0, missing: true, mention: findMention(q) };
+            } else {
+              vres = { hits: pick.ranked, total: scored.length, top: pick.ranked[0].score, weak: false, bad: 0 };
             }
           }
         }
