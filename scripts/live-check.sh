@@ -7,8 +7,22 @@ set -eu
 base="${1:-${INPUT_BASE:-https://atlas19-qena.github.io}}"
 fail=""
 
-code="$(curl -sS -o /tmp/root.html -w '%{http_code}' "$base/")" || code=000
-echo "GET $base/ -> $code"
+# GitHub Pages answers 503 for a moment while it publishes a deploy, so a single
+# answer is not evidence: try again a few times before calling it broken.
+get() { # get <url> <out-file>
+  local url="$1" out="$2" code=000 i=1
+  while [ "$i" -le 6 ]; do
+    code="$(curl -sS -o "$out" -w '%{http_code}' "$url")" || code=000
+    [ "$code" = "200" ] && break
+    echo "GET $url -> $code (attempt $i), waiting"
+    sleep 10
+    i=$((i + 1))
+  done
+  echo "GET $url -> $code"
+  printf '%s' "$code"
+}
+
+code="$(get "$base/" /tmp/root.html | tail -1)"
 [ "$code" = "200" ] || fail="$fail the site root answered $code;"
 
 size="$(wc -c < /tmp/root.html)"
@@ -24,8 +38,7 @@ grep -q 'jack-site.js?v=' /tmp/root.html || fail="$fail the entry page does not 
 # every local script and stylesheet the entry page names, minified or not
 assets="$(grep -oE '[A-Za-z0-9_.-]+\.(js|css)' /tmp/root.html | sort -u | tr '\n' ' ')"
 for p in index.html ask-app.js jack-site.js 4-1-3-2-1-app-y39a.js 3-style.css $assets; do
-  c="$(curl -sS -o /dev/null -w '%{http_code}' "$base/$p")" || c=000
-  echo "GET $base/$p -> $c"
+  c="$(get "$base/$p" /dev/null | tail -1)"
   [ "$c" = "200" ] || fail="$fail $p answered $c;"
 done
 
