@@ -1,0 +1,119 @@
+name: build minified assets
+
+# The site serves the .min files, so a source file edited by hand would otherwise do
+# nothing visible. This regenerates every .min from its source on each push to main,
+# commits the result as a [min] commit, and then asks Pages for a build, because a push
+# made with the workflow token does not start one.
+#
+# A run whose head commit is a [min] commit does nothing, so it cannot loop.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: build-min-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: regenerate the minified files from source
+    if: ${{ !startsWith(github.event.head_commit.message, '[min]') }}
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.regen.outputs.changed }}
+    steps:
+      - name: checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.ref }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: install the minifiers
+        run: npm install --global terser csso-cli
+
+      - name: regenerate every .min from its source
+        id: regen
+        run: |
+          set -eu
+          changed=""
+          for minfile in *.min.js; do
+            [ -e "$minfile" ] || continue
+            src="${minfile%.min.js}.js"
+            if [ ! -f "$src" ]; then
+              echo "::warning file=$minfile::$src is gone, leaving $minfile alone"
+              continue
+            fi
+            terser "$src" -c -m --comments false -o /tmp/out.min.js
+            if ! cmp -s /tmp/out.min.js "$minfile"; then
+              cp /tmp/out.min.js "$minfile"
+              changed="$changed $minfile"
+            fi
+          done
+          for minfile in *.min.css; do
+            [ -e "$minfile" ] || continue
+            src="${minfile%.min.css}.css"
+            if [ ! -f "$src" ]; then
+              echo "::warning file=$minfile::$src is gone, leaving $minfile alone"
+              continue
+            fi
+            csso "$src" -o /tmp/out.min.css
+            if ! cmp -s /tmp/out.min.css "$minfile"; then
+              cp /tmp/out.min.css "$minfile"
+              changed="$changed $minfile"
+            fi
+          done
+          if [ -z "$changed" ]; then
+            echo "every .min file already matches its source"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "regenerated:$changed"
+          git config user.name "atlas19 min"
+          git config user.email "min@users.noreply.github.com"
+          git add -- $changed
+          git commit -m "[min] regenerate from source:$changed"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+  redeploy:
+    name: republish the site after a rebuild
+    needs: build
+    if: needs.build.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: ask Pages for a build and wait for it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          api="https://api.github.com/repos/$REPO/pages/builds"
+          code="$(curl -sS -o /tmp/build.json -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' \
+            "$api" -d '{"ref":"main"}')"
+          echo "POST $api -> $code"
+          if [ "$code" != "201" ] && [ "$code" != "204" ]; then
+            echo "::error::could not ask Pages for a build (HTTP $code)"
+            exit 1
+          fi
+          for i in $(seq 1 40); do
+            sleep 10
+            status="$(curl -sS -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' "$api/latest" | jq -r '.status')"
+            echo "attempt $i: $status"
+            case "$status" in
+              built) echo "Pages published the site"; exit 0 ;;
+              errored) echo "::error::the Pages build failed"; exit 1 ;;
+            esac
+          done
+          echo "::error::the Pages build did not finish in about seven minutes"
+          exit 1
