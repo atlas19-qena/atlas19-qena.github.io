@@ -395,10 +395,11 @@ P.pf=function(v){
   var seg=String(id).split('-'),pp=seg.length>2?seg.slice(0,2).join('-'):'';
   var MD=null;(window.__ATLMODS||[]).forEach(function(x){if('bm-'+x.id===pp)MD=x});
   var sp=nm?nm.split(' \u00b7 '):[];
-  var sub=sp.length>2?sp.slice(0,sp.length-1).join(' \u00b7 '):(MD?MD.name:'');
+  var leaf=sp.length?sp[0]:(MD?MD.name:'');
+  var sub=sp.length>2?sp.slice(1,sp.length-1).join(' \u00b7 '):'';
   var cr=[['المذاكرة','study']];
   if(MD)cr.push([MD.name,'part:'+pp]);
-  if(sub&&(!MD||sub!==MD.name))cr.push([sub]);
+  if(leaf&&(!MD||leaf!==MD.name))cr.push([leaf]);
   var html=crumb(cr)+head(e[1],sub||'ملف PDF');
   html+='<div class="lst"><a class="card lr" href="'+esc(e[0])+'" style="text-decoration:none;color:inherit">'
    +'<span class="tile" style="width:44px;height:44px"><b></b>'+ti('book-2',24)+'</span>'
