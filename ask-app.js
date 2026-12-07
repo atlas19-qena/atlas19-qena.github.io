@@ -2875,7 +2875,10 @@
       var p = buildPrompt(q, r.hits, LANG, { follow: fu, mcq: mcq, page: page, guess: guess, file: !!att });
       /* overview, comparison, mechanism and "اشرح" are the shapes the light tier answers thin:
          they go to gemini-3.5-flash. A plain lookup keeps the fast tier */
-      if (isHardShape(q)) p.model = CFG.deepModel || "gemini-3.5-flash";
+      /* OFF by default: measured today, gemini-3.5-flash returned 503 on this key while the
+         light tier answered in 1.3 s. The override is wired and switched off until the function
+         falls back to the default route when the strong tier fails */
+      if (isHardShape(q) && CFG.deepModel) p.model = CFG.deepModel;
       if (att) {
         p.sys = p.sys + "\n" + T().fileAsk;
         if (/^image\//.test(att.mime)) p.sys = p.sys + "\n" + T().imgRead;
