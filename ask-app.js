@@ -768,6 +768,7 @@
       : "That is the third question in " + bookName(sub) + ". Looks like that is what you are stuck on - shall we stay on it?";
     b.insertBefore(e, b.firstChild);
   }
+  var PAGE = 0;
   function addAskBack(d, hits) {
     memNote(d, hits);
     if (!hits || !hits.length) return;
@@ -776,7 +777,7 @@
     if (!b) return;
     var e = document.createElement("div");
     e.className = "jk-ask";
-    var line = String(pick("ask", T().askBack)).replace("%P", hits[0].c.p);
+    var line = String(pick("ask", T().askBack)).replace("%P", PAGE || hits[0].c.p);
     var nm = myName();
     if (nm && (ASKN % 3) === 0) line = line.replace(/^/, LANG === "ar" ? "يا " + nm + "، " : nm + ", ");
     e.textContent = line;
@@ -2058,8 +2059,11 @@
       return { h: h, s: s, i: ix };
     });
     var lead = scored[0];
-    var best = scored.slice().sort(function (a, b) { return (b.s - a.s) || (a.i - b.i); })[0];
-    /* only move the leader when another passage carries clearly more of the rare terms */
+    var book = lead.h.c.id;
+    var same = scored.filter(function (x) { return x.h.c.id === book; });
+    var best = same.slice().sort(function (a, b) { return (b.s - a.s) || (a.i - b.i); })[0];
+    /* only move the leader for a passage of the same book that carries clearly more of the
+       rare terms: another book's page cannot be vouched for, and a wrong citation is worse */
     if (!best || best.i === 0 || best.s < lead.s * 1.25) return hits;
     scored.sort(function (a, b) { return (b.s - a.s) || (a.i - b.i); });
     var out = scored.map(function (x) { return x.h; });
@@ -2084,8 +2088,14 @@
     });
     var seen2 = {};
     var best = scored.length ? Math.max.apply(null, scored.map(function (x) { return x.wsum; })) : 0;
+    var leadBook = hits[0].c.id;
     var ranked = scored.filter(function (x) { return x.hit >= 2 && x.ratio >= 0.10; })
-      .sort(function (a, b) { return (b.wsum - a.wsum) || (b.hit - a.hit); })
+      .sort(function (a, b) { return (b.wsum - a.wsum) || (b.hit - a.hit); });
+    /* the chip stays in the book the answer was built from: a page number from another book
+       cannot be vouched for here */
+    var inBook = ranked.filter(function (x) { return x.h.c.id === leadBook; });
+    if (inBook.length) ranked = inBook;
+    ranked = ranked
       .filter(function (x) { var k = x.h.c.id + "|" + x.h.c.p; if (seen2[k]) return false; seen2[k] = 1; return true; });
     var keep = ranked.filter(function (x, i) {
       /* the first chip always stands. A second one only from the same book on another page:
@@ -2131,6 +2141,9 @@
   function addSources(d, hits, answer, df) {
     var use = usedHits(hits, answer, df);
     if (!use.length) return;
+    /* the page this answer stands on. The chip shows it, and every line that names a page
+       (the model's own follow-up, the ask-back) uses the same one */
+    PAGE = use[0].c.p;
     var wrap = document.createElement("div");
     wrap.className = "jk-srcs";
     use.forEach(function (h) {

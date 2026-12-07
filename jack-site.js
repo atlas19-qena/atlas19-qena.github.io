@@ -217,7 +217,7 @@
     if (LOADED) return Promise.resolve(true);
     if (LOADING) return LOADING;
     window.JACK_HOST = true;
-    var v = "?v=20261207f";
+    var v = "?v=20261207g";
     LOADING = loadOne("ask-app.css" + v, true)
       .then(function () { return loadOne("jack-bot.css" + v, true); })
       .then(function () { return loadOne("ask-config.js" + v); })
