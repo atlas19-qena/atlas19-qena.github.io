@@ -1134,6 +1134,7 @@
       "D) If the answer is not in the passages, write exactly the not-found line (" + (ar ? "مش موجود في الكتب" : "Not in the books") + ") and then one short sentence naming which book you checked and saying it does not cover it. Never guess.",
       "E0) The question you are answering right now is written in " + (ar ? "Arabic" : "English") + ". Write every sentence of the answer in " + (ar ? "Arabic" : "English") + ", whatever language the earlier turns in this chat used. Only the medical terms stay in English inside an Arabic answer.",
       "E) Answer in the language the student wrote in: Arabic question, Arabic answer; English question, English answer. But every medical term stays in English inside an Arabic answer, never translated - write the term in English and, the first time only, the Arabic in brackets after it if it helps. A term the book uses in English is never replaced by an Arabic word.",
+      "F) The last line of every answer names the passage the answer actually stands on, alone on its own line, exactly like this: [[p2]] where 2 is the number of the passage above that carries the answer. Pick the passage that explains the point, not one that only mentions the words in passing. Nothing may follow that line.",
       "E2) Never write the book name or the page number inside your answer - not as \"Anatomy · p. 58\", not as \"p. 58\", not in Arabic. The source chip under your answer already shows the book and the page, so repeating it is noise. If you have to point at the page in words, say it the way you would say it out loud: \"الصفحة اللي في الكتاب\" / \"the page right there\".",
       "E3) When the question is Arabic, your first line is Arabic and in your own words: explain it to the student before any quoted English, and never open with a block of the book's English text.",
       "F) Keep it tight: two to four short sentences. Brevity is part of being useful here; a wall of text is a failure even when every word is right.",
@@ -2827,7 +2828,7 @@
         jkState("answer");
         anim(cardFace(), "jk-live", 0);
         loopBoth("answer");
-        setAns(d, fmt(deCite(acc)));
+        setAns(d, fmt(deCite(acc.replace(/\[\[\s*p?\d{1,2}\s*\]\]/gi, ""))));
         scrollEnd(d);
         /* a small gesture beat at each paragraph break, so the stream is not one long stare */
         var n = (acc.match(/\n\s*\n|\n\s*[-\u2022]/g) || []).length;
@@ -2847,6 +2848,17 @@
           var nopeHit = norm(acc).indexOf(norm(NOPE)) >= 0 || acc.indexOf("\u0645\u0634 \u0645\u0648\u062c\u0648\u062f \u0641\u064a \u0627\u0644\u0643\u062a\u0628") >= 0;
           if (nopeHit && !mcq) { showNope(d); return; }
           face("happy");
+          /* the passage the answer stands on, named by the model that read all of them: ranking
+             alone put a page that merely mentions the topic above the page that answers it */
+          var um = acc.match(/\[\[\s*p?(\d{1,2})\s*\]\]/i);
+          if (um) {
+            var ui = parseInt(um[1], 10) - 1;
+            if (ui > 0 && ui < r.hits.length) {
+              var uh = r.hits[ui];
+              r.hits = [uh].concat(r.hits.filter(function (x, ix) { return ix !== ui; }));
+            }
+            acc = acc.replace(um[0], "").replace(/\s+$/, "");
+          }
           acc = deCite(acc);
           setAns(d, fmt(acc));
           if (att) showAttachment(d, att);
