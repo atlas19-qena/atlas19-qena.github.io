@@ -417,4 +417,6 @@ html.atl-ask-open, html.atl-ask-open body { overflow: hidden !important; }
 .jk-subs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
 .jk-sub{display:inline-block;padding:4px 9px;border-radius:999px;background:rgba(37,99,235,.08);
   border:1px solid rgba(37,99,235,.18);font-size:12px;line-height:1.5;color:#1e3a8a}
-[data-theme="dark"] .jk-sub{background:rgba(96,165,250,.14);border-color:rgba(96,165,250,.28);color:#dbeafe}
+/* the panel surface is always light (see .jk-body and .jk-bubble), so a dark-theme override here
+   only ever painted near-white labels onto a white bubble: the subject chips in the "which subject"
+   reply came out as empty pills. The light colours above are the only ones this panel needs. */
