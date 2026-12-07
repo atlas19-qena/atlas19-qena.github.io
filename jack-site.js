@@ -19,7 +19,45 @@
   var HIDE_PREFIX = ["quiz:", "mist:", "qed:", "pg:", "part:", "sub:"];
   var HIDE_EXACT = ["mqz", "exam", "exams", "prac", "mod", "mid", "v3", "v3mid", "pcq", "srch",
     "rsl", "prog", "rnd", "rmod", "rsub", "rtype", "mist", "sections", "files", "reports", "hinbox"];
+  var VER = "20261207m";
   var KEY = "atlas.jack.pos", ix = 0, fab = null, sheet = null, hidden = false, cycle = null, tok = 0;
+
+  /* ---- the function is kept warm before the first question ----
+     A cold instance spends about two seconds loading the books before it can search. The
+     circle appears long before anyone types, so the load happens here, once, in the background;
+     opening the chat tops it up again if the last warm was a while ago. Admin only, like
+     everything else here, and it sends nothing but the same name and pin the app signs in with. */
+  var FN = "https://aohuvtnukfkbebyrzdol.supabase.co/functions/v1/jack";
+  var PUB = "sb_publishable_oK96E2HQQHbbleN-ZNnZSA_JHfcefWV";
+  var warmedAt = 0, warming = null;
+  function creds() {
+    try {
+      var prof = JSON.parse(localStorage.getItem("atlas.profiles") || "{}");
+      var cur = localStorage.getItem("atlas.cur") || "";
+      var pr = prof[cur];
+      if (pr && pr.name && pr.dh) return { name: pr.name, pin: pr.dh };
+    } catch (e) {}
+    return null;
+  }
+  function warm(force) {
+    try {
+      if (!isAdmin()) return null;
+      var c = creds(); if (!c) return null;
+      if (!force && Date.now() - warmedAt < 90000) return warming;
+      if (warming) return warming;
+      warmedAt = Date.now();
+      warming = fetch(FN, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: PUB, Authorization: "Bearer " + PUB },
+        body: JSON.stringify({ name: c.name, pin: c.pin, action: "warm" })
+      }).then(function (r) { return r.json(); })
+        .then(function (j) {
+          try { console.info("[jack] warm " + (j && j.warm ? "ok" : "failed") + " ms=" + (j && j.ms) + " chunks=" + (j && j.chunks)); } catch (e) {}
+          warming = null; return j;
+        }, function () { warmedAt = 0; warming = null; return null; });
+      return warming;
+    } catch (e) { return null; }
+  }
 
   /* Nothing is exposed by the app, so everything here is read off the page itself.
      Admin: the app calls atlas_login and the server answers with admin; we see that answer by
@@ -217,7 +255,7 @@
     if (LOADED) return Promise.resolve(true);
     if (LOADING) return LOADING;
     window.JACK_HOST = true;
-    var v = "?v=20261207l";
+    var v = "?v=" + VER;
     LOADING = loadOne("ask-app.css" + v, true)
       .then(function () { return loadOne("jack-bot.css" + v, true); })
       .then(function () { return loadOne("ask-config.js" + v); })
@@ -240,6 +278,7 @@
     document.body.appendChild(sheet);
   }
   function openSheet() {
+    warm(false);
     if (window.ATLASK && window.ATLASK.open) { window.ATLASK.open(); return; }
     loadAsk().then(function () {
       if (window.ATLASK && window.ATLASK.open) window.ATLASK.open();
@@ -264,6 +303,12 @@
     document.body.appendChild(fab);
     place();
     startCycle();
+    /* the motion layer is small and it is what makes the circle feel alive, so it comes in
+       with the circle rather than with the chat */
+    loadOne("jack-motion.js?v=" + VER).then(function () {
+      try { if (window.JACK_MOTION) window.JACK_MOTION.set("idle"); } catch (e) {}
+    }, function () {});
+    warm(true);
     var down = false, sx = 0, sy = 0, ox = 0, oy = 0, px = 0, py = 0, tPrev = 0, moved = 0, peak = 0, tapped = false;
     fab.addEventListener("pointerdown", function (e) {
       down = true; tapped = true; moved = 0; peak = 0;
@@ -279,13 +324,17 @@
       peak = Math.max(peak, step / dt * 1000);
       px = e.clientX; py = e.clientY; tPrev = Date.now();
       moved = Math.max(moved, Math.abs(dx) + Math.abs(dy));
-      if (moved > 4) { tapped = false; fab.classList.add("jk-drag"); setXY(ox + dx, oy + dy); }
+      if (moved > 4) {
+        tapped = false; fab.classList.add("jk-drag"); setXY(ox + dx, oy + dy);
+        try { if (window.JACK_MOTION) window.JACK_MOTION.set("drag"); } catch (e) {}
+      }
     });
     function up() {
       if (!down) return;
       down = false; fab.classList.remove("jk-drag");
       if (moved > 4) {
         save();
+        try { if (window.JACK_MOTION) window.JACK_MOTION.set("idle"); } catch (e) {}
         if (peak > 1100) dizzy(peak > 2200 ? 2 : 1); else settle();
       }
     }
@@ -307,7 +356,31 @@
     if (want && hidden) { hidden = false; fab.hidden = false; }
     else if (!want && !hidden) { hidden = true; fab.hidden = true; }
   }
-  function check() { paint(); }
+  /* a question answered right: the site's own marker is the signal (.atl-o.ok on the option
+     they picked). He celebrates where they are looking - on the option itself - not from a
+     corner, and only once per question. */
+  var firstWatch = true;
+  function watchAnswers() {
+    try {
+      if (!isAdmin()) return;
+      var ok = document.querySelector(".atl-o.ok");
+      if (!ok || ok.getAttribute("data-jk")) return;
+      ok.setAttribute("data-jk", "1");
+      if (firstWatch) return;
+      if (window.JACK_MOTION) window.JACK_MOTION.cheer("صح يا دكتور", ok);
+    } catch (e) {}
+  }
+  function check() {
+    paint();
+    watchAnswers();
+    if (firstWatch) {
+      firstWatch = false;
+      try {
+        var pre = document.querySelectorAll(".atl-o.ok");
+        for (var i = 0; i < pre.length; i++) pre[i].setAttribute("data-jk", "1");
+      } catch (e) {}
+    }
+  }
 
   try {
     var mo = new MutationObserver(function () { check(); });

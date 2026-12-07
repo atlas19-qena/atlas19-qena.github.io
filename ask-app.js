@@ -1681,6 +1681,7 @@
       root.style.setProperty("--jk-oy", Math.round(fr.top + fr.height / 2) + "px");
     }
     root.hidden = false;
+    try { if (window.JACK_MOTION) { window.JACK_MOTION.anchor(); window.JACK_MOTION.set("idle"); } } catch (e) {}
     root.classList.remove("jk-open-out");
     void root.offsetWidth;
     root.classList.add("jk-open-in");
@@ -2034,6 +2035,9 @@
     if (!S) { if (name === "think") face("read"); else if (name === "answer") face("happy"); return; }
     var changed = lastState !== name;
     lastState = name;
+    /* the face is the pose; the motion layer around it is what makes the state read as a
+       mood rather than a picture. One call, the same name, every time. */
+    try { if (window.JACK_MOTION) window.JACK_MOTION.set(name); } catch (e) {}
     var settle = function () {
       if (lastState !== name) return;
       var p0 = pickPose(S);

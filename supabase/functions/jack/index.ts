@@ -554,7 +554,7 @@ const window = { ATLAS_GLOSSARY: {
 // warm instance answers a lookup without touching storage at all.
 const BUCKET = Deno.env.get("JACK_BUCKET") || "jack-books";
 const SITE = Deno.env.get("JACK_SITE") || "https://atlas19-qena.github.io";
-const MAXC = 6, MINSCORE = 0.9;
+const MAXC = 4, MINSCORE = 0.9;
 
 type Books = {
   version: string;
@@ -845,17 +845,6 @@ function activeBooks() {
         var keep = pool.filter(function (d) { return d.score >= Math.max(0.6, top * 0.35); }).slice(0, MAXC);
         /* the answer sits in a chapter, not on a single page: the page either side of a strong
            hit comes along, so the model reads the whole passage instead of one fragment */
-        var have = {};
-        keep.forEach(function (d) { have[d.c.id + ":" + d.c.p] = 1; });
-        var near = [];
-        keep.slice(0, 2).forEach(function (d) {
-          pool.forEach(function (o) {
-            if (o.c.id !== d.c.id || Math.abs(o.c.p - d.c.p) > 1) return;
-            if (have[o.c.id + ":" + o.c.p] || o.bad > 0.75) return;
-            have[o.c.id + ":" + o.c.p] = 1; near.push(o);
-          });
-        });
-        keep = keep.concat(near).slice(0, MAXC + 2);
         var cov = 0;
         if (keep[0] && present.length) {
           var m = 0; present.forEach(function (w) { if (tfOf(keep[0], w)) m++; });
@@ -871,6 +860,22 @@ function activeBooks() {
            even though that page says it in different words than the question did */
         var rareHit = !!(rarest && keep[0] && tfOf(keep[0], rarest) > 0 && df[rarest] <= RARE);
         var weak = !specific || blocking.length > 0 || (present.length >= 2 && cov < 0.5 && !rareHit);
+        /* the chapter around a hit costs prompt and model time, so it is only fetched when
+           the hit itself is thin: a clean answer travels as four passages, a shaky one
+           brings the pages either side of the two best so the model can read the whole run. */
+        if (weak || (keep[0] && keep[0].bad > 0.25)) {
+          var have = {};
+          keep.forEach(function (d) { have[d.c.id + ":" + d.c.p] = 1; });
+          var near = [];
+          keep.slice(0, 2).forEach(function (d) {
+            pool.forEach(function (o) {
+              if (o.c.id !== d.c.id || Math.abs(o.c.p - d.c.p) > 1) return;
+              if (have[o.c.id + ":" + o.c.p] || o.bad > 0.75) return;
+              have[o.c.id + ":" + o.c.p] = 1; near.push(o);
+            });
+          });
+          keep = keep.concat(near).slice(0, MAXC + 2);
+        }
         return { hits: keep, top: top, weak: weak, bad: keep[0] ? keep[0].bad : 1, df: df, present: present };
       }
       function pack(r) { return { hits: r.hits, total: N, top: r.top, weak: r.weak, bad: r.bad }; }
@@ -968,6 +973,109 @@ Deno.serve(async (req) => {
       books: { version: books.version, seededFrom: books.seededFrom, loadMs: books.loadMs },
       ms: Date.now() - t0,
     });
+  }
+
+  if (body.action === "warm") {
+    const t0 = Date.now();
+    try {
+      const books = await loadBooks();
+      const chunks = Object.values(books.chunks).reduce((n: number, c: any) => n + c.length, 0);
+      console.log(`jack warm admin=true chunks=${chunks} ms=${Date.now() - t0}`);
+      return json(200, {
+        warm: true,
+        version: books.version,
+        seededFrom: books.seededFrom,
+        loadMs: books.loadMs,
+        subjects: (books.index.subjects || []).length,
+        chunks,
+        ms: Date.now() - t0,
+      });
+    } catch (e) {
+      return json(200, { warm: false, error: e instanceof Error ? e.message : String(e), ms: Date.now() - t0 });
+    }
+  }
+
+  if (body.action === "probe") {
+    const t0 = Date.now();
+    const prompt = String(body.prompt || "قل كلمة واحدة: تمام").slice(0, 200);
+    const psys = String(body.sys || "").slice(0, 2000);
+    const want: string[] = (Array.isArray(body.models) ? body.models : [])
+      .filter((m: any) => typeof m === "string" && /^[a-z0-9.\-]{3,40}$/.test(m))
+      .slice(0, 8);
+    const keys = [Deno.env.get("GEMINI_KEY_1"), Deno.env.get("GEMINI_KEY_2")].filter(Boolean) as string[];
+    const out: any[] = [];
+    for (const m of want) {
+      if (!keys.length) { out.push({ model: m, error: "no gemini key" }); continue; }
+      const a = Date.now();
+      let ttft = -1, chars = 0, text = "", err = "";
+      try {
+        const r = await gemini(keys[0], m, psys, prompt, {});
+        const reader = r.body!.getReader();
+        const dec = new TextDecoder();
+        let buf = "";
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const lines = buf.split("\n");
+          buf = lines.pop() ?? "";
+          for (const line of lines) {
+            const t = line.trim();
+            if (!t.startsWith("data:")) continue;
+            const data = t.slice(5).trim();
+            if (!data || data === "[DONE]") continue;
+            try {
+              const j = JSON.parse(data);
+              for (const part of (j?.candidates?.[0]?.content?.parts ?? [])) {
+                if (!part.text) continue;
+                if (ttft < 0) ttft = Date.now() - a;
+                chars += part.text.length;
+                if (text.length < 120) text += part.text;
+              }
+            } catch { /* partial */ }
+          }
+        }
+      } catch (e) {
+        err = e instanceof Error ? e.message : String(e);
+      }
+      out.push({ model: m, ttft, total: Date.now() - a, chars, text: text.slice(0, 120), error: err || undefined });
+    }
+    const gk = Deno.env.get("GROQ_KEY");
+    if (gk && body.groq !== false) {
+      const a = Date.now();
+      let ttft = -1, chars = 0, text = "", err = "";
+      try {
+        const r = await groq(gk, psys, prompt, {});
+        const reader = r.body!.getReader();
+        const dec = new TextDecoder();
+        let buf = "";
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const lines = buf.split("\n");
+          buf = lines.pop() ?? "";
+          for (const line of lines) {
+            const t = line.trim();
+            if (!t.startsWith("data:")) continue;
+            const data = t.slice(5).trim();
+            if (!data || data === "[DONE]") continue;
+            try {
+              const j = JSON.parse(data);
+              const piece = j?.choices?.[0]?.delta?.content ?? "";
+              if (!piece) continue;
+              if (ttft < 0) ttft = Date.now() - a;
+              chars += piece.length;
+              if (text.length < 120) text += piece;
+            } catch { /* partial */ }
+          }
+        }
+      } catch (e) {
+        err = e instanceof Error ? e.message : String(e);
+      }
+      out.push({ model: GROQ_MODEL, provider: "groq", ttft, total: Date.now() - a, chars, text: text.slice(0, 120), error: err || undefined });
+    }
+    return json(200, { ms: Date.now() - t0, current: GEMINI_MODEL, keys: { gemini: keys.length, groq: !!gk }, results: out });
   }
 
   if (body.action === "books") {
