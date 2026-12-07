@@ -953,6 +953,21 @@ Deno.serve(async (req) => {
 
   // a lookup on its own: the page asks for the passages, then streams the answer, so the
   // first word does not wait for the books to come down to the device
+  /* an overview question: the opening pages of a book, in page order, not a keyword lookup */
+  if (body.action === "retrieve" && body.mode === "intro") {
+    const id = body.subject && body.subject !== "all" ? String(body.subject) : "";
+    const want = id ? [id] : Object.keys(LOADED);
+    const out: any[] = [];
+    for (const b of want) {
+      const list = (LOADED[b] || []).slice().sort((x: any, y: any) => x.p - y.p);
+      for (const c of list) {
+        if (out.length >= 4) break;
+        out.push({ id: b, p: c.p, t: c.t, score: 1 });
+      }
+    }
+    return json(200, { hits: out, total: out.length, top: 99, weak: false, bad: 0, mode: "intro" });
+  }
+
   if (body.action === "retrieve") {
     const t0 = Date.now();
     const q = String(body.q || "").slice(0, 500);
@@ -1111,7 +1126,9 @@ Deno.serve(async (req) => {
       if (k) routes.push({ name: pick, run: async () => textStream((await gemini(k, pick, sys, user, body)).body!, "gemini") });
     }
   }
-  if (!routes.length) {
+  /* a picked model that fails (a 503 from Google is common) must not take the answer with it:
+     the default routes follow it, so the answer still lands */
+  if (!routes.length || pick) {
     if (g1) routes.push({ name: "gemini-1", run: async () => textStream((await gemini(g1, GEMINI_MODEL, sys, user, body)).body!, "gemini") });
     if (g2) routes.push({ name: "gemini-2", run: async () => textStream((await gemini(g2, GEMINI_MODEL_2, sys, user, body)).body!, "gemini") });
     if (gk) routes.push({ name: "groq", run: async () => textStream((await groq(gk, sys, user, body)).body!, "groq") });
