@@ -1110,7 +1110,9 @@
   /* ---------- prompt ---------- */
   function buildPrompt(q, hits, lang, opts) {
     opts = opts || {};
-    var ar = lang === "ar";
+    /* the answer language follows the question the student just typed, not the panel and not
+       the earlier turns: an English question in an Arabic panel still gets an English answer. */
+    var ar = /[\u0600-\u06FF]/.test(String(q));
     var ctx = hits.map(function (h, i) {
       return "[" + (i + 1) + "] الكتاب: " + bookName(h.c.id) + " · صفحة " + h.c.p + "\n" + h.c.t;
     }).join("\n\n---\n\n");
@@ -1150,6 +1152,7 @@
       "B) Never write citation markers like [1] or [2] in your answer. The sources are shown as chips under the answer, so write plain prose.",
       "C) Some pages are badly scanned. If a passage is garbled, do not quote the broken words: answer from the readable sentences, and if the page is too unclear to use, say the page is unclear rather than guessing.",
       "D) If the answer is not in the passages, write exactly the not-found line (" + (ar ? "مش موجود في الكتب" : "Not in the books") + ") and then one short sentence naming which book you checked and saying it does not cover it. Never guess.",
+      "E0) The question you are answering right now is written in " + (ar ? "Arabic" : "English") + ". Write every sentence of the answer in " + (ar ? "Arabic" : "English") + ", whatever language the earlier turns in this chat used. Only the medical terms stay in English inside an Arabic answer.",
       "E) Answer in the language the student wrote in: Arabic question, Arabic answer; English question, English answer. But every medical term stays in English inside an Arabic answer, never translated - write the term in English and, the first time only, the Arabic in brackets after it if it helps. A term the book uses in English is never replaced by an Arabic word.",
       "E2) Never write the book name or the page number inside your answer - not as \"Anatomy · p. 58\", not as \"p. 58\", not in Arabic. The source chip under your answer already shows the book and the page, so repeating it is noise. If you have to point at the page in words, say it the way you would say it out loud: \"الصفحة اللي في الكتاب\" / \"the page right there\".",
       "E3) When the question is Arabic, your first line is Arabic and in your own words: explain it to the student before any quoted English, and never open with a block of the book's English text.",
