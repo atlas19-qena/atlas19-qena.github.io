@@ -68,6 +68,47 @@ jobs:
               ;;
           esac
 
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          node-version: '20'
+
+      - name: install the minifiers
+        if: steps.gate.outputs.run == 'true'
+        run: npm install --global terser csso-cli
+
+      - name: rebuild any generated file the page needs that is gone
+        id: regen
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          set -eu
+
+          # A .min file is generated, so when one is missing it is rebuilt from its
+          # source, never restored from history or from restore-source: an old copy of a
+          # .min file would be stale the moment a source file changed.
+          # A .min file with no source at all (the vendored pdfjs pair) is left alone.
+          rebuilt=""
+          for minfile in $(grep -oE '[A-Za-z0-9_.-]+\.min\.(js|css)' index.html | sort -u); do
+            [ -f "$minfile" ] && continue
+            case "$minfile" in
+              *.min.js) src="${minfile%.min.js}.js" ;;
+              *.min.css) src="${minfile%.min.css}.css" ;;
+            esac
+            if [ ! -f "$src" ]; then
+              echo "::warning file=$minfile::$minfile is gone and $src does not exist, cannot rebuild it"
+              continue
+            fi
+            case "$minfile" in
+              *.min.js) terser "$src" -c -m --comments false -o "$minfile" ;;
+              *.min.css) csso "$src" -o "$minfile" ;;
+            esac
+            [ -s "$minfile" ] || { echo "::error file=$minfile::rebuilding $minfile from $src produced an empty file"; exit 1; }
+            echo "rebuilt $minfile from $src"
+            rebuilt="$rebuilt $minfile"
+          done
+          echo "rebuilt:$rebuilt"
+          echo "rebuilt=$rebuilt" >> "$GITHUB_OUTPUT"
+
       - name: restore any required file that is gone
         id: repair
         if: steps.gate.outputs.run == 'true'
@@ -92,7 +133,11 @@ jobs:
           }
 
           restored=""
-          for f in index.html ask-app.js jack-site.js; do
+          required="index.html ask-app.js jack-site.js"
+          if grep -qE '[A-Za-z0-9_.-]+\.min\.(js|css)' index.html; then
+            required="$required $(grep -oE '[A-Za-z0-9_.-]+\.min\.(js|css)' index.html | sort -u | tr '\n' ' ')"
+          fi
+          for f in $required; do
             if [ -f "$f" ]; then
               echo "present: $f"
               continue
@@ -129,7 +174,10 @@ jobs:
             restored="$restored $f"
           done
 
-          if [ -z "$restored" ]; then
+          # generated files rebuilt above ride in the same repair commit
+          restored="$restored ${{ steps.regen.outputs.rebuilt }}"
+
+          if [ -z "$(echo $restored)" ]; then
             echo "every required file is present, nothing to restore"
             echo "repaired=false" >> "$GITHUB_OUTPUT"
             exit 0
