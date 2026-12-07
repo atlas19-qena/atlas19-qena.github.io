@@ -708,13 +708,40 @@ function b64dec(t: string) {
   return out;
 }
 /* every chunk in one stable order: book id, then position in the book */
+let GARBLE: Record<string, boolean> | null = null;
+let GARBLE_N = 0;
+/* the damaged flag in the book files was written by hand from what the page looked like, and it
+   under-counts: physiology's contents page is unreadable and carries no flag. So garbled is
+   measured instead of trusted: a chunk whose words are mostly ones the rest of the corpus never
+   uses is OCR noise. Real words repeat across 778 chunks, mangled ones do not. */
+function garbleMap(list: any[]) {
+  if (GARBLE && GARBLE_N === list.length) return GARBLE;
+  const df: Record<string, number> = {};
+  list.forEach((c) => {
+    const seen: Record<string, number> = {};
+    (String(c.t).toLowerCase().match(/[a-z]{4,}/g) || []).forEach((w: string) => { if (!seen[w]) { seen[w] = 1; df[w] = (df[w] || 0) + 1; } });
+  });
+  const g: Record<string, boolean> = {};
+  list.forEach((c) => {
+    const toks = String(c.t).match(/[A-Za-z]{4,}/g) || [];
+    if (!toks.length) { g[c.k] = true; return; }
+    let good = 0;
+    for (const w of toks) if ((df[w.toLowerCase()] || 0) >= 3) good++;
+    g[c.k] = good / toks.length < 0.6;
+  });
+  GARBLE = g; GARBLE_N = list.length;
+  return g;
+}
 function allChunks() {
   const out: any[] = [];
   Object.keys(LOADED).sort().forEach((id) => {
     (LOADED[id] || []).forEach((c: any, i: number) => {
-      out.push({ k: `${id}|${i}`, id, p: c.p, t: String(c.t || ""), dmg: !!c.damaged });
+      out.push({ k: `${id}|${i}`, id, p: c.p, t: String(c.t || ""), flag: !!c.damaged });
     });
   });
+  const g = garbleMap(out);
+  /* the old flag still counts: a page can read cleanly and still be the wrong text */
+  out.forEach((c) => { c.dmg = c.flag || !!g[c.k]; });
   return out;
 }
 async function embCall(key: string, path: string, payload: any) {
@@ -918,7 +945,8 @@ function activeBooks() {
     return Promise.all(activeBooks().map(function (id) {
       /* a page the scan mangled is not evidence: it never enters the keyword pool, so it can
          never be cited. findMention still sees it, and says the page is unclear instead. */
-      return bookChunks(id).then(function (ch) { return ch.filter(function (c) { return !c.damaged; }).map(function (c) { return { id: id, p: c.p, t: c.t }; }); });
+      const bad = new Set(allChunks().filter((c: any) => c.dmg).map((c: any) => c.k));
+      return bookChunks(id).then(function (ch) { return ch.filter(function (c, i) { return !bad.has(id + "|" + i); }).map(function (c) { return { id: id, p: c.p, t: c.t }; }); });
     })).then(function (groups) {
       var all = []; groups.forEach(function (g) { all = all.concat(g); });
       if (!all.length) return { hits: [], total: 0, net: Object.keys(BOOKFAIL).length > 0 };
@@ -1348,6 +1376,7 @@ Deno.serve(async (req) => {
       /* silent degradation is how a working build looks broken: the reason travels back */
       vecWhy: vres ? "" : (VEC_ERR || (VEC ? "no query vector" : "no index")),
       vecN: VEC ? VEC.keys.length : 0,
+      dmgN: allChunks().filter((c: any) => c.dmg).length,
       mention: (vres && vres.mention) || null,
       routed: ROUTED || null,
       routeSaid: ROUTE_SAID || null,
