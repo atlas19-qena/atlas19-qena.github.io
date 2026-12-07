@@ -735,18 +735,35 @@ function quant(v: number[]) {
   for (let i = 0; i < v.length; i++) q[i] = Math.max(-127, Math.min(127, Math.round((v[i] / m) * 127)));
   return { s: m, q };
 }
+/* a repeated or near-identical question costs nothing: the vector of every question this
+   instance has already embedded is kept, keyed by the normalised text */
+const QEMB: Map<string, number[]> = new Map();
+var VEC_ERR = "";
 async function embedOne(text: string) {
-  const key = Deno.env.get("GEMINI_KEY_1") || Deno.env.get("GEMINI_KEY_2");
-  if (!key) return null;
-  try {
-    const j = await embCall(key, "embedContent", {
-      model: `models/${EMB_MODEL}`,
-      content: { parts: [{ text: text.slice(0, 2000) }] },
-      taskType: "RETRIEVAL_QUERY",
-    });
-    const v = j?.embedding?.values;
-    return Array.isArray(v) ? v : null;
-  } catch { return null; }
+  const k = text.toLowerCase().replace(/\s+/g, " ").trim().slice(0, 400);
+  const had = QEMB.get(k);
+  if (had) return had;
+  const keys = [Deno.env.get("GEMINI_KEY_1"), Deno.env.get("GEMINI_KEY_2")].filter(Boolean) as string[];
+  if (!keys.length) { VEC_ERR = "no gemini key"; return null; }
+  for (const key of keys) {
+    try {
+      const j = await embCall(key, "embedContent", {
+        model: `models/${EMB_MODEL}`,
+        content: { parts: [{ text: text.slice(0, 2000) }] },
+        taskType: "RETRIEVAL_QUERY",
+      });
+      const v = j?.embedding?.values;
+      if (Array.isArray(v)) {
+        if (QEMB.size > 500) QEMB.clear();
+        QEMB.set(k, v);
+        VEC_ERR = "";
+        return v;
+      }
+    } catch (e) {
+      VEC_ERR = (e instanceof Error ? e.message : String(e)).slice(0, 90);
+    }
+  }
+  return null;
 }
 /* the words the student actually named, English as typed and Arabic through the glossary
    the page already ships, so "البلهارسيا" can be found in the text as "schistosoma" */
@@ -755,7 +772,7 @@ function qTerms(q: string) {
   "symptoms symptom signs treatment therapy causes cause diagnosis complications transmission prevention types stages meaning difference explain definition mechanism clinical features management drugs dose effect picture manifestations metabolism role function acute chronic patient patients blood cell cells level levels increase decrease normal type drug".split(" ").forEach((w) => { FRAME[w] = 1; });
   const out: string[] = [];
   String(q || "").toLowerCase().replace(/[^a-z0-9\s-]/g, " ").split(/\s+/).forEach((w) => {
-    if (w.length >= 5 && !FRAME[w]) out.push(w);
+    if (w.length >= 4 && !FRAME[w]) out.push(w);
   });
   const gloss: any = (window as any).ATLAS_GLOSSARY || {};
   String(q || "").split(/\s+/).forEach((tok) => {
@@ -1235,17 +1252,29 @@ Deno.serve(async (req) => {
             /* term evidence: a chunk that carries the words the student named outranks a
                chunk that is merely close in meaning. This is what stops "bilharzia" citing the
                Heterophyes page, which is near in meaning and carries none of the terms. */
-            const terms = qTerms(q);
-            const ranked = scored.slice(0, 24).map((x) => {
+            /* a four-letter word only counts if the corpus rarely uses it: "beta" and "GIT"
+               identify a topic, "type" and "cell" do not. Rare is measured, not listed. */
+            const corpus = Object.keys(byK).map((k) => String(byK[k].t || "").toLowerCase());
+            const terms = qTerms(q).filter((w) => {
+              if (w.length >= 5) return true;
+              let n = 0;
+              for (const t of corpus) { if (t.indexOf(w) >= 0) { n++; if (n > 30) break; } }
+              return n <= 30;
+            });
+            const top24 = scored.slice(0, 24).map((x) => {
               const c = byK[x.k];
               let hit = 0;
               if (terms.length) {
                 const low = String(c.t || "").toLowerCase();
                 for (const w of terms) if (low.indexOf(w) >= 0) { hit++; if (hit >= 2) break; }
               }
-              const boost = (ROUTED && c.id === ROUTED ? 1.12 : 1) * (1 + 0.25 * hit);
+              /* the router's nudge is deliberately small: it answered "physgit" for one
+                 question and "biogit" for the same question minutes later, and a 1.12 lift
+                 was enough to flip the page. Meaning decides; the router only breaks ties. */
+              const boost = (ROUTED && c.id === ROUTED ? 1.04 : 1) * (1 + 0.25 * hit);
               return { c: { id: c.id, p: c.p, t: c.t }, score: x.s * boost, raw: x.s };
-            }).sort((a, b) => b.score - a.score).slice(0, MAXC);
+            });
+            const ranked = top24.slice().sort((a, b) => b.score - a.score).slice(0, MAXC);
             /* measured on the ten: a question the books answer scores 0.74 and up, a topic they
                do not cover scores 0.67, so below 0.70 the honest answer is that it is not there.
                This is a floor on absence, not a proof of the right page: a wrong page can still
@@ -1258,7 +1287,7 @@ Deno.serve(async (req) => {
                says: "intrinsic factor" is covered at 0.66, while "insulin" is only mentioned.
                This is the line the cosine alone cannot draw, because both sit near 0.67. */
             let bestHit = 0;
-            for (const r3 of ranked) {
+            for (const r3 of top24) {
               const low = String(r3.c.t || "").toLowerCase();
               let h = 0;
               for (const w of terms) if (low.indexOf(w) >= 0) h++;
@@ -1291,6 +1320,8 @@ Deno.serve(async (req) => {
       weak: !!r.weak,
       bad: r.bad || 0,
       mode: vres ? "vec" : "kw",
+      /* silent degradation is how a working build looks broken: the reason travels back */
+      vecWhy: vres ? "" : (VEC_ERR || (VEC ? "no query vector" : "no index")),
       vecN: VEC ? VEC.keys.length : 0,
       mention: (vres && vres.mention) || null,
       routed: ROUTED || null,
@@ -1435,7 +1466,8 @@ Deno.serve(async (req) => {
     const size = Math.min(120, Math.max(1, Number(body.size || 100)));
     const slice = all.slice(from, from + size);
     if (!slice.length) return json(400, { error: "past the end", total: all.length });
-    const key = Deno.env.get("GEMINI_KEY_1") || Deno.env.get("GEMINI_KEY_2");
+    /* the build is what eats a quota, so it runs on key 2 and leaves key 1 for questions */
+    const key = body.key1 ? (Deno.env.get("GEMINI_KEY_1") || Deno.env.get("GEMINI_KEY_2")) : (Deno.env.get("GEMINI_KEY_2") || Deno.env.get("GEMINI_KEY_1"));
     if (!key) return json(503, { error: "no gemini key" });
     let j: any = null;
     try {
