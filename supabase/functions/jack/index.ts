@@ -20,9 +20,9 @@ const CORS = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const GEMINI_MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash";
-const GEMINI_MODEL_2 = Deno.env.get("GEMINI_MODEL_2") || GEMINI_MODEL;
-const GROQ_MODEL = Deno.env.get("GROQ_MODEL") || "llama-3.3-70b-versatile";
+const GEMINI_MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
+const GEMINI_MODEL_2 = Deno.env.get("GEMINI_MODEL_2") || "gemini-3.5-flash";
+const GROQ_MODEL = Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-120b";
 
 const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta";
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
@@ -103,7 +103,7 @@ async function gemini(key: string, model: string, sys: string, user: string, b: 
   return r;
 }
 
-async function groq(key: string, sys: string, user: string, b: Body) {
+async function groq(key: string, sys: string, user: string, b: Body, model?: string) {
   const messages: { role: string; content: string }[] = [];
   if (sys) messages.push({ role: "system", content: sys });
   messages.push({ role: "user", content: user });
@@ -111,7 +111,7 @@ async function groq(key: string, sys: string, user: string, b: Body) {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
     body: JSON.stringify({
-      model: GROQ_MODEL,
+      model: model || GROQ_MODEL,
       messages,
       temperature: b.temperature ?? 0.25,
       max_tokens: 4096,
@@ -1030,7 +1030,7 @@ Deno.serve(async (req) => {
                 if (!part.text) continue;
                 if (ttft < 0) ttft = Date.now() - a;
                 chars += part.text.length;
-                if (text.length < 120) text += part.text;
+                if (text.length < 400) text += part.text;
               }
             } catch { /* partial */ }
           }
@@ -1038,7 +1038,7 @@ Deno.serve(async (req) => {
       } catch (e) {
         err = e instanceof Error ? e.message : String(e);
       }
-      out.push({ model: m, ttft, total: Date.now() - a, chars, text: text.slice(0, 120), error: err || undefined });
+      out.push({ model: m, ttft, total: Date.now() - a, chars, text: text.slice(0, 400), error: err || undefined });
     }
     const gk = Deno.env.get("GROQ_KEY");
     if (gk && body.groq !== false) {
@@ -1066,14 +1066,14 @@ Deno.serve(async (req) => {
               if (!piece) continue;
               if (ttft < 0) ttft = Date.now() - a;
               chars += piece.length;
-              if (text.length < 120) text += piece;
+              if (text.length < 400) text += piece;
             } catch { /* partial */ }
           }
         }
       } catch (e) {
         err = e instanceof Error ? e.message : String(e);
       }
-      out.push({ model: GROQ_MODEL, provider: "groq", ttft, total: Date.now() - a, chars, text: text.slice(0, 120), error: err || undefined });
+      out.push({ model: GROQ_MODEL, provider: "groq", ttft, total: Date.now() - a, chars, text: text.slice(0, 400), error: err || undefined });
     }
     return json(200, { ms: Date.now() - t0, current: GEMINI_MODEL, keys: { gemini: keys.length, groq: !!gk }, results: out });
   }
@@ -1098,9 +1098,24 @@ Deno.serve(async (req) => {
   const gk = Deno.env.get("GROQ_KEY");
 
   const routes: { name: string; run: () => Promise<ReadableStream<Uint8Array>> }[] = [];
-  if (g1) routes.push({ name: "gemini-1", run: async () => textStream((await gemini(g1, GEMINI_MODEL, sys, user, body)).body!, "gemini") });
-  if (g2) routes.push({ name: "gemini-2", run: async () => textStream((await gemini(g2, GEMINI_MODEL_2, sys, user, body)).body!, "gemini") });
-  if (gk) routes.push({ name: "groq", run: async () => textStream((await groq(gk, sys, user, body)).body!, "groq") });
+  /* one model by name, for measuring: admin only, and only a model name travels - never a key.
+     The site never sends this; it exists so the same question can be replayed on each model
+     against the identical prompt and passages before one is chosen for everyone. */
+  const pick = typeof body.model === "string" && /^[a-z0-9.\-]{3,48}$/.test(body.model) ? body.model : "";
+  if (pick) {
+    if (/^llama|^mixtral|^qwen|^deepseek|^groq:/i.test(pick)) {
+      const gm = pick.replace(/^groq:/, "");
+      if (gk) routes.push({ name: "groq:" + gm, run: async () => textStream((await groq(gk, sys, user, body, gm)).body!, "groq") });
+    } else {
+      const k = g1 || g2;
+      if (k) routes.push({ name: pick, run: async () => textStream((await gemini(k, pick, sys, user, body)).body!, "gemini") });
+    }
+  }
+  if (!routes.length) {
+    if (g1) routes.push({ name: "gemini-1", run: async () => textStream((await gemini(g1, GEMINI_MODEL, sys, user, body)).body!, "gemini") });
+    if (g2) routes.push({ name: "gemini-2", run: async () => textStream((await gemini(g2, GEMINI_MODEL_2, sys, user, body)).body!, "gemini") });
+    if (gk) routes.push({ name: "groq", run: async () => textStream((await groq(gk, sys, user, body)).body!, "groq") });
+  }
 
   if (!routes.length) return json(503, { error: "no keys configured" });
 

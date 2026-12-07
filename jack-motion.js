@@ -144,13 +144,30 @@
     try { var r = el.getBoundingClientRect(); return r.width > 4 && r.height > 4; } catch (e) { return false; }
   }
 
-  /* he lives in two places: the header avatar while the chat is open, the circle while it is
-     not. The layer follows whichever one is on screen. */
+  /* something on screen is not the same as something you can see: the panel header can sit
+     under the site's own top bar, and drawing a ring around a hidden avatar is drawing
+     nothing. So an anchor only counts when the point at its centre belongs to it. */
+  function covered(el) {
+    try {
+      var r = el.getBoundingClientRect();
+      var t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      if (!t) return true;
+      return !(t === el || el.contains(t) || t.contains(el));
+    } catch (e) { return false; }
+  }
+  /* he lives in three places: the header avatar, the face beside the answer that is landing,
+     and the circle while the chat is closed. The layer follows whichever one is really seen. */
   function pick() {
     var av = document.querySelector("#atl-ask:not([hidden]) .jk-head .jk-av");
-    if (av && vis(av)) return av;
+    if (av && vis(av) && !covered(av)) return av;
+    var rows = document.querySelectorAll("#atl-ask:not([hidden]) #jkOut .jk-row.bot .jk-face");
+    for (var i = rows.length - 1; i >= 0; i--) {
+      if (vis(rows[i]) && !covered(rows[i])) return rows[i];
+    }
+    var intro = document.querySelector("#atl-ask:not([hidden]) .jk-body .jk-row.bot .jk-face");
+    if (intro && vis(intro) && !covered(intro)) return intro;
     var fab = document.getElementById("jk-fab");
-    if (fab && !fab.hidden && vis(fab)) return fab;
+    if (fab && !fab.hidden && vis(fab) && !covered(fab)) return fab;
     return null;
   }
 
