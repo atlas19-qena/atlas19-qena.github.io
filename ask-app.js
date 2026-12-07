@@ -6,7 +6,7 @@
 
   var INDEX = null, LOADED = {}, BOOKFAIL = {}, current = "all", busy = false, PENDING = null;
   /* bump when the books change: the browser keeps a cached index otherwise */
-  var INDEXVER = "2026-12-07g";
+  var INDEXVER = "2026-12-07h";
   var root = null, elChips, elQ, elSend, elOut, elMeta;
 
   /* ---------- text normalisation ---------- */
@@ -432,6 +432,7 @@
       errBusy: "The service is not reachable right now. Try again in a moment.",
       errEmpty: "The reply came back empty. Try again.",
       errBooks: "I cannot read the book files. Reload the page and try again.",
+      errHeld: "The answer did not come through this time. This is the closest page to your question, not a finished answer:",
       errSign: "I lost your session. Sign in again and I will pick it straight up.",
       haveLead: "I have %N books in front of me:",
       introLead: "Which book do you want the opening of?",
@@ -509,6 +510,7 @@
       errBusy: "الخدمة مش متاحة دلوقتي. جرّب بعد لحظة.",
       errEmpty: "الرد رجع فاضي. جرّب تاني.",
       errBooks: "مش قادر أقرا ملفات الكتب. اعمل ريفريش وجرّب تاني.",
+      errHeld: "الرد مقفلش معايا المرة دي. دي أقرب صفحة لسؤالك، مش إجابة كاملة:",
       errSign: "الجلسة ضاعت. اعمل تسجيل دخول تاني وأنا أكمل من مكاني.",
       haveLead: "قدامي %N كتب:",
       introLead: "مقدمة أنهي كتاب؟",
@@ -2735,7 +2737,7 @@
         }).catch(function () { return r0; });
       });
     })();
-    var gaveUp = false;
+    var gaveUp = false, got = null;
     var RETWATCH = setTimeout(function () {
       if (gaveUp) return;
       gaveUp = true;
@@ -2745,6 +2747,10 @@
     rp.then(function (r) {
       clearTimeout(RETWATCH);
       if (gaveUp) return;
+      /* the passages are held from here on: if anything later in this answer throws, a good
+         retrieval must not end in a dead error box. The top passage and its page are shown
+         with a line that says plainly it is not the finished answer */
+      got = (r && r.hits) || null;
       /* a picture is answered from the picture: the search decides which pages back it up,
          not whether he may speak. With nothing found he still reads it and says so */
       INTRO = false;
@@ -2909,6 +2915,17 @@
       attempt();
     }).catch(function (e) {
       try { console.error("ASKFAIL", e && e.message, e && e.status); } catch (x) {}
+      /* a passage in hand beats an error box: say the answer did not come through, then show
+         the closest page with its citation, in the language of the question */
+      if (got && got.length && got[0] && got[0].c && String(got[0].c.t || "").trim()) {
+        var hh = got[0];
+        setAns(d, '<div class="jk-note">' + esc(T().errHeld) + '</div>' + pageAnsHTML(hh));
+        addSources(d, [hh], hh.c.t);
+        HISTORY.push({ q: q, a: "page " + hh.c.p });
+        memTurn(q, hh.c.id, hh.c.p, bookName(hh.c.id));
+        saveHist();
+        done(); return;
+      }
       var m = T().errBooks;
       if (e && e.nosignin) m = T().errSign;
       else if (e && e.message === "nofn") m = T().errSetup;
