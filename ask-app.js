@@ -1007,8 +1007,16 @@
     setAns(d, html);
   }
   function subjectNames() {
-    var list = ((INDEX && INDEX.subjects) || []).filter(function (x) { return !x.hidden; });
-    return list.map(function (x) { return String(x.book || x.name || x.id); });
+    /* every book he has, including the ones kept off the picker: a catalogue question is
+       answered with the full shelf, not with the chips */
+    var list = (INDEX && INDEX.subjects) || [];
+    var seen = {}, out = [];
+    list.forEach(function (x) {
+      var n = String(x.book || x.name || x.id);
+      if (!n || seen[n]) return;
+      seen[n] = 1; out.push(n);
+    });
+    return out;
   }
   function showHave(d) {
     face("happy"); jkState("answer");
