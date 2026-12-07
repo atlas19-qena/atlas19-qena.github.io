@@ -60,15 +60,15 @@ jobs:
           # a candidate is only used if it looks like the real file, so a broken
           # history entry can never be restored over a good pinned copy
           usable() {
-            f="$1"
-            [ -s "$f" ] || return 1
-            case "$f" in
+            local cand="$1" name="$2"
+            [ -s "$cand" ] || return 1
+            case "$name" in
               index.html)
-                [ "$(wc -c < "$f")" -gt 20000 ] || return 1
-                grep -q 'jack-site.js' "$f" || return 1
+                [ "$(wc -c < "$cand")" -gt 20000 ] || return 1
+                grep -q 'jack-site.js' "$cand" || return 1
                 ;;
               *)
-                [ "$(wc -c < "$f")" -gt 1000 ] || return 1
+                [ "$(wc -c < "$cand")" -gt 1000 ] || return 1
                 ;;
             esac
             return 0
@@ -85,7 +85,7 @@ jobs:
             sha="$(git log -1 --format=%H --diff-filter=d -- "$f" || true)"
             if [ -n "$sha" ]; then
               git show "$sha:$f" > /tmp/candidate 2>/dev/null || true
-              if usable /tmp/candidate; then
+              if usable /tmp/candidate "$f"; then
                 mkdir -p "$(dirname "$f")"
                 cp /tmp/candidate "$f"
                 done_one="history $sha"
@@ -97,7 +97,7 @@ jobs:
             fi
 
             if [ -z "$done_one" ]; then
-              if [ -f "restore-source/$f" ] && cp "restore-source/$f" /tmp/candidate2 && usable /tmp/candidate2; then
+              if [ -f "restore-source/$f" ] && cp "restore-source/$f" /tmp/candidate2 && usable /tmp/candidate2 "$f"; then
                 mkdir -p "$(dirname "$f")"
                 cp /tmp/candidate2 "$f"
                 done_one="restore-source"
