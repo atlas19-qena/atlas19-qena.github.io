@@ -754,14 +754,28 @@ async function loadVec(): Promise<VecSet | null> {
   VEC_JOB = (async () => {
     const keys: string[] = [], sc: number[] = [], q: Int8Array[] = [];
     let dim = 0;
-    for (let i = 0; i < EMB_PARTS; i++) {
-      const t = await bucketGet(`v2/emb/p${i}.json`);
+    /* the manifest lists the slices actually written, so a build can stop and resume at any
+       granularity without the loader having to guess at part names */
+    const seen: Record<string, number> = {};
+    const paths: string[] = [];
+    try {
+      const man = await bucketGet("v2/emb/manifest.json");
+      if (man) (JSON.parse(man).parts || []).forEach((x: any) => paths.push(String(x)));
+    } catch { /* no manifest */ }
+    /* the first build wrote p0..p7 before the manifest existed: keep reading them too, the
+       key dedupe below makes an overlap harmless */
+    for (let i = 0; i < EMB_PARTS; i++) paths.push(`v2/emb/p${i}.json`);
+    for (const path of paths) {
+      const t = await bucketGet(path);
       if (!t) continue;
       try {
         const part = JSON.parse(t);
         dim = part.dim || dim;
         for (const it of part.items || []) {
-          keys.push(String(it.k));
+          const k = String(it.k);
+          if (seen[k]) continue;
+          seen[k] = 1;
+          keys.push(k);
           sc.push(Number(it.s) || 0);
           q.push(new Int8Array(b64dec(String(it.v || ""))));
         }
@@ -1148,6 +1162,7 @@ Deno.serve(async (req) => {
     /* meaning first: cosine over the embedded chunks. The router no longer chooses the book,
        it lifts a near-equal candidate from the book it named. Keywords remain the fallback. */
     let vres: any = null;
+    if (body.reload) VEC = null;
     if (body.vec !== false) {
       try {
         const vs = await loadVec();
@@ -1174,7 +1189,16 @@ Deno.serve(async (req) => {
               const c = byK[x.k];
               return { c: { id: c.id, p: c.p, t: c.t }, score: x.s * (ROUTED && c.id === ROUTED ? 1.12 : 1) };
             }).sort((a, b) => b.score - a.score).slice(0, MAXC);
-            if (ranked.length) vres = { hits: ranked, total: scored.length, top: ranked[0].score, weak: false, bad: 0 };
+            /* measured on the ten: a question the books answer scores 0.74 and up, a topic they
+               do not cover scores 0.67, so below 0.70 the honest answer is that it is not there.
+               This is a floor on absence, not a proof of the right page: a wrong page can still
+               score high, so term evidence stays in the keyword path for that. */
+            const cut = 0.7;
+            if (ranked.length && ranked[0].score < cut) {
+              vres = { hits: [], total: scored.length, top: ranked[0].score, weak: true, bad: 0, missing: true };
+            } else if (ranked.length) {
+              vres = { hits: ranked, total: scored.length, top: ranked[0].score, weak: false, bad: 0 };
+            }
           }
         }
       } catch { /* vectors are an improvement, never a requirement */ }
@@ -1182,7 +1206,7 @@ Deno.serve(async (req) => {
     let r: any = vres || await retrieve(q);
     /* a routed book that holds nothing is worse than no route at all: search everywhere */
     let routedBack: string | null = null;
-    if (ROUTED && !(r.hits || []).length) {
+    if (!vres && ROUTED && !(r.hits || []).length) {
       routedBack = ROUTED;
       ROUTED = "";
       current = "all";
@@ -1197,6 +1221,7 @@ Deno.serve(async (req) => {
       weak: !!r.weak,
       bad: r.bad || 0,
       mode: vres ? "vec" : "kw",
+      vecN: VEC ? VEC.keys.length : 0,
       routed: ROUTED || null,
       routeSaid: ROUTE_SAID || null,
       routedBack,
@@ -1363,9 +1388,16 @@ Deno.serve(async (req) => {
       const { s, q } = quant(v);
       items.push({ k: slice[i].k, s, v: b64enc(new Uint8Array(q.buffer)) });
     });
-    const part = Math.floor(from / size);
-    const ok = await bucketPut(`v2/emb/p${part}.json`, JSON.stringify({ from, dim, items }));
-    return json(200, { from, got: items.length, dim, part, ok, total: all.length, ms: Date.now() - t0 });
+    const path = `v2/emb/s${from}_${size}.json`;
+    const ok = await bucketPut(path, JSON.stringify({ from, dim, items }));
+    try {
+      let list: string[] = [];
+      const man = await bucketGet("v2/emb/manifest.json");
+      if (man) list = JSON.parse(man).parts || [];
+      if (list.indexOf(path) < 0) list.push(path);
+      await bucketPut("v2/emb/manifest.json", JSON.stringify({ parts: list, dim }));
+    } catch { /* the manifest is rebuilt on the next write */ }
+    return json(200, { from, size, got: items.length, dim, path, ok, total: all.length, ms: Date.now() - t0 });
   }
 
   if (body.action === "books") {
