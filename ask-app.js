@@ -2531,7 +2531,7 @@
     if (asked && use[0].c.id !== asked) {
       var nt = document.createElement("div");
       nt.className = "jk-note";
-      nt.textContent = fill(T().crossMiss || T().cross, subName(asked, bookName(asked)), bookName(use[0].c.id), use[0].c.p);
+      nt.textContent = fill(T().crossMiss || T().cross, bookName(use[0].c.id), subName(asked, bookName(asked)), use[0].c.p);
       bubble(d).insertBefore(nt, wrap);
     }
     isolateLatin(bubble(d));
