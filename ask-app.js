@@ -671,6 +671,10 @@
       LATIN_RUN.lastIndex = 0;
       while ((m = LATIN_RUN.exec(s))) {
         var t = m[0].replace(/[.,;:)]+$/, "");
+        /* "the Arabic article glued to an English term" travels with it, or the isolate
+           mirrors it to the wrong end of the line */
+        var art = /(^|\s)(\u0627\u0644\u0640?)$/.exec(s.slice(0, m.index));
+        if (art) t = art[2] + t;
         if (t.length < 2) continue;
         var end = m.index + t.length;
         /* a bracket touching the term belongs to it: left outside the isolate it mirrors and
@@ -2350,6 +2354,12 @@
   }
   function addSources(d, hits, answer, df) {
     var use = usedHits(hits, answer, df);
+    /* the page the answer stands on is the highest-ranked passage, full stop: the model's own
+       reading order can drift, and then the chip and the text disagree about the same answer */
+    if (hits && hits.length) {
+      var lead = hits[0];
+      if (!use.some(function (h) { return h.c.id === lead.c.id && h.c.p === lead.c.p; })) use.unshift(lead);
+    }
     if (!use.length) return;
     /* the page this answer stands on. The chip shows it, and every line that names a page
        (the model's own follow-up, the ask-back) uses the same one */
@@ -2653,7 +2663,7 @@
       if (guess) { face("confused"); setTimeout(function () { face("read"); }, 700); }
       /* the rarest words of the question decide which passage leads. The model names the
          page of the passage it reads first, so that passage has to be the one that answers */
-      r = { hits: focusHits(r.hits, r.present, r.df), total: r.total, top: r.top, weak: r.weak, bad: r.bad, df: r.df };
+      r = { hits: r.hits, total: r.total, top: r.top, weak: r.weak, bad: r.bad, df: r.df };
       var p = buildPrompt(q, r.hits, LANG, { follow: fu, mcq: mcq, page: page, guess: guess, file: !!att });
       if (att) {
         p.sys = p.sys + "\n" + T().fileAsk;
