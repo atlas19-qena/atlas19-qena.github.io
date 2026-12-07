@@ -1,0 +1,412 @@
+/* اسألني — in-app screen. Uses the app's own shell classes; this file only styles the ask UI. */
+html.atl-ask-open, html.atl-ask-open body { overflow: hidden !important; }
+
+#atl-ask{
+  position: fixed; top:0; left:0; right:0; bottom:0; z-index:15;
+  background:#0e1523; color:#e6ebf5; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch;
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+}
+#atl-ask, #atl-ask *{box-sizing:border-box}
+#atl-ask[hidden]{display:none}
+#atl-ask .atl-ask-top{
+  position:sticky; top:0; z-index:3; display:flex; align-items:center; gap:12px;
+  padding:12px 16px; background:#0e1523; border-bottom:1px solid #25345a;
+  box-shadow:0 6px 18px rgba(0,0,0,.28);
+}
+#atl-ask .atl-ask-top .tt{font-size:16.5px; font-weight:800; color:#eef3fb; line-height:1.2}
+#atl-ask .atl-ask-top .ss{font-size:12px; color:#8fa3cc; margin-top:2px}
+#atl-ask .atl-back{flex:none}
+#atl-ask .atl-ask-wrap{max-width:1080px; width:100%; margin:0 auto; padding:16px 16px 96px}
+
+#atl-ask .atl-card{display:block; background:#18233b; border:1px solid #25345a; border-radius:16px}
+#atl-ask .atl-ask-intro{padding:14px 16px; margin-bottom:12px}
+#atl-ask .atl-ask-intro b{display:block; font-size:15px; font-weight:900; color:#fff}
+#atl-ask .atl-ask-intro p{margin-top:5px; font-size:12.5px; line-height:1.85; color:#9aa8c4}
+
+#atl-ask .atl-ask-chips{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; direction:rtl}
+#atl-ask .atl-chip{
+  font:inherit; font-size:12.5px; font-weight:700; padding:8px 14px; border-radius:999px;
+  background:#16223a; border:1px solid #25345a; color:#c3d1e8; cursor:pointer;
+  transition:background .16s, border-color .16s, color .16s;
+}
+#atl-ask .atl-chip[aria-pressed="true"]{background:rgba(201,164,106,.18); border-color:rgba(230,200,143,.6); color:#e6c88f}
+
+#atl-ask .atl-ask-box{padding:12px; display:flex !important; flex-direction:column; align-items:stretch; gap:10px}
+#atl-ask textarea{
+  width:100%; min-height:58px; max-height:200px; resize:vertical; padding:12px 14px;
+  border-radius:14px; border:1px solid #2c3a5a; background:#0b1526; color:#eef3fb;
+  font:inherit; font-size:15px; line-height:1.7;
+}
+#atl-ask textarea::placeholder{color:#6f80a0}
+#atl-ask textarea:focus{outline:none; border-color:rgba(230,200,143,.6); box-shadow:0 0 0 3px rgba(201,164,106,.16)}
+#atl-ask .atl-ask-send{
+  align-self:flex-start; min-height:44px; padding:0 26px; border-radius:14px; font-weight:800;
+  background:linear-gradient(180deg,#e6c88f,#c9a46a); color:#231a08; border:0; cursor:pointer;
+}
+#atl-ask .atl-ask-send:disabled{opacity:.55}
+#atl-ask .atl-ask-meta{font-size:11.5px; color:#7d8fb3; line-height:1.8}
+
+#atl-ask .atl-ask-out{display:flex; flex-direction:column; gap:12px; margin-top:14px}
+#atl-ask .atl-ask-qa{padding:14px 16px; display:block !important}
+#atl-ask .atl-ask-q{display:flex; gap:10px; align-items:flex-start; font-size:14px; font-weight:800; color:#dbe6f7; line-height:1.8; max-width:74ch}
+#atl-ask .atl-ask-q .atl-tag{flex:none; margin-top:2px; background:rgba(201,164,106,.16); color:#e6c88f}
+#atl-ask .atl-ask-ans{margin-top:12px; font-size:14.5px; line-height:2; color:#e4ecfa; white-space:pre-wrap; max-width:74ch}
+#atl-ask .atl-ask-ans strong{color:#fff; font-weight:900}
+#atl-ask .atl-ask-nope{color:#e6c88f; font-weight:900}
+#atl-ask .atl-ask-err{border-color:rgba(226,85,79,.45); background:linear-gradient(180deg,#3a1f24,#2a171b)}
+#atl-ask .atl-ask-err .atl-ask-ans{color:#ffd9dc}
+#atl-ask .atl-ask-retry{margin-top:10px; min-height:40px; padding:0 16px; border-radius:12px; font-weight:800;
+  background:#223052; border:1px solid #2c3a5a; color:#c9d9f7; cursor:pointer}
+#atl-ask .atl-ask-srcs{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; padding-top:12px; border-top:1px solid #25345a}
+#atl-ask .atl-ask-src{font:inherit; font-size:11.5px; font-weight:800; padding:6px 12px; border-radius:999px; cursor:pointer;
+  background:rgba(201,164,106,.12); border:1px solid rgba(201,164,106,.32); color:#e6c88f}
+#atl-ask .atl-ask-src:hover{background:rgba(201,164,106,.2)}
+#atl-ask .atl-ask-snip{margin-top:10px; padding:11px 13px; border-radius:12px; background:#0b1526;
+  border:1px solid #25345a; font-size:12.5px; line-height:1.95; color:#a9b8d4; white-space:pre-wrap}
+#atl-ask .atl-ask-think{color:#9aa8c4; font-size:13px}
+#atl-ask .atl-ask-think i{display:inline-block; width:6px; height:6px; border-radius:50%; background:#c9a46a; margin-inline-end:4px; animation:atlAskB 1.1s infinite}
+#atl-ask .atl-ask-think i:nth-child(2){animation-delay:.15s}
+#atl-ask .atl-ask-think i:nth-child(3){animation-delay:.3s}
+@keyframes atlAskB{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#atl-ask .atl-ask-think i{animation:none}}
+@media (min-width:768px){
+  #atl-ask .atl-ask-wrap{padding:20px 28px 96px; max-width:1080px}
+  #atl-ask .atl-ask-top{padding:14px 28px}
+  #atl-ask .atl-ask-ans{font-size:15px}
+}
+@media (max-width:600px){
+  #atl-ask .atl-ask-wrap{padding:12px 12px 92px; max-width:100%}
+  #atl-ask .atl-ask-send{width:100%; align-self:stretch}
+}
+
+/* ---------- Jack Bot: round avatar badge + avatar picker ---------- */
+#atl-ask .atl-jack-av{
+  flex:none; display:inline-flex; align-items:center; justify-content:center;
+  width:38px; height:38px; border-radius:50%; font-size:20px; line-height:1;
+  font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla",system-ui,sans-serif;
+  background:radial-gradient(circle at 32% 28%, #2b3c63, #16223a 72%);
+  border:1.5px solid rgba(230,200,143,.62);
+  box-shadow:0 0 0 3px rgba(201,164,106,.12), inset 0 1px 0 rgba(255,255,255,.08);
+}
+#atl-ask .atl-jack-av.lg{width:52px; height:52px; font-size:27px}
+#atl-ask .atl-jack-av.xl{width:64px; height:64px; font-size:33px}
+#atl-ask .atl-jack-hd{display:flex; align-items:center; gap:12px}
+#atl-ask .atl-jack-hd b{display:block; font-size:15px; font-weight:900; color:#fff}
+#atl-ask .atl-jack-sub{font-size:12px; color:#e6c88f; margin-top:3px; font-weight:700}
+#atl-ask .atl-jack-pickcard{padding:14px 16px; margin-bottom:12px}
+#atl-ask .atl-jack-pickcard>b{display:block; font-size:13.5px; font-weight:900; color:#fff; margin-bottom:12px}
+#atl-ask .atl-jack-pick{display:flex; flex-wrap:wrap; gap:12px}
+#atl-ask .atl-jack-opt{
+  flex:1 1 90px; min-width:90px; display:flex; flex-direction:column; align-items:center; gap:8px;
+  padding:12px 8px; border-radius:16px; cursor:pointer; font:inherit;
+  background:#0b1526; border:1px solid #25345a; color:#c3d1e8;
+}
+#atl-ask .atl-jack-opt:hover{border-color:rgba(230,200,143,.55)}
+#atl-ask .atl-jack-opt[aria-pressed="true"]{border-color:rgba(230,200,143,.75); background:rgba(201,164,106,.12)}
+#atl-ask .atl-jack-opt-l{font-size:12px; font-weight:800; color:#9aa8c4}
+#atl-ask .atl-jack-tabav{font-style:normal; font-size:20px; line-height:1}
+
+/* ---------- floating Jack Bot button ---------- */
+#atl-jack-fab{
+  position:fixed; z-index:14; width:58px; height:58px; padding:0; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; cursor:pointer;
+  font-size:29px; line-height:1;
+  font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",system-ui,sans-serif;
+  background:radial-gradient(circle at 32% 28%, #2b3c63, #16223a 72%);
+  border:1.5px solid rgba(230,200,143,.66);
+  box-shadow:0 10px 24px rgba(4,10,22,.55), 0 2px 6px rgba(4,10,22,.4), 0 0 0 3px rgba(201,164,106,.10);
+  transition:transform .15s ease, box-shadow .15s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+#atl-jack-fab:hover{box-shadow:0 12px 28px rgba(4,10,22,.6), 0 0 0 4px rgba(201,164,106,.16)}
+#atl-jack-fab:active{transform:scale(.92); box-shadow:0 6px 14px rgba(4,10,22,.5), 0 0 0 3px rgba(201,164,106,.14)}
+#atl-jack-fab[hidden]{display:none}
+@media (min-width:768px){#atl-jack-fab{width:62px; height:62px; font-size:31px}}
+
+/* ---------- drawn character sizing inside the existing badges ---------- */
+#atl-ask .atl-jack-av svg{width:78%; height:78%; margin:auto}
+#atl-ask .atl-jack-av.lg svg{width:80%; height:80%}
+#atl-ask .atl5-i.atl-jack-tabav{display:flex; align-items:center; justify-content:center; width:22px; height:22px; font-style:normal}
+#atl-ask .atl5-i.atl-jack-tabav svg{width:100%; height:100%}
+#atl-jack-fab svg{width:76%; height:76%; margin:auto}
+.atl5-i.atl-jack-tabav{display:flex; align-items:center; justify-content:center}
+.atl5-i.atl-jack-tabav svg{width:100%; height:100%}
+
+/* ================= Jack Bot — light chat card inside the dark shell ================= */
+#atl-ask{background:#0b1526; font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; direction:ltr;
+  overflow:hidden !important}
+#atl-ask .jk-sheet{
+  display:flex; flex-direction:column; width:100%; height:100%;
+  background:#f7f9ff; color:#0e1a33; overflow:hidden;
+}
+@media (min-width:768px){
+  #atl-ask .jk-sheet{max-width:min(1120px,94%); height:calc(100% - 56px); margin:28px auto; border-radius:26px;
+    box-shadow:0 26px 70px rgba(2,8,20,.55); border:1px solid rgba(255,255,255,.08)}
+}
+#atl-ask .jk-head{display:flex; align-items:center; gap:12px; padding:13px 18px;
+  background:linear-gradient(180deg,#2f7df6,#1c5ecb); color:#fff; flex:none}
+#atl-ask .jk-av{width:42px; height:42px; border-radius:50%; background:#fff; border:2px solid rgba(255,255,255,.9); object-fit:cover}
+#atl-ask .jk-id b{display:block; font-size:16.5px; font-weight:800; line-height:1.15}
+#atl-ask .jk-id span{display:block; font-size:11.5px; opacity:.88; margin-top:2px}
+#atl-ask .jk-close{margin-inline-start:auto; width:36px; height:36px; border-radius:50%; border:0; cursor:pointer;
+  background:rgba(255,255,255,.16); color:#fff; font-size:20px; line-height:1; display:flex; align-items:center; justify-content:center}
+#atl-ask .jk-close::before{content:"\00d7"; font-size:22px; line-height:1}
+#atl-ask .jk-body{flex:1 1 auto; min-height:0; overflow-y:auto; padding:16px 16px 10px; display:flex; flex-direction:column; gap:10px; background:#f7f9ff}
+#atl-ask .jk-chips{display:flex; flex-wrap:wrap; gap:8px; margin:2px 0 4px; padding-inline-start:48px}
+#atl-ask .jk-chips button{font:inherit; font-size:12.5px; font-weight:700; color:#2b3f63; background:#fff;
+  border:1px solid #dbe4f3; border-radius:999px; padding:7px 13px; cursor:pointer; transition:background .15s,border-color .15s}
+#atl-ask .jk-chips button[aria-pressed="true"]{background:#2f7df6; border-color:#2f7df6; color:#fff;
+  box-shadow:0 1px 2px rgba(47,125,246,.28)}
+/* tapping a chip must not leave a browser focus ring on it: the filled blue pill is the state */
+#atl-ask .jk-chips button:focus{outline:none}
+#atl-ask .jk-chips button:focus-visible{outline:none; box-shadow:0 0 0 3px rgba(47,125,246,.18)}
+#atl-ask .jk-out{display:flex; flex-direction:column; gap:10px}
+#atl-ask .jk-row{display:flex; gap:8px; align-items:flex-end; animation:jkIn .3s cubic-bezier(.2,.7,.3,1) both}
+/* a bubble arrives the way a message does: up a few pixels and in, never a hard cut */
+@keyframes jkIn{from{opacity:0; transform:translateY(7px) scale(.99)}to{opacity:1; transform:none}}
+@media (prefers-reduced-motion:reduce){#atl-ask .jk-row{animation:none}}
+#atl-ask .jk-row.user{justify-content:flex-end}
+#atl-ask .jk-face{width:40px; height:40px; border-radius:50%; flex:none; background:#fff; border:1px solid #e2e9f6; object-fit:cover}
+#atl-ask .jk-bubble{background:#fff; border:1px solid #e6ecf7; border-radius:16px; border-end-start-radius:6px;
+  padding:11px 14px; font-size:14.5px; line-height:1.78; color:#12203c; max-width:78%;
+  box-shadow:0 2px 10px rgba(16,38,80,.06); white-space:pre-wrap}
+#atl-ask .jk-row.user .jk-bubble{background:#2f7df6; color:#fff; border-color:#2f7df6; border-end-start-radius:16px; border-end-end-radius:6px}
+#atl-ask .jk-bubble strong{font-weight:800}
+#atl-ask .jk-list{margin:5px 0 7px; padding-inline-start:18px}
+#atl-ask .jk-list li{margin:2px 0; list-style:disc}
+#atl-ask .jk-nope{color:#c0392b}
+#atl-ask .jk-srcs{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; padding-top:10px; border-top:1px dashed #e2e9f6}
+#atl-ask .jk-src{display:inline-flex; flex:0 0 auto; max-width:100%; align-items:center; gap:5px; font:inherit; font-size:11.5px; font-weight:700;
+  color:#1c4fa3; background:#eaf2ff; border:1px solid #cfe0fb; border-radius:999px; padding:5px 10px; cursor:pointer}
+#atl-ask .jk-src:hover{background:#dcebff}
+#atl-ask .jk-snip{margin-top:8px; padding:10px 12px; border-radius:12px; background:#f2f6fe; border:1px solid #e2e9f6;
+  font-size:12.5px; line-height:1.85; color:#41577a; white-space:pre-wrap}
+#atl-ask .jk-dots i{display:inline-block; width:6px; height:6px; border-radius:50%; background:#2f7df6; margin-inline-end:4px; animation:jkDot 1.1s infinite}
+#atl-ask .jk-dots i:nth-child(2){animation-delay:.15s}
+#atl-ask .jk-dots i:nth-child(3){animation-delay:.3s}
+@keyframes jkDot{0%,80%,100%{opacity:.25}40%{opacity:1}}
+#atl-ask .jk-retry{margin-top:10px; font:inherit; font-size:13px; font-weight:800; color:#1c4fa3; background:#eaf2ff;
+  border:1px solid #cfe0fb; border-radius:10px; padding:8px 14px; cursor:pointer}
+#atl-ask .jk-input{display:flex; align-items:center; gap:8px; padding:10px 14px 14px; background:#fff; border-top:1px solid #e6ecf7; flex:none}
+#atl-ask .jk-input input{flex:1; min-width:0; unicode-bidi:isolate; border:1px solid #dbe4f3; background:#f7f9ff; border-radius:999px;
+  padding:12px 16px; font:inherit; font-size:14.5px; color:#0e1a33}
+#atl-ask .jk-input input::placeholder{color:#8a99b5}
+#atl-ask .jk-input input:focus{outline:none; border-color:#8fb8f5; background:#fff; box-shadow:0 0 0 3px rgba(47,125,246,.12)}
+#atl-ask .jk-attach{width:38px; height:38px; border:0; background:transparent; color:#8a99b5; cursor:pointer; display:flex; align-items:center; justify-content:center}
+#atl-ask .jk-send{width:46px; height:46px; border-radius:50%; border:0; background:#2f7df6; color:#fff; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; box-shadow:0 6px 16px rgba(47,125,246,.35); transition:transform .12s}
+#atl-ask .jk-send:active{transform:scale(.93)}
+#atl-ask .jk-send:disabled{opacity:.55}
+#atl-ask .jk-err .jk-bubble{background:#fff5f5; border-color:#f3c9c9; color:#8c2f2f}
+@media (max-width:600px){
+  #atl-ask .jk-body{padding:12px 12px 8px}
+  #atl-ask .jk-chips{padding-inline-start:0}
+  #atl-ask .jk-bubble{max-width:86%; font-size:14px}
+}
+
+/* the floating button and the tab icon now show his badge */
+#atl-jack-fab img{width:100%; height:100%; object-fit:cover; border-radius:50%}
+/* the button he lives in is never still either */
+@keyframes jkFabFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-2deg)}}
+#atl-jack-fab .jk-img{animation:jkFabFloat 4.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){#atl-jack-fab .jk-img{animation:none}}
+#atl-jack-fab{padding:0; overflow:hidden; background:#fff}
+.atl5-i.atl-jack-tabav img{width:100%; height:100%; border-radius:50%; object-fit:cover}
+#atl-ask .atl-jack-av img{width:100%; height:100%; object-fit:cover; border-radius:50%}
+.jk-img{width:100%; height:100%; object-fit:cover; border-radius:50%; display:block}
+
+/* wide screens: the card reads as a panel, not a narrow strip */
+@media (min-width:1000px){
+  #atl-ask .jk-body{padding:22px 30px 12px}
+  #atl-ask .jk-row .jk-bubble{max-width:min(760px,72%)}
+  #atl-ask .jk-chips{padding-inline-start:42px; gap:10px}
+  #atl-ask .jk-in{padding:14px 24px 18px}
+}
+
+/* the card owns the screen height on phones so the message list scrolls, not the page */
+@media (max-width:767px){
+  /* leave the tab bar its own space so the last button in an answer is never clipped */
+  #atl-ask .jk-sheet{height:calc(100vh - 70px); height:calc(100dvh - 70px)}
+  #atl-ask .jk-body{padding-bottom:22px}
+}
+
+/* the ways forward under an answer */
+#atl-ask .jk-follow{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px}
+#atl-ask .jk-fbtn{font:inherit; font-size:12px; font-weight:700; color:#1c4fa3; background:#f2f7ff;
+  border:1px solid #d6e4fb; border-radius:999px; padding:6px 11px; cursor:pointer}
+#atl-ask .jk-fbtn:hover{background:#e6f0ff; border-color:#b9d3f8}
+
+/* Arabic: the card flips, and every bubble takes its direction from its own first strong
+   character, so a Latin name inside an Arabic sentence cannot scramble the order */
+#atl-ask.jk-rtl{direction:rtl}
+#atl-ask.jk-rtl .jk-head{direction:rtl}
+#atl-ask .jk-bubble{unicode-bidi:plaintext; text-align:start}
+#atl-ask .jk-body{padding-bottom:18px}
+
+/* ---- Jack's states: quick cuts between poses, gentle motion in between ---- */
+#atl-ask .jk-face{transition:none; animation:jkFloat 3.4s ease-in-out infinite}
+#atl-ask .jk-av{transition:none; animation:jkFloat 4.2s ease-in-out infinite}
+@keyframes jkFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(-1.4deg)}}
+/* the snap on a pose change: the same frame scaling, never a cross-fade between two frames */
+#atl-ask .jk-face.jk-pop{animation:jkPop .24s ease-out}
+#atl-ask .jk-av.jk-pop{animation:jkPop .24s ease-out}
+@keyframes jkPop{0%{transform:scale(.82)}55%{transform:scale(1.1)}100%{transform:scale(1)}}
+#atl-ask .jk-note{margin-top:9px; padding:7px 10px; border-radius:10px; background:#f4f7fd; border:1px solid #e2e9f6;
+  font-size:11.5px; line-height:1.6; color:#5c7093}
+#atl-ask .jk-hr{border:0; border-top:1px dashed #e2e9f6; margin:11px 0 9px}
+/* an Arabic answer that quotes English: the quote is its own LTR block, isolated from the
+   Arabic line above it, with its own padding so no first or last character sits on the edge */
+#atl-ask .jk-lead{display:block; unicode-bidi:isolate; margin:0}
+#atl-ask .jk-quote{display:block; direction:ltr; unicode-bidi:isolate; text-align:left;
+  margin:7px 0 0; padding:8px 12px; border-radius:10px; background:#f4f8ff; border:1px solid #e3eaf7;
+  color:#31456b; font-size:13.5px; line-height:1.7; letter-spacing:0; text-indent:0;
+  white-space:pre-wrap; overflow:visible; overflow-wrap:break-word; word-break:normal;
+  -webkit-hyphens:none; hyphens:none}
+/* a heading the scan put on its own line: it keeps its line and reads as a heading */
+/* inline-block, so the line break the heading already has is not doubled by a block box */
+#atl-ask .jk-quote .jk-h{display:inline-block; font-weight:700; color:#22385c; margin:1px 0 0; letter-spacing:.1px}
+#atl-ask .jk-bubble bdi{direction:ltr; unicode-bidi:isolate; text-align:left}
+#atl-ask .jk-quote bdi{direction:ltr; unicode-bidi:isolate}
+/* while the answer streams: a slow bob and tilt that runs the whole time */
+#atl-ask .jk-face.jk-live{animation:jkBob 1.55s ease-in-out infinite}
+@keyframes jkBob{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-5px) rotate(-3.5deg)}50%{transform:translateY(-1px) rotate(0)}75%{transform:translateY(-4px) rotate(3.5deg)}}
+/* one beat at each paragraph break */
+#atl-ask .jk-face.jk-beat,#atl-ask .jk-av.jk-beat{animation:jkBeat .32s ease-out}
+@keyframes jkBeat{0%{transform:rotate(0) scale(1)}45%{transform:rotate(-9deg) scale(1.09)}100%{transform:rotate(0) scale(1)}}
+/* landing: a hop, then settle */
+#atl-ask .jk-face.jk-hop,#atl-ask .jk-av.jk-hop{animation:jkHop .76s cubic-bezier(.3,.7,.4,1)}
+@keyframes jkHop{0%{transform:translateY(0) rotate(0) scale(1)}22%{transform:translateY(-13px) rotate(-8deg) scale(1.06)}
+  48%{transform:translateY(0) rotate(5deg) scale(1)}68%{transform:translateY(-6px) rotate(-3deg) scale(1.03)}100%{transform:translateY(0) rotate(0) scale(1)}}
+/* not found: a slow head shake */
+#atl-ask .jk-face.jk-shake,#atl-ask .jk-av.jk-shake{animation:jkShake 1.4s ease-in-out}
+@keyframes jkShake{0%,100%{transform:rotate(0)}15%{transform:rotate(-7deg)}35%{transform:rotate(7deg)}
+  55%{transform:rotate(-5deg)}75%{transform:rotate(4deg)}90%{transform:rotate(-1.5deg)}}
+/* error: a small slump */
+#atl-ask .jk-face.jk-slump,#atl-ask .jk-av.jk-slump{animation:jkSlump .95s ease-out forwards}
+@keyframes jkSlump{0%{transform:translateY(0) scale(1)}55%{transform:translateY(4px) scale(.9)}100%{transform:translateY(2px) scale(.93)}}
+#atl-ask .jk-wait{display:flex; align-items:center; gap:9px}
+#atl-ask .jk-status{font-size:13.5px; color:#41577a; font-weight:600}
+#atl-ask .jk-status::after{content:""; display:inline-block; width:0}
+
+/* ---- baked transitions: frames generated from his poses, played as a sprite strip ----
+   each strip is the cross-blend plus its arc, squash and follow-through, and the last
+   frame is the target pose so the still can take over without a flicker */
+#atl-ask .jk-anim{background-repeat:no-repeat; background-position:0 50%; background-size:800% 100%; background-color:#fff}
+#atl-ask .jk-anim[data-f="to-think"]{background-image:url("art/anim/to-think.webp"); background-size:800% 100%; animation:jkPlay .52s steps(8,jump-none) both}
+#atl-ask .jk-anim[data-f="to-answer"]{background-image:url("art/anim/to-answer.webp"); background-size:700% 100%; animation:jkPlay .4s steps(7,jump-none) both}
+#atl-ask .jk-anim[data-f="to-land"]{background-image:url("art/anim/to-land.webp"); background-size:900% 100%; animation:jkPlay .54s steps(9,jump-none) both}
+#atl-ask .jk-anim[data-f="to-idle"]{background-image:url("art/anim/to-idle.webp"); background-size:700% 100%; animation:jkPlay .4s steps(7,jump-none) both}
+#atl-ask .jk-anim[data-f="to-nope"]{background-image:url("art/anim/to-nope.webp"); background-size:700% 100%; animation:jkPlay .46s steps(7,jump-none) both}
+#atl-ask .jk-anim[data-f="to-err"]{background-image:url("art/anim/to-err.webp"); background-size:700% 100%; animation:jkPlay .46s steps(7,jump-none) both}
+#atl-ask .jk-anim[data-f="to-nod"]{background-image:url("art/anim/to-nod.webp"); background-size:800% 100%; animation:jkPlay .44s steps(8,jump-none) both}
+#atl-ask .jk-anim[data-f="to-wave"]{background-image:url("art/anim/to-wave.webp"); background-size:1000% 100%; animation:jkPlay .6s steps(10,jump-none) both}
+@keyframes jkPlay{from{background-position-x:0%}to{background-position-x:100%}}
+/* ---- a soft glow behind the header avatar: he is alive even when the card is not talking */
+#atl-ask .jk-head .jk-av{position:relative; box-shadow:0 0 0 0 rgba(47,125,246,.34); animation:jkGlow 3.6s ease-in-out infinite}
+@keyframes jkGlow{0%,100%{box-shadow:0 0 0 0 rgba(47,125,246,.30)}50%{box-shadow:0 0 0 7px rgba(47,125,246,0)}}
+/* a source chip turns like a page when it is opened */
+#atl-ask .jk-src.jk-flip{animation:jkFlip .5s ease-out}
+@keyframes jkFlip{0%{transform:perspective(320px) rotateX(0)}45%{transform:perspective(320px) rotateX(-22deg) scale(.97)}100%{transform:perspective(320px) rotateX(0)}}
+@media (prefers-reduced-motion:reduce){#atl-ask .jk-head .jk-av{animation:none}}
+
+/* ---- the four state loops: greeting, thinking, answering, not found ----
+   each strip is the character breathing, swaying or shaking on his own, and it runs for as
+   long as the state lasts, so he is never a frozen picture while the student waits or reads */
+#atl-ask .jk-face img, #atl-ask .atl-jack-av img, #atl-jack-fab .jk-img{transition:opacity .14s linear}
+#atl-ask .jk-swap{opacity:0}
+@media (prefers-reduced-motion:reduce){#atl-ask .jk-swap{opacity:1}}
+#atl-ask .jk-loop{background-repeat:no-repeat; background-position:0 50%; background-color:#fff; border-radius:50%}
+#atl-ask .jk-loop[data-l="greet"]{background-image:url("art/anim/loop-greet.webp"); background-size:2000% 100%; animation:jkPlay 1.6s steps(20,jump-none) infinite}
+#atl-ask .jk-loop[data-l="think"]{background-image:url("art/anim/loop-think.webp"); background-size:1800% 100%; animation:jkPlay 1.8s steps(18,jump-none) infinite}
+#atl-ask .jk-loop[data-l="answer"]{background-image:url("art/anim/loop-answer.webp"); background-size:1400% 100%; animation:jkPlay 1.05s steps(14,jump-none) infinite}
+#atl-ask .jk-loop[data-l="nope"]{background-image:url("art/anim/loop-nope.webp"); background-size:1800% 100%; animation:jkPlay 1.9s steps(18,jump-none) infinite}
+#atl-ask .jk-loop[data-l="care"]{background-image:url("art/anim/loop-care.webp"); background-size:1600% 100%; animation:jkPlay 2.4s steps(16,jump-none) infinite}
+
+@media (prefers-reduced-motion:reduce){
+  #atl-ask .jk-anim{animation:none !important; background-image:none !important}
+  #atl-ask .jk-loop{animation:none !important}
+}
+
+@media (prefers-reduced-motion:reduce){
+  #atl-ask .jk-face,#atl-ask .jk-av,#atl-ask .jk-dots i{animation:none !important}
+}
+/* the sentence an answer came from, marked inside the page it lives on */
+#atl-ask .jk-snip .jk-hit{background:#fff3cf; color:inherit; border-radius:4px; box-shadow:0 0 0 3px #fff3cf}
+#atl-ask .jk-src.jk-on{background:#eaf1ff; border-color:#2f7df6; color:#12305c}
+#atl-ask .jk-snip[dir="ltr"]{text-align:left; direction:ltr; unicode-bidi:isolate}
+
+/* the file the student attached, sitting in the composer until it is sent */
+#atl-ask .jk-file{display:flex; align-items:center; gap:8px; margin:0 14px 8px; padding:6px 8px 6px 10px; background:#eef3fb; border:1px solid #d6e2f5; border-radius:12px; font-size:12.5px; color:#12305c}
+#atl-ask .jk-file img{width:26px; height:26px; object-fit:cover; border-radius:6px}
+#atl-ask .jk-file span{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+#atl-ask .jk-file button{border:0; background:none; font-size:16px; line-height:1; color:#5a6b86; cursor:pointer; padding:2px 4px}
+#atl-ask .jk-att-img{max-width:100%; width:auto; max-height:170px; border-radius:10px; display:block; margin:0 0 8px; border:1px solid #e3ebf8}
+
+/* the page opens like a page, not a pop: it slides down and unfolds, and the sentence the
+   answer came from is drawn in with a highlighter rather than switching on */
+@keyframes jkPeekIn{from{opacity:0; transform:translateY(-10px) scaleY(.96)} to{opacity:1; transform:none}}
+@keyframes jkRiseIn{from{opacity:0; transform:translateY(16px) scaleY(.97)} to{opacity:1; transform:none}}
+@keyframes jkMarkIn{from{background-size:0% 100%} to{background-size:100% 100%}}
+@keyframes jkChipPop{0%{transform:scale(1)} 40%{transform:scale(.94)} 100%{transform:scale(1)}}
+#atl-ask .jk-snip{animation:jkPeekIn .28s cubic-bezier(.22,.9,.28,1) both; transform-origin:top center}
+#atl-ask .jk-snip.jk-rise{animation:jkRiseIn .34s cubic-bezier(.22,.9,.28,1) both; transform-origin:bottom center}
+#atl-ask .jk-snip .jk-hit{background-color:transparent; background-image:linear-gradient(#fff3cf,#fff3cf); background-repeat:no-repeat; background-size:100% 100%; box-shadow:none; animation:jkMarkIn .5s .1s ease-out both}
+#atl-ask .jk-src.jk-on{animation:jkChipPop .3s ease-out}
+@media (prefers-reduced-motion:reduce){
+  #atl-ask .jk-snip, #atl-ask .jk-snip.jk-rise, #atl-ask .jk-snip .jk-hit, #atl-ask .jk-src.jk-on{animation:none}
+}
+
+/* ---------- the circle becomes the page and the page goes back into the circle ---------- */
+@keyframes jkOpenFromFab{
+  from{clip-path:circle(29px at var(--jk-ox,90%) var(--jk-oy,90%)); opacity:.9; transform:scale(.985)}
+  to{clip-path:circle(165% at var(--jk-ox,90%) var(--jk-oy,90%)); opacity:1; transform:none}
+}
+@keyframes jkCloseToFab{
+  from{clip-path:circle(165% at var(--jk-ox,90%) var(--jk-oy,90%)); opacity:1; transform:none}
+  to{clip-path:circle(29px at var(--jk-ox,90%) var(--jk-oy,90%)); opacity:.85; transform:scale(.99)}
+}
+@keyframes jkFabIn{0%{transform:scale(.28); opacity:0} 62%{transform:scale(1.07); opacity:1} 100%{transform:scale(1); opacity:1}}
+#atl-ask.jk-open-in{animation:jkOpenFromFab .44s cubic-bezier(.3,.85,.3,1) both}
+#atl-ask.jk-open-out{animation:jkCloseToFab .34s cubic-bezier(.4,0,.7,.35) both}
+#atl-jack-fab.jk-fab-out{transform:scale(.32); opacity:0; transition:transform .26s ease, opacity .2s ease}
+#atl-jack-fab.jk-fab-in{animation:jkFabIn .52s cubic-bezier(.2,1.5,.4,1) both}
+/* he comes back into the circle with weight: he lands, squashes, settles - and winks */
+@keyframes jkFabSettle{0%{transform:scale(1)} 22%{transform:scale(1.12,.88)} 46%{transform:scale(.93,1.07)} 70%{transform:scale(1.03,.98)} 100%{transform:scale(1)}}
+#atl-jack-fab.jk-fab-settle{animation:jkFabSettle .58s cubic-bezier(.3,1.35,.4,1)}
+@keyframes jkFabBreath{0%{transform:scale(1)} 100%{transform:scale(1.16)}}
+#atl-jack-fab.jk-fab-breath{animation:jkFabBreath .18s ease-out}
+@media (prefers-reduced-motion:reduce){#atl-jack-fab.jk-fab-settle, #atl-jack-fab.jk-fab-breath{animation:none}}
+/* what he says from the circle when they come back: a small speech bubble by the button */
+#atl-jack-nudge{position:fixed; z-index:13; max-width:min(72vw,300px); background:#fff; color:#12305c;
+  border:1px solid #dbe6f7; border-radius:14px 14px 14px 4px; padding:9px 12px; font-size:13px; line-height:1.45;
+  box-shadow:0 10px 26px rgba(4,10,22,.35); cursor:pointer; unicode-bidi:isolate;
+  animation:jkNudgeIn .34s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes jkNudgeIn{from{opacity:0; transform:translateY(8px) scale(.96)} to{opacity:1; transform:none}}
+@media (prefers-reduced-motion:reduce){
+  #atl-ask.jk-open-in, #atl-ask.jk-open-out, #atl-jack-fab.jk-fab-in, #atl-jack-nudge{animation:none}
+}
+
+/* spun around: he wobbles like he has had enough of this, then settles. Never blocks a tap */
+@keyframes jkDizzyWobble{
+  0%{transform:rotate(0) scale(1)} 15%{transform:rotate(-16deg) scale(1.05)}
+  30%{transform:rotate(14deg) scale(1.04)} 45%{transform:rotate(-11deg) scale(1.03)}
+  60%{transform:rotate(8deg) scale(1.02)} 78%{transform:rotate(-4deg) scale(1.01)} 100%{transform:rotate(0) scale(1)}
+}
+#atl-jack-fab.jk-dizzy .jk-img{animation:jkDizzyWobble .9s ease-in-out 2 both}
+#atl-jack-fab.jk-dizzy{box-shadow:0 10px 26px rgba(4,10,22,.6), 0 0 0 4px rgba(201,164,106,.22)}
+#atl-jack-fab.jk-spin{transition:none; cursor:grabbing}
+#atl-jack-fab:not(.jk-spin){transition:transform .3s ease, box-shadow .15s ease, left .2s ease, top .2s ease}
+
+/* the file lands in the conversation instead of appearing */
+@keyframes jkAttIn{from{opacity:0; transform:scale(.92) translateY(6px)} to{opacity:1; transform:none}}
+#atl-ask .jk-att-img{animation:jkAttIn .3s cubic-bezier(.2,1.2,.4,1) both; transform-origin:bottom right}
+@media (prefers-reduced-motion:reduce){#atl-ask .jk-att-img{animation:none}}
+
+/* English sitting inside an Arabic-direction card: its own run, its own punctuation side */
+#atl-ask .jk-bubble[dir="ltr"], #atl-ask .jk-note[dir="ltr"], #atl-ask .jk-ask[dir="ltr"],
+#atl-ask .jk-lead[dir="ltr"], #atl-ask .jk-file[dir="ltr"], #atl-jack-nudge[dir="ltr"]{
+  direction:ltr; text-align:left; unicode-bidi:isolate}
+#atl-ask .jk-file{unicode-bidi:isolate}
+#atl-ask .jk-file-sent{font-size:12.5px; color:#12305c; background:#eef3fb; border:1px solid #d6e2f5; border-radius:10px; padding:6px 10px; margin-bottom:6px; direction:ltr; unicode-bidi:isolate}
+
+#atl-jack-fab .jk-img.jk-fade{opacity:.35;transition:opacity .16s ease}

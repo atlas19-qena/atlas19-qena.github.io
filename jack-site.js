@@ -202,17 +202,49 @@
     setTimeout(function () { if (fab) fab.classList.remove("settle"); }, 620);
   }
 
-  function openSheet() {
+  /* the chat itself lives in ask-app.js. It is fetched the first time the circle is
+     tapped, never before: a student who is not an admin never downloads it. */
+  var LOADING = null, LOADED = false;
+  function loadOne(src, css) {
+    return new Promise(function (res, rej) {
+      var el = document.createElement(css ? "link" : "script");
+      if (css) { el.rel = "stylesheet"; el.href = src; el.onload = function () { res(true); }; el.onerror = function () { res(true); }; }
+      else { el.src = src; el.onload = function () { res(true); }; el.onerror = function () { rej(new Error(src)); }; }
+      document.head.appendChild(el);
+    });
+  }
+  function loadAsk() {
+    if (LOADED) return Promise.resolve(true);
+    if (LOADING) return LOADING;
+    window.JACK_HOST = true;
+    var v = "?v=20261207e";
+    LOADING = loadOne("ask-app.css" + v, true)
+      .then(function () { return loadOne("jack-bot.css" + v, true); })
+      .then(function () { return loadOne("ask-config.js" + v); })
+      .then(function () { return loadOne("jack-states.js" + v); })
+      .then(function () { return loadOne("ask-glossary.js" + v); })
+      .then(function () { return loadOne("ask-app.js" + v); })
+      .then(function () { LOADED = true; return true; }, function (e) { LOADING = null; throw e; });
+    return LOADING;
+  }
+  function notReady() {
     if (sheet) { sheet.hidden = false; return; }
     sheet = document.createElement("div");
     sheet.id = "jk-sheet";
     sheet.setAttribute("dir", "rtl");
     sheet.innerHTML = '<h3>جاك</h3>' +
-      '<p>أنا لسه مش متوصل بالكتب. أول ما يخلص التوصيل هسيبك تسألني وأنا أجاوب من الكتب بس.</p>' +
-      '<p class="en">I am not connected to the books yet. Once that is done you can ask me anything and I will answer from the books only.</p>' +
+      '<p>مش قادر أفتح الشات دلوقتي. جرّب تاني بعد شوية.</p>' +
+      '<p class="en">I could not open the chat just now. Try again in a moment.</p>' +
       '<button type="button">تمام</button>';
     sheet.querySelector("button").addEventListener("click", closeSheet);
     document.body.appendChild(sheet);
+  }
+  function openSheet() {
+    if (window.ATLASK && window.ATLASK.open) { window.ATLASK.open(); return; }
+    loadAsk().then(function () {
+      if (window.ATLASK && window.ATLASK.open) window.ATLASK.open();
+      else notReady();
+    }, function () { notReady(); });
   }
   function closeSheet() {
     if (!sheet || sheet.hidden) return;
