@@ -1285,7 +1285,7 @@ Deno.serve(async (req) => {
               /* the router's nudge is deliberately small: it answered "physgit" for one
                  question and "biogit" for the same question minutes later, and a 1.12 lift
                  was enough to flip the page. Meaning decides; the router only breaks ties. */
-              const boost = (ROUTED && c.id === ROUTED ? 1.04 : 1) * (1 + 0.25 * hit);
+              const boost = (ROUTED && c.id === ROUTED ? 1.04 : 1) * (current !== "all" && c.id === current ? 1.15 : 1) * (1 + 0.25 * hit);
               return { c: { id: c.id, p: c.p, t: c.t }, score: x.s * boost, raw: x.s };
             });
             /* measured on the ten: a question the books answer scores 0.74 and up, a topic they
@@ -1311,15 +1311,13 @@ Deno.serve(async (req) => {
               }
               return { ranked, rawTop, bestHit, missing: !ranked.length || (rawTop < cut && bestHit < 2) };
             };
-            /* an explicit subject is the student's instruction, not a hint: the search runs
-               inside that book before the ranking gets a say. Only when that book cannot answer
-               does it widen, and the panel already says when an answer came from another book. */
-            const pinned = current !== "all" ? scored.filter((x) => (byK[x.k] || {}).id === current) : scored;
-            let pick = judge(pinned.length ? pinned : scored);
-            if (current !== "all" && pick.missing) {
-              const wide = judge(scored);
-              if (!wide.missing) pick = wide;
-            }
+            /* an explicit subject is the student's instruction, so that book gets a real lift,
+               not a hint. It is a lift and not a filter on purpose: pinning the wrong book used
+               to force a weakly related page out of it (microbiology answered a liver question
+               at 1.0 lift), and a plausible page from the wrong book is the worst answer there
+               is. At 1.15 the pinned book wins whenever it is anywhere near the question, and
+               the other book still wins when the pinned one is far off. */
+            const pick = judge(scored);
             if (pick.missing) {
               vres = { hits: [], total: scored.length, top: pick.ranked.length ? pick.ranked[0].score : 0, weak: true, bad: 0, missing: true, mention: findMention(q) };
             } else {
