@@ -431,6 +431,8 @@
     microbiology: "الميكروبيولوجي", anatomy: "التشريح", parasitology: "الطفيليات" };
   var L10N = {
     en: { sub: "Atlas AI Assistant", all: "All subjects", ph: "Ask from your books…",
+      meta: "Searching %N books. Answers come from the books, not the internet.",
+      noBooks: "The books are not uploaded yet.",
       intro: "Hey, Jack here. Ask me anything from your books and I'll answer from the pages, source under every answer.",
       nope: "Not in the books",
       thinking: "Looking through the books…",
@@ -494,6 +496,8 @@
         ["Say it simpler", "Test me", "Which page?"]],
       follow: ["Explain more", "Ask me an MCQ", "Which page?"] },
     ar: { sub: "مساعد ATLAS الذكي", all: "كل المواد", ph: "اسأل من كتبك…",
+      meta: "بدور في %N كتاب. الإجابة من الكتب نفسها، مش من الإنترنت.",
+      noBooks: "الكتب لسه ما اترفعتش.",
       intro: "مساعدك في المذاكرة، اسمي Jack. اسألني من كتبك وأنا أجاوب من الصفحات، والمصدر تحت كل إجابة.",
       nope: "مش موجود في الكتب",
       thinking: "بيدور في الكتب…",
@@ -871,7 +875,7 @@
       return { k: "praise", face: "celebrate", r: pick("praise", S.praise) };
     if (short && /^(باي|سلام|تصبح علي خير|bye|good night|see you)/.test(s))
       return { k: "bye", face: "wink", r: pick("bye", S.bye), noAsk: true };
-    if (short && /^(اهلا|هلا|هاي|سلام|ازيك|صباح الخير|مساء الخير|hello|hi|hey|yo)/.test(s))
+    if (short && /^(اهلا|هلا|هاي|سلام|ازيك|صباح الخير|مساء الخير|كيف حالك|كيفك|اخبارك|ايه الاخبار|إيه الأخبار|عامل ايه|عامله ايه|انت عامل ايه|how are you|how are you doing|hows it going|whats up|sup|hello|hi|hey|yo)/.test(s))
       return { k: "hi", face: "wink", r: pick("hi", S.hi) };
     if (short && /مش فاهم|مش فاهمه|مش واضح|مش مستوعب|i dont get it|dont get it|confused|makes no sense/.test(s))
       return { k: "lost", face: "confused", r: pick("lost", S.lost) };
@@ -1359,13 +1363,13 @@
       '<div class="jk-sheet">' +
         '<div class="jk-head">' +
           '<img class="jk-av" id="jkAv" src="art/jack-avatar.webp" alt="Jack">' +
-          '<div class="jk-id"><b>Jack</b><span>Atlas AI Assistant</span></div>' +
+          '<div class="jk-id"><b>Jack</b><span>' + esc(T().sub) + '</span></div>' +
           '<button class="jk-close" type="button" aria-label="Close"></button>' +
         '</div>' +
         '<div class="jk-body" id="jkBody">' +
           '<div class="jk-row bot">' +
             '<img class="jk-face" id="jkFace" src="art/jack-happy.webp" alt="">' +
-            '<div class="jk-bubble">Hi, I am Jack. Ask me anything from your books and I will answer from the pages, with the source under every answer.</div>' +
+            '<div class="jk-bubble">' + esc(T().intro) + '</div>' +
           '</div>' +
           '<div class="jk-chips" id="jkChips" role="group" aria-label="Subject"></div>' +
           '<div class="jk-out" id="jkOut" aria-live="polite"></div>' +
@@ -1375,7 +1379,7 @@
           '<button class="jk-attach" type="button" aria-label="Attach">' +
             '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 11.5l-7.6 7.6a4.6 4.6 0 0 1-6.5-6.5l7.9-7.9a3.1 3.1 0 0 1 4.4 4.4l-7.9 7.9a1.6 1.6 0 0 1-2.2-2.2l7.2-7.2"/></svg>' +
           '</button>' +
-          '<input id="jkQ" type="text" placeholder="Ask from your books…" aria-label="Your question">' +
+          '<input id="jkQ" type="text" placeholder="اسأل من كتبك…" aria-label="سؤالك">' +
           '<button class="jk-send" id="jkSend" type="button" aria-label="Send">' +
             '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 8 6 8z"/></svg>' +
           '</button>' +
@@ -2574,7 +2578,10 @@
     setLang(isAr(q) ? "ar" : "en");
     /* the books are still arriving: keep the question, say so out loud, and send it the moment
        they land. Dropping it silently is what makes the button feel dead. */
-    if (!INDEX) {
+    /* the index only feeds the subject chips and the offline path. The server has its own
+       copy of the books, so a question does not wait for the page to finish downloading an
+       index it will not use: that wait is what made a simple greeting sit on "loading". */
+    if (!INDEX && !ready()) {
       PENDING = { q: q, att: ATTACH };
       ATTACH = null; showAttachChip();
       elQ.value = "";
@@ -2820,14 +2827,14 @@
         setTimeout(function () { ask(); }, 60);
       }
       var n = (d.subjects || []).length;
-      elMeta.textContent = n ? ("Searching " + n + " books. Answers come from the books, not the internet.") : "The books are not uploaded yet.";
+      elMeta.textContent = n ? String(T().meta).replace("%N", n) : T().noBooks;
       if (/[?&]ask=1/.test(location.search)) { open(); }
       var q0 = new URLSearchParams(location.search).get("q");
       if (q0) { open(); elQ.value = q0; ask(); }
     }).catch(function (e) {
       try { console.error("BOOTFAIL", e && e.message, e && e.stack); } catch (x) {}
       INDEX = null; renderChips();
-      elMeta.textContent = "The books are not uploaded yet.";
+      elMeta.textContent = T().noBooks;
       if (/[?&]ask=1/.test(location.search)) open();
     });
   }
