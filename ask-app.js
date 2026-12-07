@@ -2861,6 +2861,17 @@
               retried = true; gen++; acc = ''; paras = 0; setAns(d, ''); jkState('read');
               armWatch(45000); attempt(); return;
             }
+            /* the model came back empty twice: a passage in hand still beats an error box,
+               so say the answer did not come through and show the closest page with its citation */
+            if (r && r.hits && r.hits.length && r.hits[0] && r.hits[0].c && String(r.hits[0].c.t || "").trim()) {
+              var eh = r.hits[0];
+              setAns(d, '<div class="jk-note">' + esc(T().errHeld) + '</div>' + pageAnsHTML(eh));
+              addSources(d, [eh], eh.c.t);
+              HISTORY.push({ q: q, a: "page " + eh.c.p });
+              memTurn(q, eh.c.id, eh.c.p, bookName(eh.c.id));
+              saveHist();
+              done(); return;
+            }
             showErr(d, T().errEmpty, true); return;
           }
           var nopeHit = norm(acc).indexOf(norm(NOPE)) >= 0 || acc.indexOf("\u0645\u0634 \u0645\u0648\u062c\u0648\u062f \u0641\u064a \u0627\u0644\u0643\u062a\u0628") >= 0;
