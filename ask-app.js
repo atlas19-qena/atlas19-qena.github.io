@@ -2560,7 +2560,9 @@
   }
   /* the same question on the same subject comes back from the last answer with nothing sent:
      the second ask is instant */
-  var ANSKEY = "jack.ans." + INDEXVER;
+  /* the answer cache is keyed on the build too, so a prompt change actually reaches a
+     student who has asked the same question before */
+  var ANSKEY = "jack.ans." + INDEXVER + "." + (window.JACK_VER || "0");
   function ansAll() { try { return JSON.parse(localStorage.getItem(ANSKEY) || "{}"); } catch (e) { return {}; } }
   function ansGet(k) { var a = ansAll(); return a[k] || null; }
   function ansPut(k, v) {

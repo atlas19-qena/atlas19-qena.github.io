@@ -19,7 +19,7 @@
   var HIDE_PREFIX = ["quiz:", "mist:", "qed:", "pg:", "part:", "sub:"];
   var HIDE_EXACT = ["mqz", "exam", "exams", "prac", "mod", "mid", "v3", "v3mid", "pcq", "srch",
     "rsl", "prog", "rnd", "rmod", "rsub", "rtype", "mist", "sections", "files", "reports", "hinbox"];
-  var VER = "20261208m";
+  var VER = "20261208n";
   var KEY = "atlas.jack.pos", ix = 0, fab = null, sheet = null, hidden = false, cycle = null, tok = 0;
 
   /* ---- the function is kept warm before the first question ----
@@ -255,6 +255,7 @@
     if (LOADED) return Promise.resolve(true);
     if (LOADING) return LOADING;
     window.JACK_HOST = true;
+    window.JACK_VER = VER;
     var v = "?v=" + VER;
     LOADING = loadOne("ask-app.css" + v, true)
       .then(function () { return loadOne("jack-bot.css" + v, true); })
