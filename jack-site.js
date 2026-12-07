@@ -19,7 +19,7 @@
   var HIDE_PREFIX = ["quiz:", "mist:", "qed:", "pg:", "part:", "sub:"];
   var HIDE_EXACT = ["mqz", "exam", "exams", "prac", "mod", "mid", "v3", "v3mid", "pcq", "srch",
     "rsl", "prog", "rnd", "rmod", "rsub", "rtype", "mist", "sections", "files", "reports", "hinbox"];
-  var VER = "20261207u";
+  var VER = "20261207v";
   var KEY = "atlas.jack.pos", ix = 0, fab = null, sheet = null, hidden = false, cycle = null, tok = 0;
 
   /* ---- the function is kept warm before the first question ----

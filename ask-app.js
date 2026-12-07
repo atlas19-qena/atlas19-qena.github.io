@@ -450,6 +450,8 @@
       errBooks: "I cannot read the book files. Reload the page and try again.",
       errSign: "I lost your session. Sign in again and I will pick it straight up.",
       haveLead: "I have %N books in front of me:",
+      introLead: "Which book do you want the opening of?",
+      introAsk: "Name the subject and I will read you how it starts, page and all.",
       haveAsk: "Pick one, or just ask and I will find the page.",
       haveNone: "The books are not on the site yet, so there is nothing in front of me to read.",
       vague: "Which subject do you mean? Ask me the full question, or pick one of these:",
@@ -521,6 +523,8 @@
       errBooks: "مش قادر أقرا ملفات الكتب. اعمل ريفريش وجرّب تاني.",
       errSign: "الجلسة ضاعت. اعمل تسجيل دخول تاني وأنا أكمل من مكاني.",
       haveLead: "قدامي %N كتب:",
+      introLead: "مقدمة أنهي كتاب؟",
+      introAsk: "قولي المادة وأنا أقرا لك بدايتها بالصفحة.",
       haveAsk: "اختار واحد، أو اكتب سؤالك وأنا أدور على الصفحة.",
       haveNone: "الكتب لسه مرفوعة على الموقع، فمفيش حاجة قدامي أقراها.",
       vague: "تقصد أنهي مادة؟ اكتب السؤال كامل، أو اختار واحدة من دول:",
@@ -983,6 +987,24 @@
     var s = norm(q);
     if (nWords(q) > 9) return false;
     return /^(عندك ايه|عندك إيه|عندك اية|ايه عندك|إيه عندك|فيه ايه|فيه إيه|بتعرف ايه|بتعرف إيه|بتعرف اية|انت بتعرف ايه|ايه الكتب|إيه الكتب|الكتب اللي عندك|what do you have|what have you got|what can i ask|what subjects|which subjects|what books|what can you do|help)$/.test(s);
+  }
+  /* "اشرح لي مقدمة الكتب": an overview of the books is not a keyword lookup, and it must never
+     come back as "not in the books". He says which book he wants the opening of */
+  function isIntroQ(q) {
+    var s = norm(q);
+    if (nWords(q) > 12) return false;
+    return /(مقدم|مقدمة|intro|introduction|overview|نظره عامه|نظرة عامة|ملخص الكتاب|ابدأ من الاول|ابدأ من الأول|الفهرس|index of the book|start of the book)/.test(s);
+  }
+  function showIntroOffer(d) {
+    face("happy"); jkState("answer");
+    var names = subjectNames();
+    if (!names.length) { setAns(d, fmt(T().haveNone)); return; }
+    var html = '<b>' + esc(T().introLead) + '</b>' +
+      '<div class="jk-subs">' + names.map(function (n) {
+        return '<span class="jk-sub" dir="ltr">' + esc(n) + '</span>';
+      }).join("") + '</div>' +
+      '<div class="jk-note jk-mem">' + esc(T().introAsk) + '</div>';
+    setAns(d, html);
   }
   function subjectNames() {
     var list = ((INDEX && INDEX.subjects) || []).filter(function (x) { return !x.hidden; });
@@ -2701,6 +2723,7 @@
     captureName(q);
     /* hello, thanks, a joke, a scared message: a person answers those, not the search */
     if (isHaveQ(q)) { showHave(d); HISTORY.push({ q: q, a: T().haveLead }); saveHist(); done(); return; }
+    if (isIntroQ(q)) { showIntroOffer(d); HISTORY.push({ q: q, a: T().introLead }); saveHist(); done(); return; }
     var soc = socialIntent(q);
     if (soc) { replySocial(d, q, soc, done); return; }
     /* he pushed back: no argument, the page goes back up and they read it together */
