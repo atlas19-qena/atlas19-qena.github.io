@@ -2590,14 +2590,36 @@
       localStorage.setItem(ANSKEY, JSON.stringify(a));
     } catch (e) {}
   }
-  function isFollowUp(q) {
-    var s = norm(q), all = [];
-    ["en", "ar"].forEach(function (k) {
-      var sets = (L10N[k] && L10N[k].followSets) || [L10N[k].follow];
-      sets.forEach(function (set) { all = all.concat(set); });
-    });
-    return all.some(function (l) { return norm(l) === s; });
+  /* What a short line under an answer is actually asking for. A follow-up must not be read
+     as a new question: it stays on the passages the last answer used, and it is asked in the
+     language of the topic, so an English "go deeper" on an Arabic topic still answers in
+     Arabic. The three buttons under an answer are just three of these intents. */
+  var FOLLOW_INTENTS = [
+    ["more", ["فسّر أكتر", "اشرح أكتر", "اشرحلي أكتر", "كمّل", "كمل", "زيد", "Explain more", "Go deeper", "More", "Go on", "Keep going"]],
+    ["simpler", ["بسّطها", "بسطها", "مش فاهم", "مش واضح", "وضّح", "وضح أكتر", "Say it simpler", "Simpler", "I don't get it", "Explain it simply"]],
+    ["why", ["ليه", "ليه؟", "ليش", "ازاي", "Why", "Why?", "How come"]],
+    ["example", ["مثال", "مثال؟", "Example", "An example", "Give me an example"]],
+    ["quiz", ["اسألني MCQ", "اسألني أسئلة", "اختبرني", "Ask me an MCQ", "Quiz me on this", "Test me"]],
+    ["page", ["أنهي صفحة؟", "انهي صفحة", "فين الصفحة", "Which page?", "Which page"]]
+  ];
+  var FOLLOW_PHRASE = {
+    ar: { more: "اشرح أكتر", simpler: "بسّطها", why: "ليه؟", example: "مثال", quiz: "اسألني MCQ", page: "أنهي صفحة؟" },
+    en: { more: "Explain more", simpler: "Say it simpler", why: "Why?", example: "Give me an example", quiz: "Ask me an MCQ", page: "Which page?" }
+  };
+  function followIntent(q) {
+    var s = norm(q);
+    if (!s) return null;
+    for (var i = 0; i < FOLLOW_INTENTS.length; i++) {
+      var set = FOLLOW_INTENTS[i][1];
+      for (var j = 0; j < set.length; j++) if (norm(set[j]) === s) return FOLLOW_INTENTS[i][0];
+    }
+    return null;
   }
+  function isFollowUp(q) { return !!followIntent(q); }
+  /* the language of the topic, not of the follow-up: a follow-up keeps it, a real new
+     question sets it */
+  var TOPIC_LANG = "";
+  function arText(s) { return /[\u0600-\u06FF]/.test(String(s || "")); }
   /* whatever the model does, a citation never stays in his sentence: the chip carries it */
   var BOOKNAMES = "Anatomy|Physiology|Pathology|Histology|Microbiology|Parasitology|Pharmacology|Biochemistry|PHARMA GIT|BIO GIT|PHYSIOLOGY GIT";
   function deCite(t) {
@@ -2680,8 +2702,11 @@
       }, 320);
       return;
     }
-    /* the three buttons under an answer stay on the passages that answer used */
-    var fu = !!(LAST && isFollowUp(q));
+    /* the three buttons under an answer, and anything that means the same thing in either
+       language, stay on the passages that answer used */
+    var fi = LAST ? followIntent(q) : null;
+    var fu = !!fi;
+    if (!fu && q && !ATTACH) TOPIC_LANG = arText(q) ? "ar" : "en";
     var mcq = /mcq|question|\u0627\u0645\u062a\u062d\u0646|\u0627\u0633\u0626\u0644|\u0623\u0633\u0626\u0644|\u0627\u0633\u0626\u0644\u0629|\u0623\u0633\u0626\u0644\u0629/i.test(q);
     /* asked before, same subject, same books: no round trip at all */
     if (!ATTACH && !fu && !mcq && !page) {
@@ -2800,7 +2825,10 @@
       /* the rarest words of the question decide which passage leads. The model names the
          page of the passage it reads first, so that passage has to be the one that answers */
       r = { hits: r.hits, total: r.total, top: r.top, weak: r.weak, bad: r.bad, df: r.df };
-      var p = buildPrompt(q, r.hits, LANG, { follow: fu, mcq: mcq, page: page, guess: guess, file: !!att });
+      /* a follow-up goes to the model in the language of the topic, whatever words the
+         student tapped, so the answer never switches language mid-conversation */
+      var qModel = (fu && fi) ? ((FOLLOW_PHRASE[TOPIC_LANG === "en" ? "en" : "ar"] || {})[fi] || q) : q;
+      var p = buildPrompt(qModel, r.hits, LANG, { follow: fu, mcq: mcq, page: page, guess: guess, file: !!att });
       /* overview, comparison, mechanism and "اشرح" are the shapes the light tier answers thin:
          they go to gemini-3.5-flash. A plain lookup keeps the fast tier */
       /* OFF by default: measured today, gemini-3.5-flash returned 503 on this key while the
