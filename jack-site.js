@@ -19,7 +19,7 @@
   var HIDE_PREFIX = ["quiz:", "mist:", "qed:", "pg:", "part:", "sub:"];
   var HIDE_EXACT = ["mqz", "exam", "exams", "prac", "mod", "mid", "v3", "v3mid", "pcq", "srch",
     "rsl", "prog", "rnd", "rmod", "rsub", "rtype", "mist", "sections", "files", "reports", "hinbox"];
-  var VER = "20261208u";
+  var VER = "20261208v";
   /* ---- the switch ----
      Off means Jack is off the public site: no circle, no panel, nothing a student can reach.
      Every file stays where it is, the function and the books stay where they are, and turning
