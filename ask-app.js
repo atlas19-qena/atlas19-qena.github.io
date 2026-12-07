@@ -2635,6 +2635,9 @@
     }
     busy = true; elSend.disabled = true;
     var d = card(q);
+    /* the question leaves the box the moment it is sent: the bubble above is the record.
+       Queued questions clear in the branch above, so the box is empty in both cases */
+    elQ.value = "";
     var done = function () { busy = false; elSend.disabled = false; armNudge(); };
     captureName(q);
     /* hello, thanks, a joke, a scared message: a person answers those, not the search */
