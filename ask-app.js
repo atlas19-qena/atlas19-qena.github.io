@@ -2038,20 +2038,54 @@
     var perLine = lines.length ? words / lines.length : 0;
     return sentences >= 2 && perLine >= 4;
   }
-  function usedHits(hits, answer) {
+  /* how much a word tells you: a term that sits in two chunks of the book counts far more
+     than one that sits in fifty. This is what stops a common page ("the stomach empties")
+     from taking the chip from the page that actually carries the answer ("gastrin release") */
+  function idfOf(w, df) {
+    var N = 0, k;
+    for (k in df) N++;
+    var d = df && df[w];
+    if (!N || !d) return 1;
+    return Math.log(1 + (N - d + 0.5) / (d + 0.5));
+  }
+  function focusHits(hits, present, df) {
+    if (!hits || hits.length < 2 || !present || !present.length) return hits;
+    var i;
+    var scored = hits.map(function (h, ix) {
+      var words = norm(h.c.t).split(" ");
+      var s = 0;
+      present.forEach(function (w) { if (words.indexOf(w) >= 0) s += idfOf(w, df); });
+      return { h: h, s: s, i: ix };
+    });
+    var lead = scored[0];
+    var best = scored.slice().sort(function (a, b) { return (b.s - a.s) || (a.i - b.i); })[0];
+    /* only move the leader when another passage carries clearly more of the rare terms */
+    if (!best || best.i === 0 || best.s < lead.s * 1.25) return hits;
+    scored.sort(function (a, b) { return (b.s - a.s) || (a.i - b.i); });
+    var out = scored.map(function (x) { return x.h; });
+    for (i = 0; i < out.length; i++) hits[i] = out[i];
+    return hits;
+  }
+  function usedHits(hits, answer, df) {
     if (!hits.length) return [];
     if (!answer) return hits.slice(0, 2);
     var at = " " + norm(answer) + " ";
     var scored = hits.map(function (h) {
       var words = norm(h.c.t).split(" ").filter(function (w) { return w.length >= 5; });
-      var seen = {}, hit = 0;
-      words.forEach(function (w) { if (!seen[w]) { seen[w] = 1; if (at.indexOf(" " + w + " ") >= 0) hit++; } });
-      return { h: h, hit: hit, ratio: words.length ? hit / Object.keys(seen).length : 0 };
+      var seen = {}, hit = 0, wsum = 0, wtot = 0;
+      words.forEach(function (w) {
+        if (seen[w]) return;
+        seen[w] = 1;
+        var iw = idfOf(w, df);
+        wtot += iw;
+        if (at.indexOf(" " + w + " ") >= 0) { hit++; wsum += iw; }
+      });
+      return { h: h, hit: hit, wsum: wsum, ratio: wtot ? wsum / wtot : 0 };
     });
     var seen2 = {};
-    var best = scored.length ? Math.max.apply(null, scored.map(function (x) { return x.hit; })) : 0;
-    var ranked = scored.filter(function (x) { return x.hit >= 3 && x.ratio >= 0.12; })
-      .sort(function (a, b) { return b.hit - a.hit; })
+    var best = scored.length ? Math.max.apply(null, scored.map(function (x) { return x.wsum; })) : 0;
+    var ranked = scored.filter(function (x) { return x.hit >= 2 && x.ratio >= 0.10; })
+      .sort(function (a, b) { return (b.wsum - a.wsum) || (b.hit - a.hit); })
       .filter(function (x) { var k = x.h.c.id + "|" + x.h.c.p; if (seen2[k]) return false; seen2[k] = 1; return true; });
     var keep = ranked.filter(function (x, i) {
       /* the first chip always stands. A second one only from the same book on another page:
@@ -2059,7 +2093,7 @@
          than a missing one. It also has to be a strong match in its own right. */
       if (i === 0) return true;
       if (!ranked[0] || x.h.c.id !== ranked[0].h.c.id) return false;
-      return isProse(x.h.c.t) && x.hit >= 6 && x.ratio >= 0.22 && x.hit >= best * 0.6;
+      return isProse(x.h.c.t) && x.hit >= 4 && x.ratio >= 0.18 && x.wsum >= best * 0.6;
     })
       .slice(0, 2).map(function (x) { return x.h; });
     return keep.length ? keep : [hits[0]];
@@ -2094,8 +2128,8 @@
       return i === best ? '<mark class="jk-hit">' + esc(x) + "</mark>" : esc(x);
     }).join(" ");
   }
-  function addSources(d, hits, answer) {
-    var use = usedHits(hits, answer);
+  function addSources(d, hits, answer, df) {
+    var use = usedHits(hits, answer, df);
     if (!use.length) return;
     var wrap = document.createElement("div");
     wrap.className = "jk-srcs";
@@ -2342,6 +2376,9 @@
       }
       face("read");
       if (guess) { face("confused"); setTimeout(function () { face("read"); }, 700); }
+      /* the rarest words of the question decide which passage leads. The model names the
+         page of the passage it reads first, so that passage has to be the one that answers */
+      r = { hits: focusHits(r.hits, r.present, r.df), total: r.total, top: r.top, weak: r.weak, bad: r.bad, df: r.df };
       var p = buildPrompt(q, r.hits, LANG, { follow: fu, mcq: mcq, page: page, guess: guess, file: !!att });
       if (att) {
         p.sys = p.sys + "\n" + T().fileAsk;
@@ -2390,7 +2427,7 @@
             bubble(d).insertBefore(gn, bubble(d).firstChild);
           }
           prependReact(d, reactLine(q, r, { follow: fu }));
-          addSources(d, r.hits, acc); addFollow(d); addAskBack(d, r.hits);
+          addSources(d, r.hits, acc, r.df); addFollow(d); addAskBack(d, r.hits);
           var cf = cardFace(); if (cf) cf.classList.remove("jk-live");
           face("celebrate");
           HISTORY.push({ q: q, a: acc });
