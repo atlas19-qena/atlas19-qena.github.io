@@ -2821,6 +2821,9 @@
       var sink = function (t) {
         if (stalled || g !== gen) return;
         acc += t;
+        /* the function sends a newline heartbeat while the model is starting, so the line is
+           never dead; it must not wipe the progress line either - only real text does that */
+        if (!acc.trim()) return;
         jkState("answer");
         anim(cardFace(), "jk-live", 0);
         loopBoth("answer");
