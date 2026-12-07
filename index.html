@@ -26,7 +26,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://atlas19-qena.github.io/">
 <link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script src="early.js?v=20261205y3"></script><!-- Preload hints: keep each href identical to its script tag below. A bumped ?v= needs the same bump here, or that file downloads twice. --><link rel="preload" as="script" href="20-scrub.js?v=20261205y1"><link rel="preload" as="script" href="4-data.js?v=20261205y1"><link rel="preload" as="script" href="17-5-histo.js?v=20261205y1"><link rel="preload" as="script" href="6-iron.js?v=20261205y1"><link rel="preload" as="script" href="answers.js?v=20261205y1"><link rel="preload" as="script" href="logo.js?v=20261205y1"><link rel="preload" as="script" href="8-icons.js?v=20261205y1"><link rel="preload" as="script" href="12-phone-icons.js?v=20261205y1"><link rel="preload" as="script" href="12-phone-y2.js?v=20261205y2"><link rel="preload" as="script" href="13-admin-dash.js?v=20261205y1"><link rel="preload" as="script" href="15-content.js?v=20261205y1"><link rel="preload" as="script" href="21-pdf.js?v=20261205y1"><link rel="preload" as="script" href="15-news.js?v=20261205y1"><link rel="preload" as="script" href="19-push.js?v=20261205y1"><link rel="preload" as="script" href="14-track.js?v=20261205y1"><link rel="preload" as="script" href="22-points.js?v=20261205y1"><link rel="preload" as="script" href="18-nocopy.js?v=20261205y1"><link rel="preload" as="script" href="23-news.js?v=20261205y2"><link rel="preload" as="script" href="24-forum.js?v=20261205y2"><link rel="preload" as="script" href="1-app-y34.js?v=20261207y36" fetchpriority="high">
+<script src="early.js?v=20261205y3"></script><!-- Preload hints: keep each href identical to its script tag below. A bumped ?v= needs the same bump here, or that file downloads twice. --><link rel="preload" as="script" href="20-scrub.js?v=20261205y1"><link rel="preload" as="script" href="4-data.js?v=20261205y1"><link rel="preload" as="script" href="17-5-histo.js?v=20261205y1"><link rel="preload" as="script" href="6-iron.js?v=20261205y1"><link rel="preload" as="script" href="answers.js?v=20261205y1"><link rel="preload" as="script" href="logo.js?v=20261205y1"><link rel="preload" as="script" href="8-icons.js?v=20261205y1"><link rel="preload" as="script" href="12-phone-icons.js?v=20261205y1"><link rel="preload" as="script" href="12-phone-y2.js?v=20261205y2"><link rel="preload" as="script" href="13-admin-dash.js?v=20261205y1"><link rel="preload" as="script" href="15-content.js?v=20261205y1"><link rel="preload" as="script" href="21-pdf.js?v=20261205y1"><link rel="preload" as="script" href="15-news.js?v=20261205y1"><link rel="preload" as="script" href="19-push.js?v=20261205y1"><link rel="preload" as="script" href="14-track.js?v=20261205y1"><link rel="preload" as="script" href="22-points.js?v=20261205y1"><link rel="preload" as="script" href="18-nocopy.js?v=20261205y1"><link rel="preload" as="script" href="23-news.js?v=20261205y2"><link rel="preload" as="script" href="24-forum.js?v=20261205y2"><link rel="preload" as="script" href="files/1-1-app-y34b.js?v=20261207y37" fetchpriority="high">
 <link rel="preload" as="script" href="loading.js?v=20261205y1"><link rel="preload" as="script" href="27-motion-y2.js?v=20261205y2"><link rel="preload" as="script" href="tagline.js?v=20261205y1"><link rel="preload" as="script" href="ver.js?v=20261205y1"><link rel="stylesheet" fetchpriority="high" href="3-style.css?v=20261205y1"><link rel="stylesheet" fetchpriority="high" href="28-tap.css?v=20261205y33">
 <link rel="stylesheet" href="7-desktop.css?v=20261205y2">
 <link rel="stylesheet" media="(max-width:767px)" href="12-phone.css?v=20261205y1"><link rel="stylesheet" media="(max-width:767px)" href="12-phone-fix.css?v=20261205y6">
@@ -71,6 +71,23 @@
 .ad-mc-admactivity .atl-ico{font-size:0!important;background:#e9efff;color:#1e3a6e}
 .ad-mc-admactivity .atl-ico::before{content:"🧾";font-size:22px;line-height:1}
 @media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+
+/* Explanation note under an answered question (stored explanation from the item data).
+   The ink layer hides every .atl-note inside a question card; this un-hides only the
+   explanation note (the answer-feedback note carries .ok/.bad and stays hidden). */
+@media screen{
+ html body .atl-wrap.qn-on .atl-q > .atl-note:not(.ok):not(.bad){display:block!important;margin-top:10px;font-size:14px;line-height:1.8;text-align:start}
+ html body .atl-wrap.qn-on .atl-q > .atl-note:not(.ok):not(.bad) > span{display:inline!important;text-align:start!important;unicode-bidi:plaintext!important}
+}
+
+/* تفريغ fragment container (window.TFHTML, rendered by tfView) */
+@media screen{
+ .atl-tf{max-width:980px;margin:0 auto;padding-top:14px}
+}
+@media (max-width:767px){
+ .atl-tf table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+}
+
 </style>
 </head>
 <body>
@@ -102,7 +119,7 @@
 <script defer src="18-nocopy.js?v=20261205y1"></script>
 <script defer src="23-news.js?v=20261205y2"></script>
 <script defer src="24-forum.js?v=20261205y2"></script>
-<script defer src="jack-site.js?v=20261208j"></script><script defer src="1-app-y34.js?v=20261207y36"></script>
+<script defer src="jack-site.js?v=20261208j"></script><script defer src="files/1-1-app-y34b.js?v=20261207y37"></script>
 <script defer src="27-motion-y2.js?v=20261205y2"></script>
 <script defer src="tagline.js?v=20261205y1"></script>
 <script defer src="ver.js?v=20261205y1"></script>
