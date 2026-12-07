@@ -2921,13 +2921,17 @@
       var acc = "", paras = 0, stalled = false;
       /* a stream that never starts must not leave him sitting silent: if no token has arrived
          by the time the first attempts should have answered, he says so and offers a retry */
+      /* a first token that has not come in 55 s is a slow call, not a dead network: the old
+         30 s cap fired on a healthy but slow stream and told the student the service was
+         unreachable, which was both wrong and unretryable. Slow is said as slow, and the
+         cap now sits above the worst first-token time seen on this model. */
       var WATCH = setTimeout(function () {
         if (acc.trim()) return;
         stalled = true;
         jkState("notfound");
-        showErr(d, T().errNet, true);
+        showErr(d, T().errSlow, true);
         done();
-      }, 30000);
+      }, 55000);
       var sink = function (t) {
         if (stalled) return;
         acc += t;
