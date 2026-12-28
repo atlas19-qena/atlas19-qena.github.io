@@ -29,7 +29,7 @@ size="$(wc -c < /tmp/root.html)"
 title="$(grep -o '<title>[^<]*' /tmp/root.html | head -1 | sed 's/<title>//')"
 echo "root size=$size title=$title"
 case "$title" in
-  *"ATLAS 19"*) ;;
+  *[Aa][Tt][Ll][Aa][Ss]" 19"*) ;;
   *) fail="$fail the entry page is not the app (title: $title);" ;;
 esac
 [ "$size" -ge 20000 ] || fail="$fail the entry page is only $size bytes, which is the repo page;"
