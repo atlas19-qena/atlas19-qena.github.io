@@ -113,7 +113,7 @@ Deno.serve(async (req) => {
   if (root.code !== 200) fails.push(`the site root answered ${root.code}`);
 
   const title = (root.body.match(/<title>([^<]*)/) ?? [])[1] ?? "";
-  if (!title.includes("ATLAS 19")) fails.push(`the entry page is not the app (title: ${title})`);
+  if (!title.toUpperCase().includes("ATLAS 19")) fails.push(`the entry page is not the app (title: ${title})`);
   if (root.body.length < 20000) fails.push(`the entry page is only ${root.body.length} bytes, which is the repo page`);
   if (!root.body.includes("jack-site.js?v=")) fails.push("the entry page does not load jack-site.js");
 
